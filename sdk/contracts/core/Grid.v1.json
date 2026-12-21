@@ -1,0 +1,20 @@
+{
+  "id": "core.Grid.v1",
+  "description": "Puts its children in columns that wrap on narrow screens.",
+  "since": "1.0.0",
+  "container": true,
+  "props": {
+    "type": "object",
+    "properties": {
+      "minWidth": {
+        "type": "string",
+        "enum": [
+          "narrow",
+          "wide"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "example": {}
+}

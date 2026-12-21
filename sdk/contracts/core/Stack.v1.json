@@ -1,0 +1,30 @@
+{
+  "id": "core.Stack.v1",
+  "description": "Lays its children out in a column, or a row that wraps.",
+  "since": "1.0.0",
+  "container": true,
+  "props": {
+    "type": "object",
+    "properties": {
+      "gap": {
+        "type": "string",
+        "enum": [
+          "sm",
+          "md",
+          "lg"
+        ]
+      },
+      "direction": {
+        "type": "string",
+        "enum": [
+          "vertical",
+          "horizontal"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "example": {
+    "gap": "md"
+  }
+}

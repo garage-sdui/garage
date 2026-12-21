@@ -1,0 +1,32 @@
+{
+  "name": "@garage/screen-service",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@garage/contracts": "^0.2.3",
+    "@garage/registry": "^0.5.0",
+    "@garage/screen-schema": "^0.6.0",
+    "@garage/subgraph-kit": "^0.1.2",
+    "@openfeature/ofrep-provider": "catalog:",
+    "@openfeature/server-sdk": "catalog:",
+    "@opentelemetry/api": "catalog:",
+    "express": "catalog:",
+    "graphql": "catalog:",
+    "jose": "catalog:",
+    "pino": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

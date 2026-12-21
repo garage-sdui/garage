@@ -1,0 +1,38 @@
+# A merge to main releases this repo's screens to dev: they are checked against dev's graph and made live there,
+# with the repository, commit and pull request they came from. Staging and production get the same screens by
+# promotion (promote.yml), never by a rebuild. Skipped until the organisation has a company npm registry and the
+# addresses of its environments (the repository variables NPM_REGISTRY_URL and GARAGE_ENV_DEV_URL).
+name: Release to dev
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: release-dev
+  cancel-in-progress: false
+jobs:
+  release:
+    if: ${{ vars.NPM_REGISTRY_URL != '' && vars.GARAGE_ENV_DEV_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: dev
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Point @garage packages at the company registry
+        env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}", NPM_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        run: |
+          host="${NPM_REGISTRY_URL#*://}"
+          printf '@garage:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
+            "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - name: Release the screens to dev
+        run: npx garage publish --env dev
+        env:
+          GARAGE_GRAPH_URL: ${{ vars.GARAGE_GRAPH_URL }}
+          GARAGE_ENV_DEV_URL: ${{ vars.GARAGE_ENV_DEV_URL }}
+          GARAGE_ENV_DEV_IDENTITY_URL: ${{ vars.GARAGE_ENV_DEV_IDENTITY_URL }}
+          GARAGE_TEAM_SECRET: ${{ secrets.GARAGE_TEAM_SECRET }}

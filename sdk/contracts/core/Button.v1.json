@@ -1,0 +1,29 @@
+{
+  "id": "core.Button.v1",
+  "description": "A button. Its on.press says what it does.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "emphasis": {
+        "type": "string",
+        "enum": [
+          "primary",
+          "secondary"
+        ]
+      }
+    },
+    "required": [
+      "label"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "label": "Press me"
+  }
+}

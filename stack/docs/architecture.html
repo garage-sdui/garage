@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garage Next: how the repos fit together</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5a6275; --line:#d9dce3; --paper:#fbfaf7; --card:#ffffff; --web:#1f5fbf; --platform:#0d7a5f; --domain:#a45a00; --glue:#6b4fa0; --focus:#1f5fbf; }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; }
+  main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.15; margin: 0 0 .5rem; letter-spacing: -.01em; }
+  h2 { font-size: 1.3rem; margin: 2.6rem 0 .6rem; }
+  p { max-width: 44rem; margin: .5rem 0; }
+  .lede { color: var(--muted); font-size: 1.1rem; }
+  a { color: var(--web); }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; background: var(--card); border: 1px solid var(--line); }
+  th, td { text-align: left; vertical-align: top; padding: .55rem .7rem; border-bottom: 1px solid var(--line); }
+  th { font-weight: 600; background: #f1f0eb; }
+  .scroll { overflow-x: auto; }
+  code { font: .9em ui-monospace, "SF Mono", Consolas, monospace; background: #efede6; padding: .05em .3em; border-radius: 3px; }
+  .diagram { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .75rem; }
+  .diagram svg { display: block; width: 100%; height: auto; }
+  .key { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .6rem 0 0; font-size: .9rem; color: var(--muted); }
+  .key span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border-radius: 2px; vertical-align: -.1em; background: var(--c); }
+  ol.steps { padding-left: 1.2rem; max-width: 46rem; }
+  ol.steps li { margin: .5rem 0; }
+  .note { border-left: 4px solid var(--domain); background: #fff8ec; padding: .6rem .9rem; max-width: 46rem; }
+  details { margin: .5rem 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Garage Next: how the repos fit together</h1>
+  <p class="lede">The same product as Garage, laid out for many teams: one repo for each thing that has its own owner and its own way of shipping. The repos meet in three places only: published packages, the graph, and HTTP calls with tokens.</p>
+
+  <h2>One page, from the app to the data</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 900 470" role="img" aria-labelledby="t1 d1" font-family="system-ui, sans-serif" font-size="14">
+      <title id="t1">Request path</title>
+      <desc id="d1">The web and phone apps call the gateway. The gateway asks the Apollo Router, which calls the screen service and the teams' subgraphs. The gateway and the screen service read the graph from the subgraph registry.</desc>
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5a6275"/></marker></defs>
+      <g fill="none" stroke="#5a6275" stroke-width="1.6" marker-end="url(#arrow)">
+        <path d="M150 78V120"/><path d="M450 78V120" />
+        <path d="M300 190V230" /><path d="M150 190L270 232" stroke-dasharray="0"/>
+        <path d="M300 280V320" />
+        <path d="M265 370L180 410"/><path d="M300 370V410"/><path d="M335 370L430 410"/>
+        <path d="M520 160H650" stroke-dasharray="5 4"/>
+        <path d="M720 190V230" stroke-dasharray="5 4"/>
+        <path d="M640 255H510" stroke-dasharray="5 4"/>
+      </g>
+      <g stroke-width="1.5">
+        <rect x="60" y="28" width="180" height="50" rx="6" fill="#e8f0fb" stroke="#1f5fbf"/><text x="150" y="50" text-anchor="middle" font-weight="600">web</text><text x="150" y="68" text-anchor="middle" fill="#5a6275" font-size="12">Vercel</text>
+        <rect x="360" y="28" width="180" height="50" rx="6" fill="#e8f0fb" stroke="#1f5fbf"/><text x="450" y="50" text-anchor="middle" font-weight="600">mobile</text><text x="450" y="68" text-anchor="middle" fill="#5a6275" font-size="12">Expo, app stores</text>
+        <rect x="170" y="120" width="260" height="70" rx="6" fill="#e5f4ef" stroke="#0d7a5f"/><text x="300" y="148" text-anchor="middle" font-weight="600">gateway</text><text x="300" y="168" text-anchor="middle" fill="#5a6275" font-size="12">graph repo: limits, tokens, trace</text>
+        <rect x="170" y="232" width="260" height="48" rx="6" fill="#e5f4ef" stroke="#0d7a5f"/><text x="300" y="262" text-anchor="middle" font-weight="600">Apollo Router</text>
+        <rect x="650" y="120" width="220" height="70" rx="6" fill="#e5f4ef" stroke="#0d7a5f"/><text x="760" y="148" text-anchor="middle" font-weight="600">subgraph registry</text><text x="760" y="168" text-anchor="middle" fill="#5a6275" font-size="12">composes, checks, serves the graph</text>
+        <rect x="640" y="232" width="230" height="48" rx="6" fill="#e5f4ef" stroke="#0d7a5f"/><text x="755" y="262" text-anchor="middle" font-weight="600">screen service ("platform")</text>
+        <rect x="60" y="322" width="480" height="48" rx="6" fill="none" stroke="#a45a00" stroke-dasharray="4 3"/><text x="300" y="342" text-anchor="middle" fill="#a45a00" font-size="12">the teams' subgraphs, one repo each</text>
+        <rect x="60" y="410" width="240" height="48" rx="6" fill="#fdf1de" stroke="#a45a00"/><text x="180" y="432" text-anchor="middle" font-weight="600">vehicles</text><text x="180" y="448" text-anchor="middle" fill="#5a6275" font-size="12">Spring Boot: subgraph and service</text>
+        <rect x="320" y="410" width="160" height="48" rx="6" fill="#fdf1de" stroke="#a45a00"/><text x="400" y="432" text-anchor="middle" font-weight="600">upkeep</text><text x="400" y="448" text-anchor="middle" fill="#5a6275" font-size="12">Node subgraph + service</text>
+        <rect x="500" y="410" width="160" height="48" rx="6" fill="#fdf1de" stroke="#a45a00"/><text x="580" y="432" text-anchor="middle" font-weight="600">parts</text><text x="580" y="448" text-anchor="middle" fill="#5a6275" font-size="12">joined later</text>
+      </g>
+      <text x="572" y="150" text-anchor="middle" fill="#5a6275" font-size="12">reads graph</text>
+      <text x="800" y="214" text-anchor="middle" fill="#5a6275" font-size="12">asks: would a screen break?</text>
+      <text x="575" y="248" text-anchor="middle" fill="#5a6275" font-size="12">publishes own part</text>
+    </svg>
+    <div class="key"><span style="--c:#1f5fbf">apps</span><span style="--c:#0d7a5f">platform</span><span style="--c:#a45a00">domain teams</span></div>
+  </div>
+  <p>A page is two trips through the gateway: first the <code>screen</code> (which holds the page's stored query), then the query itself, which the Router splits across the teams' subgraphs. Each team's subgraph gets a token made for it alone, two minutes at most.</p>
+
+  <h2>The repos</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Repo</th><th>What it is</th><th>Ships as</th></tr></thead>
+    <tbody>
+      <tr><td><code>sdk</code></td><td>Page schema, renderer, components, tokens, the subgraph kit, the registry library, the <code>garage</code> command, the scaffolder</td><td>npm packages, versioned with changesets</td></tr>
+      <tr><td><code>graph</code></td><td>Gateway, Apollo Router, subgraph registry, identity stand-in, feature flags</td><td>Docker images</td></tr>
+      <tr><td><code>screens</code></td><td>Screen service and the Studio</td><td>Docker image</td></tr>
+      <tr><td><code>web</code></td><td>The Next.js app</td><td>Vercel project</td></tr>
+      <tr><td><code>mobile</code></td><td>The Expo app, and its browser build</td><td>App stores</td></tr>
+      <tr><td><code>domain-vehicles</code></td><td>A Spring Boot service that is itself the subgraph</td><td>Docker image, npm package for its components</td></tr>
+      <tr><td><code>domain-upkeep</code></td><td>A Node subgraph in front of a Node service</td><td>Docker image</td></tr>
+      <tr><td><code>domain-parts</code></td><td>Made with <code>npm create garage-domain parts</code></td><td>Docker image</td></tr>
+      <tr><td><code>stack</code></td><td>Runs everything locally; tests across repos; these docs</td><td>Not shipped</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Joining, step by step</h2>
+  <ol class="steps">
+    <li><strong>Make the repo.</strong> <code>npm create garage-domain parts</code> (add <code>-- --spring</code> for a Java service that is the subgraph).</li>
+    <li><strong>Run it.</strong> From <code>stack</code>: <code>node scripts/stack.mjs build domain-parts</code>, then <code>up</code>. The stack finds the repo's <code>deploy/compose.yml</code>; its publish job registers the schema, module and screens.</li>
+    <li><strong>Ask for what a team cannot grant itself.</strong> What people may do in the new area (an identity decision), and turning the module on in each app (a platform decision, made in the Studio, no deploy).</li>
+    <li><strong>Custom components only:</strong> a contract in the sdk and code in <code>src/domains/&lt;team&gt;/</code> of the web and phone apps, owned by the team.</li>
+  </ol>
+  <p class="note">Most teams stop after step 2 and the Studio click in step 3: their pages use the platform's own components, so no app repo changes.</p>
+
+  <h2>More</h2>
+  <details><summary>What changed from the first Garage</summary>
+    <p>The graph (subgraph list, composition, checks) moved from the screen service to its own registry. The registry asks the screen service whether a schema would break a live screen, because the screens are the screen service's. Packages come from a registry instead of <code>workspace:*</code> and <code>vendor/*.tgz</code>. Vehicles became one Spring Boot application.</p>
+  </details>
+  <details><summary>Documents</summary>
+    <p><a href="architecture.md">Architecture</a> · <a href="joining.md">How a team joins</a> · <a href="working-across-repos.md">Working across repos</a> · <a href="spring-subgraph.md">A Spring Boot subgraph</a> · <a href="verification.md">What was checked</a></p>
+  </details>
+</main>
+</body>
+</html>

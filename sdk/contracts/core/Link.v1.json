@@ -1,0 +1,78 @@
+{
+  "id": "core.Link.v1",
+  "description": "A link to another screen.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "screen": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+      },
+      "params": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 200
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      }
+    },
+    "required": [
+      "label",
+      "screen"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "label": "Open",
+    "screen": "orders.list"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "id": "core.Heading.v1",
+  "description": "A page or section heading.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "subtitle": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "text": "Heading"
+  }
+}

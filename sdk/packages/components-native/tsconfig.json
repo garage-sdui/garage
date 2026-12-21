@@ -1,0 +1,1 @@
+{ "extends": "../../tsconfig.base.json", "compilerOptions": { "moduleResolution": "Bundler", "module": "ESNext", "noEmit": true, "jsx": "react-jsx", "lib": ["ES2023", "DOM"], "allowImportingTsExtensions": false }, "include": ["src"] }

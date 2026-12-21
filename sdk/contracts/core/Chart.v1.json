@@ -1,0 +1,56 @@
+{
+  "id": "core.Chart.v1",
+  "description": "Horizontal bars, one per row.",
+  "since": "1.1.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "rows": {
+        "type": "object",
+        "properties": {
+          "$state": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$state"
+        ],
+        "additionalProperties": false
+      },
+      "label": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+      },
+      "value": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+      }
+    },
+    "required": [
+      "rows",
+      "label",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "rows": {
+      "$state": "/items"
+    },
+    "label": "name",
+    "value": "count"
+  },
+  "fallback": {
+    "type": "Text",
+    "props": {
+      "text": "Update the app to see this chart.",
+      "tone": "muted"
+    }
+  }
+}

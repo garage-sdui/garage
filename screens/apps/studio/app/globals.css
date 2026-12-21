@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@garage/design-tokens/theme.css";
+@source "../../../node_modules/@garage/components-web/src";
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+  body { min-height: 100dvh; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+}

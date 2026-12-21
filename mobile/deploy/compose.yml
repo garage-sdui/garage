@@ -1,0 +1,12 @@
+# The phone app in a browser, for a quick look and for the automated tests. The simulator and the emulator run
+# on the computer itself, and use the gateway.
+services:
+  mobile-web:
+    restart: unless-stopped
+    image: localhost:5001/garage/mobile-web:${IMAGE_TAG:-dev}
+    pull_policy: missing
+    mem_limit: 128m
+    environment: { PORT: "5250" }
+    ports: ["127.0.0.1:5250:5250"]
+    depends_on: { router: { condition: service_healthy } }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5250/health", interval: 20s, start_interval: 2s, start_period: 10s }

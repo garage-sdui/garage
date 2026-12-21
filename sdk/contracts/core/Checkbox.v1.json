@@ -1,0 +1,56 @@
+{
+  "id": "core.Checkbox.v1",
+  "description": "A yes or no box.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+        "description": "Where problems for this field are shown, and its key in the form."
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "help": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "placeholder": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "value": {
+        "type": "object",
+        "properties": {
+          "$bindState": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$bindState"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "name",
+      "label",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "name": "ok",
+    "label": "Okay",
+    "value": {
+      "$bindState": "/form/ok"
+    }
+  }
+}

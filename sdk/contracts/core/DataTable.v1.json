@@ -1,0 +1,115 @@
+{
+  "id": "core.DataTable.v1",
+  "description": "A table of rows with chosen columns. On a narrow screen it draws as a list.",
+  "since": "1.1.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "rows": {
+        "type": "object",
+        "properties": {
+          "$state": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$state"
+        ],
+        "additionalProperties": false
+      },
+      "columns": {
+        "minItems": 1,
+        "maxItems": 8,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "text",
+                "number",
+                "money",
+                "distance",
+                "date",
+                "dateTime",
+                "yesNo"
+              ]
+            }
+          },
+          "required": [
+            "field",
+            "label"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "empty": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "open": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+          },
+          "idField": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+          },
+          "param": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+          }
+        },
+        "required": [
+          "screen",
+          "idField",
+          "param"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "rows",
+      "columns"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "rows": {
+      "$state": "/items"
+    },
+    "columns": [
+      {
+        "field": "name",
+        "label": "Name"
+      }
+    ]
+  },
+  "fallback": {
+    "type": "Text",
+    "props": {
+      "text": "Update the app to see this table.",
+      "tone": "muted"
+    }
+  }
+}

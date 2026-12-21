@@ -1,0 +1,44 @@
+# Each pull request gets a preview space named for the repository and the number (domain-vehicles-pr-3, since each
+# repository counts its own pull requests): this branch's screens, shown in the web app by opening any page with
+# ?preview=<space>, while everything else stays as dev has it. Closing the pull request removes the space
+# (it would expire after seven days anyway). Skipped until the organisation has a company npm registry and the
+# address of dev (the repository variables NPM_REGISTRY_URL and GARAGE_ENV_DEV_URL).
+name: Preview
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+permissions:
+  contents: read
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: ${{ vars.NPM_REGISTRY_URL != '' && vars.GARAGE_ENV_DEV_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GARAGE_ENV_DEV_URL: ${{ vars.GARAGE_ENV_DEV_URL }}
+      GARAGE_ENV_DEV_IDENTITY_URL: ${{ vars.GARAGE_ENV_DEV_IDENTITY_URL }}
+      GARAGE_GRAPH_URL: ${{ vars.GARAGE_GRAPH_URL }}
+      GARAGE_TEAM_SECRET: ${{ secrets.GARAGE_TEAM_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Point @garage packages at the company registry
+        env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}", NPM_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        run: |
+          host="${NPM_REGISTRY_URL#*://}"
+          printf '@garage:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
+            "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
+      - run: npm ci --no-audit --no-fund
+      - name: Put this branch's screens in the space
+        if: ${{ github.event.action != 'closed' }}
+        run: |
+          npx garage preview --env dev --space "${{ github.event.repository.name }}-pr-${{ github.event.pull_request.number }}"
+          echo "Preview: ${GARAGE_WEB_URL}/?preview=${{ github.event.repository.name }}-pr-${{ github.event.pull_request.number }}" >> "$GITHUB_STEP_SUMMARY"
+        env: { GARAGE_WEB_URL: "${{ vars.GARAGE_WEB_URL }}" }
+      - name: Remove the space
+        if: ${{ github.event.action == 'closed' }}
+        run: npx garage preview --env dev --space "${{ github.event.repository.name }}-pr-${{ github.event.pull_request.number }}" --close

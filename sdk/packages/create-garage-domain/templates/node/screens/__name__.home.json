@@ -1,0 +1,58 @@
+{
+  "id": "__name__.home",
+  "title": "__Name__",
+  "params": {
+    "after": {
+      "type": "text"
+    }
+  },
+  "query": "query ($after: String) { items(first: 20, after: $after) { rows { id name } next } }",
+  "layout": {
+    "root": "page",
+    "elements": {
+      "page": {
+        "type": "Stack",
+        "props": {
+          "gap": "lg"
+        },
+        "children": [
+          "head",
+          "table",
+          "pager"
+        ]
+      },
+      "head": {
+        "type": "Heading",
+        "props": {
+          "text": "__Name__",
+          "subtitle": "This is the first page of a new team. Change it, then publish."
+        }
+      },
+      "table": {
+        "type": "DataTable",
+        "props": {
+          "rows": {
+            "$state": "/items/rows"
+          },
+          "columns": [
+            {
+              "field": "name",
+              "label": "Name"
+            }
+          ]
+        }
+      },
+      "pager": {
+        "type": "Pager",
+        "props": {
+          "next": {
+            "$state": "/items/next"
+          }
+        },
+        "visible": {
+          "$state": "/items/next"
+        }
+      }
+    }
+  }
+}

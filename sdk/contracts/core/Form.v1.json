@@ -1,0 +1,20 @@
+{
+  "id": "core.Form.v1",
+  "description": "Groups fields. Its on.submit runs one of the screen's actions with the form's values.",
+  "since": "1.0.0",
+  "container": true,
+  "props": {
+    "type": "object",
+    "properties": {
+      "submitLabel": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false
+  },
+  "example": {
+    "submitLabel": "Save"
+  }
+}

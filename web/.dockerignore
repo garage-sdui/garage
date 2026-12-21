@@ -1,0 +1,6 @@
+node_modules
+.next
+.git
+src/team
+.env*
+storybook-static

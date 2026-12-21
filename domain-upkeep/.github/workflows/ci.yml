@@ -1,0 +1,47 @@
+# Pull request checks for this team's repo: types, screens and the module file, the service tests (against this
+# team's own database), and the schema checked against the live graph.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    # Skipped until the organisation has a company npm registry (the variable NPM_REGISTRY_URL).
+    if: ${{ vars.NPM_REGISTRY_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # This team's own database, as in the stack, for the service tests.
+    services:
+      db:
+        image: amazon/dynamodb-local:3.3.2
+        ports: ['5620:8000']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      # The company npm registry holds the @garage packages. Set the repository (or organisation) variable
+      # NPM_REGISTRY_URL, for example https://npm.example.com/, and the secret NPM_TOKEN. This replaces the
+      # repo's own .npmrc, which points at the local registry, and reads the lock file's addresses against it.
+      - name: Point @garage packages at the company registry
+        env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}", NPM_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        run: |
+          host="${NPM_REGISTRY_URL#*://}"
+          printf '@garage:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
+            "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - name: Service tests (own database, no outside calls)
+        run: npm test
+        env:
+          NHTSA_OFFLINE: '1'
+      # Needs the subgraph registry of the environment you check against.
+      - name: Schema against the live graph
+        if: ${{ vars.GARAGE_GRAPH_URL != '' }}
+        run: npx garage check --remote
+        env:
+          GARAGE_GRAPH_URL: ${{ vars.GARAGE_GRAPH_URL }}
+          GARAGE_SCREENS_URL: ${{ vars.GARAGE_SCREENS_URL }}
+          GARAGE_IDENTITY_URL: ${{ vars.GARAGE_IDENTITY_URL }}

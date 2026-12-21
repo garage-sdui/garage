@@ -1,0 +1,21 @@
+# Live changes for the web app: the stack's `dev` and `debug` commands lay this file over deploy/compose.yml.
+# Save a file and the page redraws (next dev).
+#
+#   ${REPO_WEB}          where this repo is on the computer (the stack sets it)
+#   ${GARAGE_INSPECT}    empty, or --inspect=0.0.0.0:9229 under `debug`: the server side's debugger is on 9200
+services:
+  web:
+    # next dev writes .next/dev when it starts, and the image's own user may not write there.
+    user: root
+    command: npx next dev -p 5200 ${GARAGE_INSPECT:-}
+    environment: { NODE_ENV: development }
+    # next dev needs more room than the built app.
+    mem_limit: 1536m
+    ports: ["127.0.0.1:9200:9229"]
+    develop:
+      watch:
+        - { action: sync, path: "${REPO_WEB}/app", target: /app/app }
+        - { action: sync, path: "${REPO_WEB}/src", target: /app/src }
+        # A new package means a new install, so the image is built again.
+        - { action: rebuild, path: "${REPO_WEB}/package-lock.json" }
+    build: { context: "${REPO_WEB}" }

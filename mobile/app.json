@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "Garage", "slug": "garage", "version": "0.1.0", "orientation": "portrait", "userInterfaceStyle": "light", "scheme": "garage",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "dev.garage.driver" },
+    "android": { "package": "dev.garage.driver" },
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

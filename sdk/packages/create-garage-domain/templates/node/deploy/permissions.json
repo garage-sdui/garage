@@ -1,0 +1,8 @@
+{
+  "manager": [
+    "__name__:read"
+  ],
+  "driver": [
+    "__name__:read"
+  ]
+}

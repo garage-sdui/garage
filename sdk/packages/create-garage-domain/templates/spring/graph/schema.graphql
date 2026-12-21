@@ -1,0 +1,15 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key"])
+
+type Item @key(fields: "id") {
+  id: ID!
+  name: String!
+}
+
+type ItemPage {
+  rows: [Item!]!
+  next: String
+}
+
+type Query {
+  items(first: Int!, after: String): ItemPage!
+}

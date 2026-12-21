@@ -1,0 +1,87 @@
+{
+  "id": "core.Stat.v1",
+  "description": "One value with its label. The format says how to show a raw value.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "value": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "number",
+          "money",
+          "distance",
+          "date",
+          "dateTime",
+          "yesNo"
+        ]
+      },
+      "detail": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "required": [
+      "label",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "label": "Label",
+    "value": "42"
+  }
+}

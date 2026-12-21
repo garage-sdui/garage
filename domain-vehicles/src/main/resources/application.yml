@@ -1,0 +1,43 @@
+server:
+  port: ${PORT:5500}
+  shutdown: graceful
+
+spring:
+  application:
+    name: vehicles
+  threads:
+    virtual:
+      enabled: true
+  graphql:
+    path: /graphql
+    # The schema is built in Federation.java from graph/schema.graphql, so nothing is read from here.
+    schema:
+      locations: classpath:/no-schema-files/
+    graphiql:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://jaeger:4318}/v1/traces
+
+garage:
+  jwks-url: ${IDENTITY_JWKS_URL:http://identity:5430/jwks.json}
+  # The token the gateway makes for this subgraph; the name it is registered under.
+  audience: garage:vehicles
+  nhtsa-offline: ${NHTSA_OFFLINE:false}
+  dynamo:
+    table: ${DYNAMO_TABLE:garage_vehicles}
+    endpoint: ${DYNAMO_ENDPOINT:}
+    region: ${AWS_REGION:us-east-1}
+
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}] "

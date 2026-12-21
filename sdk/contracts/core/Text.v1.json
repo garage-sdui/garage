@@ -1,0 +1,50 @@
+{
+  "id": "core.Text.v1",
+  "description": "A paragraph.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "tone": {
+        "type": "string",
+        "enum": [
+          "default",
+          "muted",
+          "success",
+          "warning",
+          "danger",
+          "info"
+        ]
+      }
+    },
+    "required": [
+      "text"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "text": "Some text"
+  }
+}

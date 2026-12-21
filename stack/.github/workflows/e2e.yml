@@ -1,0 +1,66 @@
+# The whole product, from the images each repo builds, with the tests that cross repos.
+# Started by hand (Actions → Whole product → Run workflow). It checks out the other repos of the same organisation,
+# under the names of their folders (sdk, graph, …), and builds everything on the runner, registries included.
+# Not yet run on GitHub: run it once by hand before putting it on a schedule.
+name: Whole product
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/sdk
+          path: sdk
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/graph
+          path: graph
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/screens
+          path: screens
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/web
+          path: web
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/mobile
+          path: mobile
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/domain-vehicles
+          path: domain-vehicles
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/domain-upkeep
+          path: domain-upkeep
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/domain-parts
+          path: domain-parts
+      - uses: actions/checkout@v7
+        with:
+          path: stack
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci --no-audit --no-fund
+        working-directory: stack/tests
+      - run: node scripts/stack.mjs build
+        working-directory: stack
+      - run: node scripts/stack.mjs up
+        working-directory: stack
+      - run: npm test
+        working-directory: stack
+      - run: npx playwright install --with-deps chromium
+        working-directory: stack/tests
+      - run: npx playwright test
+        working-directory: stack/tests
+      - if: failure()
+        run: node scripts/stack.mjs logs
+        working-directory: stack

@@ -1,0 +1,104 @@
+{
+  "id": "core.Select.v1",
+  "description": "Pick one of several options.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+        "description": "Where problems for this field are shown, and its key in the form."
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "help": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "placeholder": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "value": {
+        "type": "object",
+        "properties": {
+          "$bindState": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$bindState"
+        ],
+        "additionalProperties": false
+      },
+      "options": {
+        "anyOf": [
+          {
+            "minItems": 1,
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "value",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "required": [
+      "name",
+      "label",
+      "value",
+      "options"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "name": "kind",
+    "label": "Kind",
+    "value": {
+      "$bindState": "/form/kind"
+    },
+    "options": [
+      {
+        "value": "a",
+        "label": "A"
+      }
+    ]
+  }
+}

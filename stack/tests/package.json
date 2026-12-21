@@ -1,0 +1,16 @@
+{
+  "name": "garage-stack-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "node --test api.test.mjs",
+    "gateway": "node --test gateway.test.mjs",
+    "architecture": "node --test architecture.test.mjs",
+    "browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@axe-core/playwright": "^4.10.0"
+  }
+}

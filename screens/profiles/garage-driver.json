@@ -1,0 +1,8 @@
+{
+  "app": "garage-driver",
+  "start": "vehicles.mine",
+  "modules": [
+    { "id": "vehicles", "enabled": true },
+    { "id": "upkeep", "enabled": true, "tenants": ["northside", "harbor"] }
+  ]
+}

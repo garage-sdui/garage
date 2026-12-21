@@ -1,0 +1,26 @@
+# Live changes for this team: the stack's `dev` and `debug` commands lay this file over deploy/compose.yml.
+#   Java under src/ or graph/schema.graphql   the image is built again (tests included, about a minute) and replaced
+#   screens/ or module.json                   published again (the publish job runs once more)
+#
+#   ${REPO_DOMAIN___NAME__}  where this repo is on the computer (the stack sets it)
+#   ${GARAGE_JAVA_DEBUG}     empty, or the Java debugger (JDWP) under `debug`: attach on port __GRAPH_DEBUG_PORT__ (__GRAPH_PORT__ + 4000)
+#   ${GARAGE_SPRING_LOG}     INFO, or DEBUG under `debug`: Spring prints the GraphQL requests it answers
+services:
+  __name__:
+    build: { context: "${REPO_DOMAIN___NAME__}", target: runtime }
+    environment:
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -Xss512k ${GARAGE_JAVA_DEBUG:-}"
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_GRAPHQL: "${GARAGE_SPRING_LOG:-INFO}"
+    ports: ["127.0.0.1:__GRAPH_DEBUG_PORT__:5005"]
+    develop:
+      watch:
+        - { action: rebuild, path: "${REPO_DOMAIN___NAME__}/src" }
+        - { action: rebuild, path: "${REPO_DOMAIN___NAME__}/graph/schema.graphql" }
+        - { action: rebuild, path: "${REPO_DOMAIN___NAME__}/pom.xml" }
+
+  __name__-publish:
+    develop:
+      watch:
+        - { action: sync+restart, path: "${REPO_DOMAIN___NAME__}/screens", target: /app/screens }
+        - { action: sync+restart, path: "${REPO_DOMAIN___NAME__}/module.json", target: /app/module.json }
+        - { action: sync+restart, path: "${REPO_DOMAIN___NAME__}/graph/schema.graphql", target: /app/graph/schema.graphql }

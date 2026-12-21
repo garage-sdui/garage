@@ -1,0 +1,22 @@
+{
+  "name": "create-garage-domain",
+  "version": "0.4.2",
+  "type": "module",
+  "description": "Makes a new domain repo for the Garage platform: npm create garage-domain <name> [--spring]",
+  "bin": {
+    "create-garage-domain": "bin/create-garage-domain.mjs"
+  },
+  "files": [
+    "bin",
+    "templates"
+  ],
+  "scripts": {
+    "build": "echo no build",
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "registry": "http://localhost:4873/",
+    "access": "public"
+  }
+}

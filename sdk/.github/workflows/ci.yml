@@ -1,0 +1,55 @@
+# Every pull request: build, test, and that each package is ready to publish. On main: publish what has a changeset.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npx -y pnpm@12.26.0 install --frozen-lockfile
+      - run: npx -y pnpm@12.26.0 run check
+      - name: A change other repos can see needs a changeset
+        if: github.event_name == 'pull_request'
+        run: npx -y pnpm@12.26.0 exec changeset status --since=origin/main
+  release:
+    needs: check
+    # Skipped until the organisation has a company npm registry (the variable NPM_REGISTRY_URL).
+    if: ${{ vars.NPM_REGISTRY_URL != '' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    # The release step opens a "Version packages" pull request and tags the release.
+    permissions: { contents: write, pull-requests: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      # The company npm registry holds the @garage packages. Set the repository (or organisation) variable
+      # NPM_REGISTRY_URL, for example https://npm.example.com/, and the secret NPM_TOKEN. This replaces the
+      # repo's own .npmrc, which points at the local registry, and reads the lock file's addresses against it.
+      - name: Point @garage packages at the company registry
+        env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}", NPM_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        run: |
+          host="${NPM_REGISTRY_URL#*://}"
+          printf '@garage:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
+            "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
+      - run: npx -y pnpm@12.26.0 install --frozen-lockfile
+      # Each package names the local registry in publishConfig (so a local release never goes to the public npm).
+      # Here it is the company registry instead.
+      - name: Publish to the company registry
+        env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}" }
+        run: sed -i "s#http://localhost:4873/#${NPM_REGISTRY_URL}#g" packages/*/package.json
+      # Opens (or updates) a "Version packages" pull request; when that is merged, the packages are published.
+      - uses: changesets/action@v1
+        with:
+          version: npx -y pnpm@12.26.0 run version
+          publish: npx -y pnpm@12.26.0 run release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

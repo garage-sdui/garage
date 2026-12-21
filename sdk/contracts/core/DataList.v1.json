@@ -1,0 +1,101 @@
+{
+  "id": "core.DataList.v1",
+  "description": "A list of rows. Each row shows a main field and maybe a second. A row can open another screen.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "rows": {
+        "type": "object",
+        "properties": {
+          "$state": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$state"
+        ],
+        "additionalProperties": false
+      },
+      "primary": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+      },
+      "secondary": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "money",
+              "distance",
+              "date",
+              "dateTime",
+              "yesNo"
+            ]
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "badge": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+      },
+      "empty": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "open": {
+        "type": "object",
+        "properties": {
+          "screen": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+          },
+          "idField": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+          },
+          "param": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+          }
+        },
+        "required": [
+          "screen",
+          "idField",
+          "param"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "rows",
+      "primary"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "title": "Items",
+    "rows": {
+      "$state": "/items"
+    },
+    "primary": "name"
+  }
+}

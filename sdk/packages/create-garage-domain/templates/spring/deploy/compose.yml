@@ -1,0 +1,26 @@
+# What this team runs. The stack repo merges every domain repo's deploy/compose.yml it finds next to it,
+# so joining the stack needs no change anywhere else.
+services:
+  # The service and the subgraph are one: a Spring Boot application that answers the gateway's GraphQL questions.
+  __name__:
+    restart: unless-stopped
+    image: localhost:5001/garage/__name__:${IMAGE_TAG:-dev}
+    pull_policy: missing
+    mem_limit: 384m
+    environment:
+      PORT: "__GRAPH_PORT__"
+      IDENTITY_JWKS_URL: http://identity:5430/jwks.json
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+    ports: ["127.0.0.1:__GRAPH_PORT__:__GRAPH_PORT__"]
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:__GRAPH_PORT__/health", interval: 4s, start_period: 30s, retries: 30 }
+
+  # Publishes this team's schema, module file and screens. It retries until the platform is up and the other
+  # teams' schemas are in, because a screen may use a field another team owns.
+  __name__-publish:
+    mem_limit: 256m
+    image: localhost:5001/garage/__name__-publish:${IMAGE_TAG:-dev}
+    pull_policy: missing
+    command: sh -c 'for i in $$(seq 1 40); do npx garage publish && exit 0; sleep 4; done; exit 1'
+    environment: { GARAGE_SCREENS_URL: "http://screens:5410", GARAGE_GRAPH_URL: "http://subgraphs:5405", GARAGE_IDENTITY_URL: "http://identity:5430", GARAGE_TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}" }
+    depends_on: { __name__: { condition: service_healthy } }
+    restart: "no"

@@ -1,0 +1,30 @@
+/* Made by npm run tokens:update. Plain variables, for pages that do not use Tailwind. */
+:root {
+  --color-ink: #351c24;
+  --color-muted: #695b60;
+  --color-accent: #af2038;
+  --color-accent-strong: #77192e;
+  --color-on-accent: #ffffff;
+  --color-paper: #fffbfa;
+  --color-surface: #ffffff;
+  --color-line: #e3cfd2;
+  --color-blush: #fbe9eb;
+  --color-focus: #1d4e89;
+  --color-success: #166534;
+  --color-warning: #92400e;
+  --color-danger: #b91c1c;
+  --color-info: #1d4e89;
+  --color-success-tint: #e6f4ea;
+  --color-warning-tint: #fdf1e1;
+  --color-danger-tint: #fde8e8;
+  --color-info-tint: #e6eef8;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.75rem;
+  --space-xl: 2.5rem;
+  --radius-sm: 0.75rem;
+  --radius-lg: 1.5rem;
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+}

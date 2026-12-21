@@ -1,0 +1,27 @@
+{
+  "id": "core.Details.v1",
+  "description": "A section that opens and closes.",
+  "since": "1.1.0",
+  "container": true,
+  "props": {
+    "type": "object",
+    "properties": {
+      "summary": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "summary"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "summary": "More"
+  },
+  "fallback": {
+    "type": "Card",
+    "props": {}
+  }
+}

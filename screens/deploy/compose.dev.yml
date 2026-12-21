@@ -1,0 +1,28 @@
+# Live changes for the screens repo: the stack's `dev` and `debug` commands lay this file over deploy/compose.yml.
+# Save a file and the screen service is compiled (tsc --watch) and restarts (node --watch), and the Studio redraws it (next dev).
+#
+#   ${REPO_SCREENS}      where this repo is on the computer (the stack sets it)
+#   ${GARAGE_INSPECT}    empty, or --inspect=0.0.0.0:9229 under `debug`
+#
+# Under `debug` each service's debugger is on its own port plus 4000 (the screen service's 5410 → 9410).
+services:
+  screens:
+    user: root
+    working_dir: /repo/apps/screen-service
+    command: sh -c "/repo/node_modules/.bin/tsc -p tsconfig.json --watch --preserveWatchOutput & exec node --watch ${GARAGE_INSPECT:-} dist/server.js"
+    environment: { NODE_ENV: development }
+    mem_limit: 768m
+    ports: ["127.0.0.1:9410:9229"]
+    develop: { watch: [{ action: sync, path: "${REPO_SCREENS}/apps/screen-service/src", target: /repo/apps/screen-service/src }] }
+
+  studio:
+    # next dev writes .next/dev when it starts, and the image's own user may not write there.
+    user: root
+    command: node /repo/node_modules/next/dist/bin/next dev -p 5300 ${GARAGE_INSPECT:-}
+    environment: { NODE_ENV: development }
+    mem_limit: 1536m
+    ports: ["127.0.0.1:9300:9229"]
+    develop:
+      watch:
+        - { action: sync, path: "${REPO_SCREENS}/apps/studio/app", target: /repo/apps/studio/app }
+        - { action: sync, path: "${REPO_SCREENS}/apps/studio/src", target: /repo/apps/studio/src }

@@ -1,0 +1,38 @@
+{
+  "name": "@garage/contracts",
+  "version": "0.2.3",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./props": {
+      "types": "./dist/props.d.ts"
+    },
+    "./contracts.json": "./dist/contracts.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/bundle.mjs",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@types/node": "catalog:"
+  },
+  "publishConfig": {
+    "registry": "http://localhost:4873/",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "directory": "packages/contracts"
+  },
+  "license": "UNLICENSED"
+}

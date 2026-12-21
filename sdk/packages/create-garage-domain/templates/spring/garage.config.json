@@ -1,0 +1,17 @@
+{
+  "team": "team-__name__",
+  "modules": [
+    "module.json"
+  ],
+  "screens": "screens",
+  "graph": {
+    "name": "__name__",
+    "schema": "graph/schema.graphql",
+    "url": "http://__name__:__GRAPH_PORT__/graphql"
+  },
+  "environments": {
+    "dev": "http://127.0.0.1:5410",
+    "staging": "http://127.0.0.1:5411",
+    "prod": "http://127.0.0.1:5412"
+  }
+}

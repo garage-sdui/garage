@@ -1,0 +1,16 @@
+{
+  "id": "__name__",
+  "owner": "team-__name__",
+  "screens": [
+    "__name__.home"
+  ],
+  "nav": [
+    {
+      "label": "__Name__",
+      "screen": "__name__.home"
+    }
+  ],
+  "subgraph": "__name__",
+  "repo": "your-org/domain-__name__",
+  "flags": []
+}

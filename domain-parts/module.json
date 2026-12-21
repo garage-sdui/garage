@@ -1,0 +1,16 @@
+{
+  "id": "parts",
+  "owner": "team-parts",
+  "screens": [
+    "parts.home"
+  ],
+  "nav": [
+    {
+      "label": "Parts",
+      "screen": "parts.home"
+    }
+  ],
+  "subgraph": "parts",
+  "repo": "garage-sdui/domain-parts",
+  "flags": []
+}

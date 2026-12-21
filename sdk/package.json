@@ -1,0 +1,23 @@
+{
+  "name": "garage-sdk",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "scripts": {
+    "build": "pnpm -r --workspace-concurrency=2 run build",
+    "test": "pnpm -r --no-bail run test",
+    "check": "pnpm run build && pnpm run test && node scripts/check-publishable.mjs",
+    "tokens:update": "node packages/design-tokens/scripts/generate.mjs",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "pnpm run build && changeset publish",
+    "contracts:gen": "pnpm --filter @garage/screen-schema run build && pnpm --filter @garage/screen-schema run contracts:gen && pnpm --filter @garage/contracts run build",
+    "contracts:release": "pnpm --filter @garage/contracts run build && node packages/contracts/scripts/bundle.mjs --snapshot"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.29.0"
+  }
+}

@@ -1,0 +1,14 @@
+# Who reviews a change here. A pull request needs a review from the team that owns what it changes.
+* @garage-sdui/web
+
+# Each team owns its own components, and no other team's review is needed for them. A team folder may import the
+# platform's packages and its own files only (npm run check:domains says so).
+/src/domains/vehicles/ @garage-sdui/vehicles
+/src/domains/upkeep/ @garage-sdui/upkeep
+/src/domains/parts/ @garage-sdui/parts
+
+# Where the app is hosted, and what it may call.
+/vercel.json @garage-sdui/web @garage-sdui/platform
+
+# What a team folder may weigh. Raising a budget is the platform team's call, so a team cannot do it alone.
+/domains.budget.json @garage-sdui/platform

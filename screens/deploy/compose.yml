@@ -1,0 +1,106 @@
+# What the screens repo runs: the screen service (which is itself a subgraph, named platform) and the Studio.
+# The stack repo merges this file with every other repo's deploy/compose.yml. Nothing here uses a relative path.
+x-node: &node
+  image: localhost:5001/garage/screens:${IMAGE_TAG:-dev}
+  pull_policy: missing
+  restart: unless-stopped
+  mem_limit: 256m
+
+services:
+  screens:
+    <<: *node
+    command: node apps/screen-service/dist/server.js
+    environment:
+      NODE_ENV: production
+      IDENTITY_JWKS_URL: http://identity:5430/jwks.json
+      IDENTITY_URL: http://identity:5430
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      GARAGE_DEBUG: "${GARAGE_DEBUG:-}"
+      GARAGE_DEBUG_MAX: "${GARAGE_DEBUG_MAX:-6000}"
+      PORT: "5410"
+      GARAGE_ENV: dev
+      DYNAMODB_TABLE: garage-registry
+      DYNAMODB_ENDPOINT: http://dynamodb:8000
+      FLAGS_URL: http://flags:5420
+      GATEWAY_URL: http://gateway:5400/graphql
+      GRAPH_URL: http://subgraphs:5405
+      SELF_URL: http://screens:5410/graphql
+      TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}"
+    ports: ["127.0.0.1:5410:5410"]
+    depends_on:
+      dynamodb: { condition: service_started }
+      identity: { condition: service_healthy }
+      flags: { condition: service_healthy }
+      subgraphs: { condition: service_healthy }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5410/ready", interval: 20s, start_interval: 2s, start_period: 40s, retries: 20 }
+
+  # Staging and production for trying promotion on this computer (node scripts/stack.mjs up --envs). Each has
+  # its own table, so a screen is in one only once it was promoted there. Production takes releases only.
+  screens-staging:
+    <<: *node
+    profiles: ["envs"]
+    command: node apps/screen-service/dist/server.js
+    environment: &env-screens
+      NODE_ENV: production
+      IDENTITY_JWKS_URL: http://identity:5430/jwks.json
+      IDENTITY_URL: http://identity:5430
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      PORT: "5411"
+      GARAGE_ENV: staging
+      REGISTER_SUBGRAPH: "false"
+      DYNAMODB_TABLE: garage-registry-staging
+      DYNAMODB_ENDPOINT: http://dynamodb:8000
+      FLAGS_URL: http://flags:5420
+      GATEWAY_URL: http://gateway:5400/graphql
+      GRAPH_URL: http://subgraphs:5405
+      TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}"
+    ports: ["127.0.0.1:5411:5411"]
+    depends_on:
+      dynamodb: { condition: service_started }
+      identity: { condition: service_healthy }
+      flags: { condition: service_healthy }
+      subgraphs: { condition: service_healthy }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5411/ready", interval: 20s, start_interval: 2s, start_period: 40s, retries: 20 }
+
+  screens-prod:
+    <<: *node
+    profiles: ["envs"]
+    command: node apps/screen-service/dist/server.js
+    environment:
+      <<: *env-screens
+      PORT: "5412"
+      GARAGE_ENV: prod
+      DYNAMODB_TABLE: garage-registry-prod
+    ports: ["127.0.0.1:5412:5412"]
+    depends_on:
+      dynamodb: { condition: service_started }
+      identity: { condition: service_healthy }
+      flags: { condition: service_healthy }
+      subgraphs: { condition: service_healthy }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5412/ready", interval: 20s, start_interval: 2s, start_period: 40s, retries: 20 }
+
+  studio:
+    <<: *node
+    mem_limit: 512m
+    working_dir: /repo/apps/studio
+    command: node /repo/node_modules/next/dist/bin/next start -p 5300
+    environment: { GARAGE_DEBUG: "${GARAGE_DEBUG:-}", GARAGE_DEBUG_MAX: "${GARAGE_DEBUG_MAX:-6000}", SCREENS_URL: "http://screens:5410", IDENTITY_URL: "http://identity:5430", STUDIO_REPOS_DIR: /repos }
+    # Clones of the domain repos, made by the stack script: a change in the Studio becomes a commit on a branch in one of them.
+    volumes: ["${GARAGE_REPOS_DIR:-./.generated/repos}:/repos"]
+    ports: ["127.0.0.1:5300:5300"]
+    depends_on: { screens: { condition: service_healthy } }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5300/sign-in", interval: 20s, start_interval: 2s, start_period: 20s, retries: 20 }
+
+  # Publishes the app profiles (the platform team's own files) once the screen service is up.
+  seed:
+    <<: *node
+    restart: "no"
+    command: node scripts/seed.mjs
+    environment: { SCREENS_URL: "http://screens:5410", IDENTITY_URL: "http://identity:5430", TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}" }
+    depends_on: { screens: { condition: service_healthy } }

@@ -1,0 +1,45 @@
+{
+  "name": "@garage/components-native",
+  "version": "0.3.2",
+  "type": "module",
+  "main": "./src/index.tsx",
+  "exports": {
+    ".": {
+      "types": "./src/index.tsx",
+      "react-native": "./src/index.tsx",
+      "default": "./src/index.tsx"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "test": "echo native components are drawn by the phone app"
+  },
+  "dependencies": {
+    "@garage/design-tokens": "workspace:*",
+    "@garage/renderer": "workspace:*",
+    "@garage/screen-schema": "workspace:*",
+    "@garage/contracts": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "catalog:peers",
+    "react-native": "catalog:mobile"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:mobile",
+    "react-native": "catalog:mobile"
+  },
+  "publishConfig": {
+    "registry": "http://localhost:4873/",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "directory": "packages/components-native"
+  },
+  "files": [
+    "src"
+  ],
+  "license": "UNLICENSED"
+}

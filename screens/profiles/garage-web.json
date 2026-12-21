@@ -1,0 +1,9 @@
+{
+  "app": "garage-web",
+  "start": "vehicles.list",
+  "modules": [
+    { "id": "vehicles", "enabled": true },
+    { "id": "drivers", "enabled": true },
+    { "id": "upkeep", "enabled": true }
+  ]
+}

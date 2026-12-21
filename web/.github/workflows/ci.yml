@@ -1,0 +1,32 @@
+# Types, tests and a production build of the web app.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    # Skipped until the organisation has a company npm registry (the variable NPM_REGISTRY_URL).
+    if: ${{ vars.NPM_REGISTRY_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      # The company npm registry holds the @garage packages. Set the repository (or organisation) variable
+      # NPM_REGISTRY_URL, for example https://npm.example.com/, and the secret NPM_TOKEN. This replaces the
+      # repo's own .npmrc, which points at the local registry, and reads the lock file's addresses against it.
+      - name: Point @garage packages at the company registry
+        env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}", NPM_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        run: |
+          host="${NPM_REGISTRY_URL#*://}"
+          printf '@garage:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
+            "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check:domains
+      - run: npm run build
+      - run: npm run build-storybook
+      - run: npm test

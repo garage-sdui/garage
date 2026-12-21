@@ -1,0 +1,22 @@
+{
+  "name": "garage-stack",
+  "private": true,
+  "type": "module",
+  "description": "Runs the whole product locally from the images the repos build. No product code lives here.",
+  "scripts": {
+    "infra": "node scripts/stack.mjs infra",
+    "repos": "node scripts/stack.mjs repos",
+    "test": "node --test --test-concurrency=1 tests/api.test.mjs tests/architecture.test.mjs tests/gateway.test.mjs tests/environments.test.mjs tests/versions.test.mjs tests/checksums.test.mjs tests/monorepo.test.mjs",
+    "test:browser": "npm --prefix tests run browser",
+    "docker:build": "node scripts/stack.mjs build",
+    "docker:up": "node scripts/stack.mjs up",
+    "docker:dev": "node scripts/stack.mjs dev",
+    "docker:debug": "node scripts/stack.mjs debug",
+    "docker:down": "node scripts/stack.mjs down",
+    "docker:reset": "node scripts/stack.mjs reset",
+    "docker:status": "node scripts/stack.mjs status",
+    "docker:logs": "node scripts/stack.mjs logs",
+    "docker:refresh": "node scripts/stack.mjs refresh",
+    "clone-all": "node scripts/clone-all.mjs"
+  }
+}

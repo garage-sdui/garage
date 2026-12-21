@@ -1,0 +1,54 @@
+{
+  "name": "@garage/subgraph-kit",
+  "version": "0.1.2",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./debug": {
+      "types": "./dist/debug.d.ts",
+      "default": "./dist/debug.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@apollo/server": "catalog:",
+    "@apollo/subgraph": "catalog:",
+    "@as-integrations/express5": "catalog:",
+    "express": "catalog:",
+    "graphql": "catalog:",
+    "jose": "catalog:",
+    "pino": "catalog:",
+    "ajv": "catalog:",
+    "@opentelemetry/api": "catalog:",
+    "@opentelemetry/core": "catalog:",
+    "@opentelemetry/sdk-trace-base": "catalog:",
+    "@opentelemetry/exporter-trace-otlp-http": "catalog:",
+    "@opentelemetry/resources": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "@types/node": "catalog:",
+    "@types/express": "catalog:"
+  },
+  "publishConfig": {
+    "registry": "http://localhost:4873/",
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "directory": "packages/subgraph-kit"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "core.Divider.v1",
+  "description": "A thin line between parts.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "example": {}
+}

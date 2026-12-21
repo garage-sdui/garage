@@ -1,0 +1,40 @@
+# Live changes for this team: the stack's `dev` and `debug` commands lay this file over deploy/compose.yml.
+#   code under service/src or graph/src     compiled in the container (tsc --watch), and the service restarts (node --watch)
+#   graph/schema.graphql                    the subgraph restarts, and the schema is published again
+#   screens/ or module.json                 published again (the publish job runs once more)
+#
+#   ${REPO_DOMAIN_UPKEEP}  where this repo is on the computer (the stack sets it)
+#   ${GARAGE_INSPECT}      empty, or --inspect=0.0.0.0:9229 under `debug`
+#
+# Under `debug` each service's debugger is on its own port plus 4000 (upkeep-graph 5600 → 9600, upkeep-service 5610 → 9610).
+x-dev: &dev
+  user: root
+  environment: { NODE_ENV: development }
+  # The compiler watching next to the service needs room too.
+  mem_limit: 768m
+
+services:
+  upkeep-service:
+    <<: *dev
+    command: sh -c "npx tsc -p tsconfig.json --sourceMap --watch --preserveWatchOutput & exec node --watch ${GARAGE_INSPECT:-} dist/service/src/server.js"
+    ports: ["127.0.0.1:9610:9229"]
+    develop:
+      watch:
+        - { action: sync, path: "${REPO_DOMAIN_UPKEEP}/service/src", target: /app/service/src }
+        - { action: sync+restart, path: "${REPO_DOMAIN_UPKEEP}/service/fixtures", target: /app/service/fixtures }
+
+  upkeep-graph:
+    <<: *dev
+    command: sh -c "npx tsc -p tsconfig.json --sourceMap --watch --preserveWatchOutput & exec node --watch ${GARAGE_INSPECT:-} dist/graph/src/server.js"
+    ports: ["127.0.0.1:9600:9229"]
+    develop:
+      watch:
+        - { action: sync, path: "${REPO_DOMAIN_UPKEEP}/graph/src", target: /app/graph/src }
+        - { action: sync+restart, path: "${REPO_DOMAIN_UPKEEP}/graph/schema.graphql", target: /app/graph/schema.graphql }
+
+  upkeep-publish:
+    develop:
+      watch:
+        - { action: sync+restart, path: "${REPO_DOMAIN_UPKEEP}/screens", target: /app/screens }
+        - { action: sync+restart, path: "${REPO_DOMAIN_UPKEEP}/module.json", target: /app/module.json }
+        - { action: sync+restart, path: "${REPO_DOMAIN_UPKEEP}/graph/schema.graphql", target: /app/graph/schema.graphql }

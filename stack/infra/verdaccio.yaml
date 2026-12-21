@@ -1,0 +1,27 @@
+# Stands in for the company's npm registry. Only @garage/* packages live here; everything else comes
+# from the public registry through the uplink, and is cached.
+storage: /verdaccio/storage
+auth:
+  htpasswd:
+    file: /verdaccio/storage/htpasswd
+    max_users: -1
+uplinks:
+  npmjs:
+    url: https://registry.npmjs.org/
+    timeout: 60s
+    max_fails: 1000
+    fail_timeout: 2s
+    cache: true
+packages:
+  '@garage/*':
+    access: $all
+    publish: $all
+    unpublish: $all
+  'create-garage-domain':
+    access: $all
+    publish: $all
+    unpublish: $all
+  '**':
+    access: $all
+    proxy: npmjs
+log: { type: stdout, format: pretty, level: warn }

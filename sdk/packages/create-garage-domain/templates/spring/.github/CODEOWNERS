@@ -1,0 +1,6 @@
+# Who reviews a change here. A pull request needs a review from the team that owns what it changes.
+# The team is named after the repo; change it if your team's GitHub team has another name.
+* @garage-sdui/__name__
+
+# The schema is checked by the platform too: it changes the graph every app reads.
+/graph/schema.graphql @garage-sdui/__name__ @garage-sdui/platform

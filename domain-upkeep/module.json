@@ -1,0 +1,33 @@
+{
+  "id": "upkeep",
+  "owner": "team-upkeep",
+  "screens": [
+    "upkeep.list",
+    "upkeep.recalls",
+    "upkeep.request",
+    "upkeep.booking"
+  ],
+  "nav": [
+    {
+      "label": "Upkeep",
+      "screen": "upkeep.list",
+      "permission": "upkeep:read"
+    },
+    {
+      "label": "Recalls",
+      "screen": "upkeep.recalls",
+      "permission": "upkeep:read"
+    },
+    {
+      "label": "Book a day",
+      "screen": "upkeep.booking",
+      "permission": "upkeep:request"
+    }
+  ],
+  "subgraph": "upkeep",
+  "repo": "garage-sdui/domain-upkeep",
+  "flags": [
+    "upkeep-online-booking",
+    "upkeep-insights"
+  ]
+}

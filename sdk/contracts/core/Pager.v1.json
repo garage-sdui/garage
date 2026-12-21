@@ -1,0 +1,36 @@
+{
+  "id": "core.Pager.v1",
+  "description": "Next page of a list: opens this screen again with the next cursor.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "next": {
+        "type": "object",
+        "properties": {
+          "$state": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$state"
+        ],
+        "additionalProperties": false
+      },
+      "param": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+      }
+    },
+    "required": [
+      "next"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "next": {
+      "$state": "/page/next"
+    }
+  }
+}

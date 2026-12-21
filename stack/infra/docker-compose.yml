@@ -1,0 +1,25 @@
+name: garage-infra
+# The two things a company already has: an npm registry and an image registry. Locally they are containers.
+services:
+  npm-registry:
+    restart: unless-stopped
+    image: verdaccio/verdaccio:6
+    # It passes large packages through (Next.js, its compilers) for several builds at once; at 256 MB its heap
+    # ran out and it restarted in the middle of builds.
+    mem_limit: 768m
+    environment: { NODE_OPTIONS: "--max-old-space-size=512" }
+    volumes:
+      - npm-registry-data:/verdaccio/storage
+      - ./verdaccio.yaml:/verdaccio/conf/config.yaml:ro
+    ports: ["127.0.0.1:4873:4873"]
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:4873/-/ping", interval: 10s, start_period: 10s, retries: 20 }
+  image-registry:
+    restart: unless-stopped
+    image: registry:2
+    mem_limit: 128m
+    volumes: [image-registry-data:/var/lib/registry]
+    ports: ["127.0.0.1:5001:5000"]
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5000/v2/", interval: 10s, start_period: 5s, retries: 20 }
+volumes:
+  npm-registry-data:
+  image-registry-data:

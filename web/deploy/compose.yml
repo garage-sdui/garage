@@ -1,0 +1,11 @@
+# What the web repo runs locally. In production the same app is a Vercel project (see docs/vercel.md).
+services:
+  web:
+    restart: unless-stopped
+    image: localhost:5001/garage/web:${IMAGE_TAG:-dev}
+    pull_policy: missing
+    mem_limit: 512m
+    environment: { GARAGE_DEBUG: "${GARAGE_DEBUG:-}", GARAGE_DEBUG_MAX: "${GARAGE_DEBUG_MAX:-6000}", GATEWAY_URL: "http://gateway:5400/graphql", IDENTITY_URL: "http://identity:5430" }
+    ports: ["127.0.0.1:5200:5200"]
+    depends_on: { router: { condition: service_healthy } }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5200/sign-in", interval: 20s, start_interval: 2s, start_period: 20s, retries: 20 }

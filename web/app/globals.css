@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@garage/design-tokens/theme.css";
+/* Tailwind reads class names from the code, so it has to be told where the components are. */
+@source "../node_modules/@garage/components-web/src";
+/* The teams' own components are in src/domains, which Tailwind reads like the rest of the app. */
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); }
+  body { min-height: 100dvh; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+}

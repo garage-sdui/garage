@@ -1,0 +1,18 @@
+{
+  "id": "vehicles.VinCard.v1",
+  "description": "A card for one vehicle: its VIN set in a plate-like box, with the year, make and model.",
+  "since": "1.1.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "vin": { "type": "string" },
+      "make": { "type": "string" },
+      "model": { "type": "string" },
+      "year": { "type": "number" }
+    },
+    "required": ["vin"],
+    "additionalProperties": false
+  },
+  "example": { "vin": "1HGCM82633A004352", "make": "Honda", "model": "Accord", "year": 2003 },
+  "fallback": { "type": "Text", "props": { "text": "Update the app to see this vehicle's card.", "tone": "muted" } }
+}

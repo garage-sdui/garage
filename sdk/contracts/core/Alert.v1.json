@@ -1,0 +1,72 @@
+{
+  "id": "core.Alert.v1",
+  "description": "A message about a problem or a change.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "tone": {
+        "type": "string",
+        "enum": [
+          "info",
+          "warning",
+          "danger",
+          "success"
+        ]
+      },
+      "title": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "message": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "type": "object",
+            "properties": {
+              "$state": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$state"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "required": [
+      "tone",
+      "title"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "tone": "info",
+    "title": "Note"
+  }
+}

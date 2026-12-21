@@ -1,0 +1,62 @@
+{
+  "id": "core.NumberField.v1",
+  "description": "A number box.",
+  "since": "1.0.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+        "description": "Where problems for this field are shown, and its key in the form."
+      },
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "help": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "placeholder": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "value": {
+        "type": "object",
+        "properties": {
+          "$bindState": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$bindState"
+        ],
+        "additionalProperties": false
+      },
+      "min": {
+        "type": "number"
+      },
+      "max": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "name",
+      "label",
+      "value"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "name": "count",
+    "label": "Count",
+    "value": {
+      "$bindState": "/form/count"
+    }
+  }
+}

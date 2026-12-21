@@ -1,0 +1,1366 @@
+[
+  {
+    "id": "core.Alert.v1",
+    "description": "A message about a problem or a change.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "tone": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warning",
+            "danger",
+            "success"
+          ]
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "tone",
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "tone": "info",
+      "title": "Note"
+    }
+  },
+  {
+    "id": "core.Badge.v1",
+    "description": "A short status label.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "default",
+            "muted",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "text": "Active",
+      "tone": "success"
+    }
+  },
+  {
+    "id": "core.Button.v1",
+    "description": "A button. Its on.press says what it does.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "emphasis": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary"
+          ]
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "label": "Press me"
+    }
+  },
+  {
+    "id": "core.Card.v1",
+    "description": "A bordered box around its children, with an optional title.",
+    "since": "1.0.0",
+    "container": true,
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "example": {
+      "title": "Card"
+    }
+  },
+  {
+    "id": "core.Chart.v1",
+    "description": "Horizontal bars, one per row.",
+    "since": "1.1.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "rows": {
+          "type": "object",
+          "properties": {
+            "$state": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$state"
+          ],
+          "additionalProperties": false
+        },
+        "label": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+        }
+      },
+      "required": [
+        "rows",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "rows": {
+        "$state": "/items"
+      },
+      "label": "name",
+      "value": "count"
+    },
+    "fallback": {
+      "type": "Text",
+      "props": {
+        "text": "Update the app to see this chart.",
+        "tone": "muted"
+      }
+    }
+  },
+  {
+    "id": "core.Checkbox.v1",
+    "description": "A yes or no box.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+          "description": "Where problems for this field are shown, and its key in the form."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "help": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "$bindState": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$bindState"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "name": "ok",
+      "label": "Okay",
+      "value": {
+        "$bindState": "/form/ok"
+      }
+    }
+  },
+  {
+    "id": "core.DataList.v1",
+    "description": "A list of rows. Each row shows a main field and maybe a second. A row can open another screen.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "rows": {
+          "type": "object",
+          "properties": {
+            "$state": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$state"
+          ],
+          "additionalProperties": false
+        },
+        "primary": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+        },
+        "secondary": {
+          "type": "object",
+          "properties": {
+            "field": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "text",
+                "number",
+                "money",
+                "distance",
+                "date",
+                "dateTime",
+                "yesNo"
+              ]
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "additionalProperties": false
+        },
+        "badge": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+        },
+        "empty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "open": {
+          "type": "object",
+          "properties": {
+            "screen": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+            },
+            "idField": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+            },
+            "param": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+            }
+          },
+          "required": [
+            "screen",
+            "idField",
+            "param"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "rows",
+        "primary"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "title": "Items",
+      "rows": {
+        "$state": "/items"
+      },
+      "primary": "name"
+    }
+  },
+  {
+    "id": "core.DataTable.v1",
+    "description": "A table of rows with chosen columns. On a narrow screen it draws as a list.",
+    "since": "1.1.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "rows": {
+          "type": "object",
+          "properties": {
+            "$state": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$state"
+          ],
+          "additionalProperties": false
+        },
+        "columns": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "number",
+                  "money",
+                  "distance",
+                  "date",
+                  "dateTime",
+                  "yesNo"
+                ]
+              }
+            },
+            "required": [
+              "field",
+              "label"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "empty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "open": {
+          "type": "object",
+          "properties": {
+            "screen": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+            },
+            "idField": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+            },
+            "param": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+            }
+          },
+          "required": [
+            "screen",
+            "idField",
+            "param"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "rows",
+        "columns"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "rows": {
+        "$state": "/items"
+      },
+      "columns": [
+        {
+          "field": "name",
+          "label": "Name"
+        }
+      ]
+    },
+    "fallback": {
+      "type": "Text",
+      "props": {
+        "text": "Update the app to see this table.",
+        "tone": "muted"
+      }
+    }
+  },
+  {
+    "id": "core.DateField.v1",
+    "description": "A date picker.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+          "description": "Where problems for this field are shown, and its key in the form."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "help": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "$bindState": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$bindState"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "name": "day",
+      "label": "Date",
+      "value": {
+        "$bindState": "/form/day"
+      }
+    }
+  },
+  {
+    "id": "core.Details.v1",
+    "description": "A section that opens and closes.",
+    "since": "1.1.0",
+    "container": true,
+    "props": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "summary": "More"
+    },
+    "fallback": {
+      "type": "Card",
+      "props": {}
+    }
+  },
+  {
+    "id": "core.Divider.v1",
+    "description": "A thin line between parts.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "example": {}
+  },
+  {
+    "id": "core.EmptyState.v1",
+    "description": "What to show when there is nothing yet.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "title": "Nothing here yet"
+    }
+  },
+  {
+    "id": "core.Form.v1",
+    "description": "Groups fields. Its on.submit runs one of the screen's actions with the form's values.",
+    "since": "1.0.0",
+    "container": true,
+    "props": {
+      "type": "object",
+      "properties": {
+        "submitLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "example": {
+      "submitLabel": "Save"
+    }
+  },
+  {
+    "id": "core.Grid.v1",
+    "description": "Puts its children in columns that wrap on narrow screens.",
+    "since": "1.0.0",
+    "container": true,
+    "props": {
+      "type": "object",
+      "properties": {
+        "minWidth": {
+          "type": "string",
+          "enum": [
+            "narrow",
+            "wide"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "example": {}
+  },
+  {
+    "id": "core.Heading.v1",
+    "description": "A page or section heading.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "subtitle": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "text": "Heading"
+    }
+  },
+  {
+    "id": "core.Link.v1",
+    "description": "A link to another screen.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "screen": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
+        },
+        "params": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "$state": {
+                    "type": "string",
+                    "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                  }
+                },
+                "required": [
+                  "$state"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "label",
+        "screen"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "label": "Open",
+      "screen": "orders.list"
+    }
+  },
+  {
+    "id": "core.NumberField.v1",
+    "description": "A number box.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+          "description": "Where problems for this field are shown, and its key in the form."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "help": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "$bindState": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$bindState"
+          ],
+          "additionalProperties": false
+        },
+        "min": {
+          "type": "number"
+        },
+        "max": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "name": "count",
+      "label": "Count",
+      "value": {
+        "$bindState": "/form/count"
+      }
+    }
+  },
+  {
+    "id": "core.Pager.v1",
+    "description": "Next page of a list: opens this screen again with the next cursor.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "next": {
+          "type": "object",
+          "properties": {
+            "$state": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$state"
+          ],
+          "additionalProperties": false
+        },
+        "param": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+        }
+      },
+      "required": [
+        "next"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "next": {
+        "$state": "/page/next"
+      }
+    }
+  },
+  {
+    "id": "core.Select.v1",
+    "description": "Pick one of several options.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+          "description": "Where problems for this field are shown, and its key in the form."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "help": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "$bindState": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$bindState"
+          ],
+          "additionalProperties": false
+        },
+        "options": {
+          "anyOf": [
+            {
+              "minItems": 1,
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "value",
+        "options"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "name": "kind",
+      "label": "Kind",
+      "value": {
+        "$bindState": "/form/kind"
+      },
+      "options": [
+        {
+          "value": "a",
+          "label": "A"
+        }
+      ]
+    }
+  },
+  {
+    "id": "core.Stack.v1",
+    "description": "Lays its children out in a column, or a row that wraps.",
+    "since": "1.0.0",
+    "container": true,
+    "props": {
+      "type": "object",
+      "properties": {
+        "gap": {
+          "type": "string",
+          "enum": [
+            "sm",
+            "md",
+            "lg"
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "vertical",
+            "horizontal"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "example": {
+      "gap": "md"
+    }
+  },
+  {
+    "id": "core.Stat.v1",
+    "description": "One value with its label. The format says how to show a raw value.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "text",
+            "number",
+            "money",
+            "distance",
+            "date",
+            "dateTime",
+            "yesNo"
+          ]
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": [
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "label": "Label",
+      "value": "42"
+    }
+  },
+  {
+    "id": "core.Text.v1",
+    "description": "A paragraph.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "default",
+            "muted",
+            "success",
+            "warning",
+            "danger",
+            "info"
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "text": "Some text"
+    }
+  },
+  {
+    "id": "core.TextArea.v1",
+    "description": "A multi-line text box.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+          "description": "Where problems for this field are shown, and its key in the form."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "help": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "$bindState": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$bindState"
+          ],
+          "additionalProperties": false
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "name": "notes",
+      "label": "Notes",
+      "value": {
+        "$bindState": "/form/notes"
+      }
+    }
+  },
+  {
+    "id": "core.TextField.v1",
+    "description": "A text box. Bind its value with $bindState.",
+    "since": "1.0.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$",
+          "description": "Where problems for this field are shown, and its key in the form."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "help": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "placeholder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "value": {
+          "type": "object",
+          "properties": {
+            "$bindState": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            }
+          },
+          "required": [
+            "$bindState"
+          ],
+          "additionalProperties": false
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        }
+      },
+      "required": [
+        "name",
+        "label",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "name": "name",
+      "label": "Name",
+      "value": {
+        "$bindState": "/form/name"
+      }
+    }
+  },
+  {
+    "id": "vehicles.VinCard.v1",
+    "description": "A card for one vehicle: its VIN set in a plate-like box, with the year, make and model.",
+    "since": "1.1.0",
+    "props": {
+      "type": "object",
+      "properties": {
+        "vin": {
+          "type": "string"
+        },
+        "make": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "year": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "vin"
+      ],
+      "additionalProperties": false
+    },
+    "example": {
+      "vin": "1HGCM82633A004352",
+      "make": "Honda",
+      "model": "Accord",
+      "year": 2003
+    },
+    "fallback": {
+      "type": "Text",
+      "props": {
+        "text": "Update the app to see this vehicle's card.",
+        "tone": "muted"
+      }
+    }
+  }
+]

@@ -1,0 +1,38 @@
+server:
+  port: ${PORT:__GRAPH_PORT__}
+  shutdown: graceful
+
+spring:
+  application:
+    name: __name__
+  threads:
+    virtual:
+      enabled: true
+  graphql:
+    path: /graphql
+    # The schema is built in Federation.java from graph/schema.graphql, so nothing is read from here.
+    schema:
+      locations: classpath:/no-schema-files/
+    graphiql:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  tracing:
+    sampling:
+      probability: 1.0
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://jaeger:4318}/v1/traces
+
+garage:
+  jwks-url: ${IDENTITY_JWKS_URL:http://identity:5430/jwks.json}
+  # The token the gateway makes for this subgraph; the name it is registered under.
+  audience: garage:__name__
+
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}] "

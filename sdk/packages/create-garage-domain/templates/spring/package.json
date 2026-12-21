@@ -1,0 +1,22 @@
+{
+  "name": "domain-__name__",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The service is Java (Spring Boot) and is itself the subgraph; this package.json holds the team's tooling: screens, module file and publishing.",
+  "scripts": {
+    "check": "garage lint && garage check",
+    "check:remote": "garage check --remote",
+    "publish:local": "garage publish",
+    "page:new": "node scripts/page-new.mjs",
+    "test": "mvn -B test",
+    "build": "mvn -B -DskipTests package",
+    "image": "node scripts/image.mjs",
+    "docker:dev": "node ../stack/scripts/stack.mjs dev domain-__name__",
+    "docker:debug": "node ../stack/scripts/stack.mjs debug domain-__name__"
+  },
+  "devDependencies": {
+    "@garage/cli": "^0.9.0",
+    "@garage/screen-schema": "^0.6.0"
+  }
+}

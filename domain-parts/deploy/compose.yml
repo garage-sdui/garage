@@ -1,0 +1,38 @@
+# What this team runs. The stack repo merges every domain repo's deploy/compose.yml it finds next to it,
+# so joining the stack needs no change anywhere else.
+x-image: &image
+  image: localhost:5001/garage/parts:${IMAGE_TAG:-dev}
+  pull_policy: missing
+  mem_limit: 256m
+
+services:
+  parts-service:
+    <<: *image
+    restart: unless-stopped
+    command: node dist/service/src/server.js
+    environment: { PORT: "5710", INTERNAL_SECRET: "${INTERNAL_SECRET:-local-internal-secret}" }
+    ports: ["127.0.0.1:5710:5710"]
+    networks: [parts-private]
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5710/health", interval: 4s, start_period: 10s }
+
+  parts-graph:
+    <<: *image
+    restart: unless-stopped
+    command: node dist/graph/src/server.js
+    environment: { GARAGE_DEBUG: "${GARAGE_DEBUG:-}", GARAGE_DEBUG_MAX: "${GARAGE_DEBUG_MAX:-2000}", OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318", PORT: "5700", IDENTITY_JWKS_URL: "http://identity:5430/jwks.json", PARTS_SERVICE_URL: "http://parts-service:5710", INTERNAL_SECRET: "${INTERNAL_SECRET:-local-internal-secret}" }
+    ports: ["127.0.0.1:5700:5700"]
+    networks: [default, parts-private]
+    depends_on: { parts-service: { condition: service_healthy } }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5700/health", interval: 4s, start_period: 10s }
+
+  # Publishes this team's schema, module file and screens. It retries until the platform is up and the other
+  # teams' schemas are in, because a screen may use a field another team owns.
+  parts-publish:
+    <<: *image
+    command: sh -c 'for i in $$(seq 1 40); do npx garage publish && exit 0; sleep 4; done; exit 1'
+    environment: { GARAGE_SCREENS_URL: "http://screens:5410", GARAGE_GRAPH_URL: "http://subgraphs:5405", GARAGE_IDENTITY_URL: "http://identity:5430", GARAGE_TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}" }
+    depends_on: { parts-graph: { condition: service_healthy } }
+    restart: "no"
+
+networks:
+  parts-private:

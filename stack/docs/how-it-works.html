@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Garage works</title>
+<meta name="description" content="An illustrated guide to the Garage server-driven UI proof of concept.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.col{max-width:760px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,36px);margin-top:.2em}
+h3{font-size:21px;margin-top:1.4em}
+p{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--ink);max-width:760px}
+.mute{color:var(--mute)}
+.hero{background:var(--panel);border-bottom:1px solid var(--line)}
+nav.scroll{display:flex;gap:6px 18px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line);font-size:15px}
+nav.scroll a{text-decoration:none;font-weight:500}
+nav.scroll a:hover,nav.scroll a:focus-visible{text-decoration:underline}
+section{border-bottom:1px solid var(--line)}
+figure{margin:24px 0 8px}
+figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:760px}
+.fig{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fig svg{display:block;width:100%;height:auto;min-width:720px;color:var(--ink)}
+svg text{font-family:Inter,system-ui,sans-serif;font-size:13px;fill:currentColor}
+svg .t{font-weight:600;font-size:14px}
+svg .s{font-size:12px;fill:var(--mute)}
+svg .l{font-size:12px}
+svg .box{fill:var(--bg);stroke:currentColor;stroke-width:1.2}
+svg .grp{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+svg .hot{fill:var(--accbg);stroke:var(--acc);stroke-width:1.6}
+svg .ln{fill:none;stroke:currentColor;stroke-width:1.3}
+svg .la{fill:none;stroke:var(--acc);stroke-width:2}
+svg .dash{stroke-dasharray:5 4}
+svg .life{stroke:var(--line);stroke-dasharray:4 4}
+svg .ac{fill:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px}
+.steps{list-style:none;padding:0;margin:20px 0;display:grid;gap:10px;max-width:860px;counter-reset:s}
+/* Text, <b> and <code> inside one step are separate children, so a grid would split them into cells. A padded block keeps them together. */
+.steps li{counter-increment:s;position:relative;padding:3px 0 0 48px;min-height:32px;overflow-wrap:anywhere}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:700;font-size:15px}
+.tw{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+th{font-weight:600}
+.tree{background:var(--panel);border-radius:8px;padding:14px 16px;margin:0}
+.tree dt{font:600 14px/1.4 ui-monospace,Consolas,monospace;margin-top:8px}
+.tree dt:first-child{margin-top:0}
+.tree dd{margin:0 0 0 0;color:var(--mute);font-size:15px}
+.key{border-left:3px solid var(--acc);padding:4px 0 4px 16px;margin:20px 0;max-width:760px;font-size:17px}
+.big{font-family:Spectral,Georgia,serif;font-size:clamp(20px,2.4vw,26px);line-height:1.3;max-width:900px}
+footer{color:var(--mute);font-size:14px}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],button.go{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d0e18)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.nodes{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;margin:16px 0 18px}
+.node{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:16px 8px;text-align:center;font-weight:700;font-size:16px;transition:opacity .2s,border-color .2s}
+.node small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.node.off{border-style:dashed;background:transparent;font-weight:400;opacity:.6}
+.node.on{border-color:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 20%,transparent)}
+#packet{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--acc);opacity:0;pointer-events:none;margin:-12px 0 0 -12px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:8px}
+.step h3{margin-top:0}
+#sC{overflow-x:auto;background:#14162a;color:#eef0ff;border-radius:10px;padding:16px;font:14px/1.5 ui-monospace,Consolas,monospace;margin:0;min-height:120px;white-space:pre}
+#flow{background:var(--panel)}
+.vers,.who{display:grid;gap:16px;margin:14px 0}
+.xv{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.xv em{white-space:nowrap}.xv>span:last-child{flex-basis:100%;color:var(--mute)}.xs{font-size:13px;color:var(--mute)}
+.vers{grid-template-columns:repeat(3,minmax(0,1fr))}.who{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:16px 18px}
+.v h3{margin:0 0 6px;font-size:20px}.v small{color:var(--mute);font-size:14px}.v b{display:block;margin-top:4px}
+.v.live{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+.v em{font:600 13px Inter,sans-serif;font-style:normal;background:var(--acc);color:light-dark(#fff,#0d0e18);border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:500;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#vnote{max-width:860px;font-size:16px}
+@media(max-width:760px){.vers,.who{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.nodes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.step{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.node{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+.who3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.who3{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="hero band"><div class="wrap">
+<h1>How Garage works</h1>
+<p class="lede">Teams own their screens, their part of the graph and their backend. The platform owns how a screen is stored, checked, delivered and drawn. One gateway sits in front of everything, and a page can change without anyone releasing the website or the phone app.</p>
+<figure class="fig">
+<svg viewBox="0 0 1100 520" role="img" aria-label="Apps call the gateway. The gateway calls Apollo Router, which calls the screen service and each team's subgraph. The screen service reads the screen registry and sends the screen's own query back through the gateway. Studio opens pull requests; merges release to the screen service.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ac" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect class="box" x="20" y="60" width="170" height="54" rx="8"/><text class="t" x="34" y="84">Website · 5200</text><text class="s" x="34" y="102">Next.js, a customer</text>
+<rect class="box" x="20" y="160" width="170" height="54" rx="8"/><text class="t" x="34" y="184">Phone app · 5250</text><text class="s" x="34" y="202">Expo (web copy)</text>
+<rect class="box" x="20" y="400" width="170" height="54" rx="8"/><text class="t" x="34" y="424">Studio · 5300</text><text class="s" x="34" y="442">a team member</text>
+<rect class="hot" x="300" y="100" width="190" height="96" rx="10"/><text class="t" x="316" y="128">Gateway · 5400</text><text class="s" x="316" y="148">token and limits</text><text class="s" x="316" y="164">a token per team</text><text class="s" x="316" y="180">query by its hash</text>
+<rect class="box" x="590" y="100" width="180" height="96" rx="10"/><text class="t" x="606" y="128">Apollo Router</text><text class="s" x="606" y="148">joins the teams'</text><text class="s" x="606" y="164">subgraphs</text>
+<rect class="box" x="870" y="30" width="210" height="62" rx="8"/><text class="t" x="884" y="56">Screen service · 5410</text><text class="s" x="884" y="76">platform subgraph</text>
+<rect class="box" x="870" y="140" width="210" height="62" rx="8"/><text class="t" x="884" y="166">Vehicles · 5500</text><text class="s" x="884" y="186">Spring Boot, its own database</text>
+<rect class="box" x="870" y="240" width="210" height="62" rx="8"/><text class="t" x="884" y="266">Upkeep · 5600</text><text class="s" x="884" y="286">Node subgraph and service</text>
+<rect class="box" x="870" y="340" width="210" height="62" rx="8"/><text class="t" x="884" y="366">Parts · 5700</text><text class="s" x="884" y="386">Node subgraph and service</text>
+<rect class="box" x="590" y="300" width="180" height="62" rx="8"/><text class="t" x="606" y="326">Subgraph registry</text><text class="s" x="606" y="346">checks schemas · 5405</text>
+<rect class="box" x="590" y="420" width="180" height="62" rx="8"/><text class="t" x="606" y="446">Screen registry</text><text class="s" x="606" y="466">versions per environment</text>
+<path class="la" d="M190 87C245 87 245 125 300 130" marker-end="url(#b)"/><path class="la" d="M190 187C245 187 245 170 300 165" marker-end="url(#b)"/>
+<path class="la" d="M490 148H590" marker-end="url(#b)"/><text class="l" x="515" y="140">GraphQL</text>
+<path class="la" d="M770 120C820 90 830 62 870 60" marker-end="url(#b)"/>
+<path class="ln" d="M770 150C820 160 830 170 870 170" marker-end="url(#a)"/><path class="ln" d="M770 165C830 190 820 270 870 270" marker-end="url(#a)"/><path class="ln" d="M770 180C840 230 800 370 870 370" marker-end="url(#a)"/>
+<path class="ln dash" d="M975 30C975 4 395 4 395 100" marker-end="url(#a)"/><text class="l" x="540" y="46">the screen's own query, back through the gateway</text><path class="ln" d="M1080 61H1093V451H770" marker-end="url(#a)"/><text class="l" x="900" y="442">reads the live screens</text>
+<path class="ln" d="M395 196C395 330 500 331 590 331" marker-end="url(#a)"/><text class="l" x="410" y="262">reads the joined schema</text>
+<path class="ln" d="M190 427C380 427 420 451 590 451" marker-end="url(#a)"/><text class="l" x="220" y="418">preview and rollouts, through the screen service</text>
+<path class="ln dash" d="M105 454C105 505 400 505 590 470" marker-end="url(#a)"/><text class="l" x="130" y="516">a change is a pull request; the merge releases it</text>
+</svg>
+<figcaption>The blue path is a page opening. The dashed line at the top is the screen's own query coming back through the gateway, so every team's answer passes the same checks.</figcaption>
+</figure>
+</div></header>
+<nav class="scroll band wrap" aria-label="Sections"><a href="#flow">Follow a request</a><a href="#screen">A screen</a><a href="#own">Who owns what</a><a href="#ver">Picking a version</a><a href="#env">Releasing</a><a href="#make">New pages</a><a href="#safe">When things fail</a><a href="#check">Checks</a><a href="#repos">Repos</a><a href="#run">Running it</a><a href="#out">Left out</a></nav>
+
+<section id="flow" class="band"><div class="wrap">
+<h2>Follow a request, step by step</h2>
+<p>Pick a situation, then press Next.</p>
+<div class="btns" id="flows"></div>
+<div class="nodes" id="nodes"></div>
+<div class="step"><div><h3 id="sT"></h3><p id="sD"></p><p class="mute" id="sN"></p></div><pre id="sC"></pre></div>
+<div class="btns"><button id="prev">Back</button><button id="next" class="go">Next</button><button id="play">Play all</button></div>
+</div></section>
+
+<section id="screen" class="band"><div class="wrap">
+<h2>A screen is a file; a page is that file filled in</h2>
+<p class="col">A team writes a JSON file: a layout of components, the GraphQL query that fills it, and the actions its buttons run. A value that depends on data says where to find it, such as <code>{ "$state": "/vehicle/name" }</code>. The screen service runs the query, puts each value where it is used, formats it for the person's locale, and sends the finished layout. The app draws it.</p>
+<div class="grid">
+<div><h3>The file</h3><pre class="tree"><code>"odometer": { "type": "Stat", "props": {
+  "label": "Odometer",
+  "value": { "$state": "/vehicle/odometer" },
+  "format": "distance" } }</code></pre></div>
+<div><h3>What the app is sent</h3><pre class="tree"><code>"odometer": { "type": "Stat", "props": {
+  "label": "Odometer",
+  "value": "98,210 mi" } }</code></pre></div>
+</div>
+<p class="key">Only what a person types stays a binding (<code>$bindState</code>, and anything read from <code>/form</code>), so reloading the data never wipes a form.</p>
+<h3>What a screen file holds</h3>
+<dl class="tree">
+<dt>id, title, variant</dt><dd>Which screen it is, such as <code>vehicles.detail</code>, and an optional layout for one role.</dd>
+<dt>permission, flag</dt><dd>Who may open it, and the flag it waits for.</dd>
+<dt>params</dt><dd>What the page is told: an id, a number, a choice, a date.</dd>
+<dt>query</dt><dd>The GraphQL query that fills the page. The app never sees it.</dd>
+<dt>actions</dt><dd>Named buttons, each with a mutation, its permission and what happens next.</dd>
+<dt>layout</dt><dd>The tree of components. An element may say who sees it (<code>requires</code>), which flag it waits for, and whether the page is worthless without it (<code>essential</code>).</dd>
+</dl>
+</div></section>
+
+<section id="own" class="band"><div class="wrap">
+<h2>Who owns what</h2>
+<div class="tw"><table><tr><th>Layer</th><th>The team</th><th>The platform</th></tr>
+<tr><td>Screens</td><td>Its JSON files, their queries, its menu entries</td><td>The renderer, core components, the schema every screen is checked against</td></tr>
+<tr><td>Components</td><td>Its own, such as <code>vehicles.VinCard</code>: a contract in the sdk, code in the apps under <code>src/domains/&lt;team&gt;/</code></td><td>The core set, design tokens, accessibility, size budgets</td></tr>
+<tr><td>Graph</td><td>Its types and resolvers, deployed as its own subgraph</td><td>Gateway, Router, subgraph registry, <code>screen</code>, <code>navigation</code>, <code>runAction</code></td></tr>
+<tr><td>Backend</td><td>Its service and data. Every business rule lives here</td><td>The shared start of a service (health, request ids, token checks)</td></tr>
+<tr><td>What an app shows</td><td><code>module.json</code>: what the module offers</td><td>App profiles: which modules each app shows, to whom</td></tr>
+<tr><td>Releases</td><td>Releasing, promoting and rolling back its own screens</td><td>The registry in each environment</td></tr>
+</table></div>
+<p>Each team has its own repo. A team publishes only its own namespace, and a schema change may only add fields.</p>
+</div></section>
+
+<section id="ver" class="band"><div class="wrap">
+<h2>Picking a version</h2>
+<p class="col">A saved version never changes. Releasing moves a pointer, and rolling back moves it back. Each person gets the first of these that fits:</p>
+<ol class="steps">
+<li>The module is on in this app's profile, and the person has the screen's permission.</li>
+<li>A layout for their role (<code>vehicles.detail~manager</code>) is tried before the default.</li>
+<li>A version being rolled out, if they are in its share. The share comes from the person and the screen, so the answer does not flip between visits.</li>
+<li>Otherwise the live version.</li>
+<li>If their app cannot draw it (too old, or missing an <code>essential</code> component), the newest older version it can.</li>
+<li>If none fits: "Update the app".</li>
+</ol>
+<p class="col">An app also says which components it contains. For any it lacks, the server sends the component's fallback instead.</p>
+</div></section>
+
+<section id="env" class="band"><div class="wrap">
+<h2>Releasing: dev, staging, production</h2>
+<ol class="steps">
+<li>A pull request can put its screens in a <b>preview space</b> (<code>garage preview</code>) and be seen with <code>?preview=&lt;name&gt;</code>. The space expires after seven days.</li>
+<li>Merging <b>releases to dev</b> (<code>garage publish --env dev</code>), recording the repo, commit and pull request.</li>
+<li><code>garage diff</code> shows what differs; <code>garage promote</code> copies the exact same file, checked by its hash, to staging and then production.</li>
+<li>Production can take it as a <b>percentage</b> first (<code>--percent 10</code>), widen it (<code>garage rollout</code>), or <code>garage rollback</code>.</li>
+</ol>
+<p class="col">Production takes releases only: nothing can be typed into it, saved there or deleted there.</p>
+</div></section>
+
+<section id="make" class="band"><div class="wrap">
+<h2>New pages: in code, or in the Studio</h2>
+<div class="grid">
+<div><h3>From code</h3><ol class="steps"><li><code>npm run page:new -- upkeep.history --kind list --field serviceRequests --columns title,status</code></li><li>Edit the layout and query in <code>screens/</code>.</li><li><code>npm run check</code> checks every prop, path, the query and the names.</li><li>Open a pull request. Merging releases it.</li></ol></div>
+<div><h3>In the Studio</h3><ol class="steps"><li>Open a screen, or start a new one.</li><li>Arrange components in the Outline, bind props from the Data tab, preview as another person.</li><li>Press <b>Open a pull request</b>. Nothing is stored in the Studio; the file goes to the team's repo.</li><li>Merge it, and it is released.</li></ol></div>
+</div>
+<p><a href="new-layout-end-to-end.md">Create a new layout, end to end</a> walks through both.</p>
+</div></section>
+
+<section id="safe" class="band"><div class="wrap">
+<h2>When things fail</h2>
+<div class="tw"><table><tr><th>What goes wrong</th><th>What the person sees</th></tr>
+<tr><td>One team's service is down</td><td>The page, with "Not available right now" where that team's part was</td></tr>
+<tr><td>That part was marked <code>essential</code> (a price, a consent box)</td><td>No page: "not available right now", with a way to try again</td></tr>
+<tr><td>The data was forbidden for this person</td><td>That part says they have no access; an essential part closes the page</td></tr>
+<tr><td>The app lacks a component</td><td>The component's fallback; for an essential one, an older version or "Update the app"</td></tr>
+<tr><td>A schema change would break a screen that can still be shown</td><td>Nothing: the change is refused before it is published</td></tr>
+</table></div>
+</div></section>
+
+<section id="check" class="band"><div class="wrap">
+<h2>Where a screen is checked</h2>
+<div class="tw"><table><tr><th>Where</th><th>What</th></tr>
+<tr><td>Team repo, <code>npm run check</code></td><td>Props against components, paths against the query, names inside the namespace, flags in <code>module.json</code></td></tr>
+<tr><td>Studio, as you type</td><td>The same, against the live graph</td></tr>
+<tr><td>Release</td><td>The registry checks again; a screen that fails is never stored</td></tr>
+<tr><td>Schema publish</td><td>It must join the other schemas, only add, and break no screen that can still be shown</td></tr>
+<tr><td>Every request</td><td>Token, permissions, limits per person, query depth, fields and size</td></tr>
+<tr><td>Team service</td><td>Permission again, and every business rule</td></tr>
+</table></div>
+</div></section>
+
+<section id="repos" class="band"><div class="wrap">
+<h2>The repos</h2>
+<dl class="tree">
+<dt>sdk</dt><dd>Published packages: screen schema, component contracts, renderer, web and phone components, registry, the <code>garage</code> command, the team scaffolder.</dd>
+<dt>graph</dt><dd>Gateway, Apollo Router, subgraph registry, sign-in stand-in, feature flags.</dd>
+<dt>screens</dt><dd>Screen service and Studio.</dd>
+<dt>web, mobile</dt><dd>The apps, with each team's components under <code>src/domains/</code>.</dd>
+<dt>domain-vehicles, domain-upkeep, domain-parts</dt><dd>One per team: screens, subgraph, backend.</dd>
+<dt>stack</dt><dd>Runs it all on one computer, the cross-repo tests, these documents.</dd>
+</dl>
+</div></section>
+
+<section id="run" class="band"><div class="wrap">
+<h2>Running it</h2>
+<div class="tw"><table><tr><th>Command, in <code>stack</code></th><th>What it does</th></tr>
+<tr><td><code>node scripts/stack.mjs build</code></td><td>Publishes the packages and builds the images</td></tr>
+<tr><td><code>node scripts/stack.mjs up</code> (<code>--envs</code>)</td><td>Starts everything (and staging and production screen services)</td></tr>
+<tr><td><code>node scripts/stack.mjs dev</code></td><td>The same with live changes</td></tr>
+<tr><td><code>npm test</code>, <code>npm run test:browser</code></td><td>API tests and browser tests of the running stack</td></tr>
+<tr><td><code>node scripts/stack.mjs reset</code></td><td>Stops and deletes the stored data</td></tr>
+</table></div>
+<p>Website <a href="http://127.0.0.1:5200">127.0.0.1:5200</a> · Studio <a href="http://127.0.0.1:5300">127.0.0.1:5300</a> · traces <a href="http://127.0.0.1:16686">127.0.0.1:16686</a>. Sign in as Dana, Lee or Priya (customers), Sam, Vera or Uma (teams). <a href="getting-started.md">Getting started</a></p>
+</div></section>
+
+<section id="out" class="band"><div class="wrap">
+<h2>What the proof of concept leaves out</h2>
+<ul>
+<li>A real sign-in provider and production infrastructure. The CI workflows are written but have not been run.</li>
+<li>A real GitHub pull request from the Studio (locally it commits to a branch in a clone).</li>
+<li>Over-the-air updates for the phone, and checks on a real phone, simulator or emulator.</li>
+<li>A safelist of queries: a query sent by its hash is a saving, not a security control.</li>
+<li>Usage events, so a rollout cannot yet be judged by how people used it.</li>
+</ul>
+<p>See <a href="verification.md">what was checked, and what was not</a>.</p>
+<footer>Garage is a proof of concept with made-up people and businesses.</footer>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=[['Person',''],['App','web or phone'],['Gateway','and Router'],['Screens','service, registry'],['Teams','subgraph, backend'],['Repo','Studio, CI']];
+const F={'Open a page':[
+[0,1,'Dana opens a vehicle','The address /vehicles/detail?id=v1 is the screen vehicles.detail with the param id. On the web, Next.js asks on the server, so the page arrives as finished HTML.','GET /vehicles/detail?id=v1'],
+[1,2,'The app asks for the screen','One GraphQL question with her token: which screen, which params, and what this app can draw.','query { screen(id: "vehicles.detail",\n  params: { id: "v1" },\n  ctx: { app: "garage-web",\n    rendererVersion: "1.1.0",\n    components: [ … ] }) { … } }'],
+[2,3,'The gateway checks her token and passes it on','Signature, a limit for this person, the size of the query. The business comes from the token, never from the request.','tenant: northside\nrole: manager'],
+[3,3,'The screen service picks the version','Module on, permission, the manager layout first, then any rollout, then the live version.','vehicles.detail~manager'],
+[3,4,'The screen runs its own query, through the gateway','The query stored in the screen goes back with her token. Each team gets a short token made for it alone.','vehicle(id: $id) {\n  name vin odometer        # vehicles\n  recalls(first: 5) { … }  # upkeep\n}'],
+[3,3,'The values are filled in','Hidden parts are removed, values are put where they are used and formatted for her locale.','"value": "98,210 mi"'],
+[3,1,'The finished page comes back','Layout with values, plus a form\'s starting values. No raw data travels beside it.','{ "root": "page",\n  "elements": { … },\n  "state": { "form": { "id": "v1" } } }'],
+[1,0,'The page appears','The renderer draws each element with the app\'s own components.','2013 Ford F-150']],
+'Press a button':[
+[0,1,'Priya types a VIN and presses “Add vehicle”','The button names an action, not a mutation. What she typed lives under /form.','"on": { "submit": {\n  "action": "submit",\n  "params": { "name": "add" } } }'],
+[1,2,'The app sends the action and the values','Screen, version, action name, values, and a key that stays the same if pressed twice.','runAction(input: {\n  screen: "vehicles.add", version: 1,\n  action: "add", input: { … }, key: … })'],
+[2,3,'The screen service finds the action in that version','The mutation is stored in the released screen, so a new button needs no app release.','actions.add: { mutation: "…" }'],
+[3,4,'The mutation runs as Priya','The vehicles team checks every rule.','"fieldProblems": [ {\n  "field": "vin",\n  "message": "A VIN is 17 letters and numbers, …" } ]'],
+[3,1,'The reply says what happens next','Problems show under the fields. When it worked, the reply names the next screen.','{ "ok": true,\n  "navigate": { "screen": "vehicles.detail", … } }']],
+'Change a screen':[
+[0,5,'Vera edits vehicles.help','In the Studio, or in the file in the team repo.','screens/vehicles/vehicles.help.json'],
+[5,5,'A pull request','The checks run, and the change is reviewed like code.','npm run check'],
+[5,3,'The merge releases it to dev','The registry records where it came from and makes it live there.','garage publish --env dev'],
+[5,3,'Promote when ready','The same bytes, checked by hash, to staging and production; a share first if wanted.','garage promote --from dev --to prod --percent 10'],
+[3,1,'The next visit gets the new version','No app release, no store review.','screen vehicles.help → new version']],
+'A team is down':[
+[1,2,'Dana opens the vehicle page','As usual.','screen vehicles.detail'],
+[3,4,'The upkeep team does not answer','Its two fields fail; the rest of the query succeeds.','/vehicle/recalls → UNAVAILABLE'],
+[3,3,'The screen service marks those parts','Only the elements that needed the data are marked. Were one essential, no page would be sent.','"recalls": { …,\n  "unavailable": { "rows": "UNAVAILABLE" } }'],
+[3,1,'The page keeps working','She sees the vehicle; the recalls box says it is not available.','Not available right now']],
+'Sign in as Lee':[
+[0,1,'Lee chooses his name','A made-up sign-in standing in for a real provider.','POST /api/auth/sign-in'],
+[1,2,'The app asks for the same screen','The app never says he is a driver: the token does.','role: driver'],
+[3,3,'He gets the default layout','No manager variant; parts that require a permission he lacks are removed, with their values.','"requires": "vehicles:write" → removed'],
+[3,1,'A driver\'s page appears','No assign button, no costs, and no Drivers page.','vehicles.detail']]};
+let fl='Open a page',st=0,timer=0;
+N.forEach(([a,b])=>{const d=el('div','node',a);d.append(el('small','',b));$('nodes').append(d)});
+const pk=el('div');pk.id='packet';$('nodes').append(pk);
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play all'};
+Object.keys(F).forEach(k=>{const b=el('button','',k);b.onclick=()=>{stop();fl=k;st=0;step()};$('flows').append(b)});
+function step(quiet){
+ const S=F[fl],[a,z,t,d,c]=S[st],nd=[...document.querySelectorAll('.node')],used=new Set(S.flatMap(x=>[x[0],x[1]]));
+ [...$('flows').children].forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===fl)));
+ nd.forEach((e,i)=>{e.classList.toggle('off',!used.has(i));e.classList.toggle('on',i===a||i===z)});
+ $('sT').textContent=`Step ${st+1} of ${S.length}: ${t}`;$('sD').textContent=d;$('sN').textContent='';$('sC').textContent=c;
+ $('prev').disabled=!st;$('next').disabled=st===S.length-1;
+ if(quiet||calm||!pk.animate||a===z)return;
+ const R=$('nodes').getBoundingClientRect(),mid=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2-R.left,r.top+r.height/2-R.top]};
+ const [x1,y1]=mid(nd[a]),[x2,y2]=mid(nd[z]);
+ pk.animate([{transform:`translate(${x1}px,${y1}px)`,opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{transform:`translate(${x2}px,${y2}px)`,opacity:0}],{duration:1100,easing:'ease-in-out'});
+}
+$('next').onclick=()=>{stop();if(st<F[fl].length-1){st++;step()}};
+$('prev').onclick=()=>{stop();if(st>0){st--;step()}};
+$('play').onclick=()=>{if(timer)return stop();st=0;step();$('play').textContent='Stop';timer=setInterval(()=>{if(st>=F[fl].length-1)return stop();st++;step()},4200)};
+step(true);
+}
+</script>
+</body>
+</html>
