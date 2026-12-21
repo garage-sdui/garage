@@ -3,7 +3,8 @@ import express from 'express';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { addRequest, bookedOn, claimKey, finishKey, listRequests, MAX_PER_DAY, migrate, releaseKey, statsFor, type ServiceRequest } from './db.js';
+import { MAX_PER_DAY, type ServiceRequest } from './db.js';
+import { addRequest, bookedOn, claimKey, finishKey, listRequests, migrate, releaseKey, statsFor } from './store.js';
 
 const port = Number(process.env.PORT ?? 5610);
 const secret = process.env.INTERNAL_SECRET ?? 'local-internal-secret';

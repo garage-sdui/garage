@@ -9,6 +9,7 @@ process.env.NODE_ENV = 'test';
 process.env.NHTSA_OFFLINE = '1';
 process.env.DYNAMO_TABLE = `garage_upkeep_test_${Date.now()}`;
 process.env.DYNAMO_ENDPOINT ??= 'http://127.0.0.1:5620';
+// UPKEEP_STORE=memory runs the same tests against the store used when there is no database (running without Docker).
 
 const SECRET = process.env.INTERNAL_SECRET ?? 'local-internal-secret';
 let base = '';
@@ -31,7 +32,7 @@ const call = (path: string, init: { method?: string; body?: unknown; tenant?: st
   });
 
 beforeAll(async () => {
-  const { migrate } = await import('./db.js');
+  const { migrate } = await import('./store.js');
   const { app } = await import('./server.js');
   await migrate();
   await new Promise<void>((resolve) => { server = app.listen(0, '127.0.0.1', () => resolve()); });

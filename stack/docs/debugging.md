@@ -15,6 +15,14 @@ need far less memory (about 5 GB with every repo live, about 2 GB with none). Fr
 `dev` and `debug` start everything, wait until it is ready, then stay in the foreground and watch your files.
 Ctrl+C stops the watching; the stack keeps running. `up` puts the built images back.
 
+Watching shows only what it copies in. To see the services' logs in the same terminal, add `--logs`:
+
+```
+node scripts/stack.mjs dev domain-upkeep --logs
+```
+
+It follows the logs of the repos you named (all that run live, if none), so a save shows the copy, the recompile, the restart and the service coming back, one after another. Ctrl+C stops the logs and the watching.
+
 ## What a save does
 
 Each repo says this itself, in `deploy/compose.dev.yml`, laid over its `deploy/compose.yml`. A repo without

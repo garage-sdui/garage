@@ -17,6 +17,12 @@
     "docker:status": "node scripts/stack.mjs status",
     "docker:logs": "node scripts/stack.mjs logs",
     "docker:refresh": "node scripts/stack.mjs refresh",
+    "local:check": "node local/run.mjs check",
+    "local:build": "node local/run.mjs build",
+    "local:up": "node local/run.mjs up",
+    "local:reset": "node local/run.mjs reset",
+    "local:playground": "node local/playground.mjs",
+    "test:local": "npm ci --prefix local && node --test local/router.test.mjs local/services.test.mjs local/playground.test.mjs",
     "clone-all": "node scripts/clone-all.mjs"
   }
 }

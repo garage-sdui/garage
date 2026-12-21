@@ -1,0 +1,22 @@
+{
+  "name": "garage-local",
+  "private": true,
+  "type": "module",
+  "description": "What running the product without Docker needs (a router in Node, a reader for the compose files), and a GraphQL playground.",
+  "dependencies": {
+    "@apollo/gateway": "2.14.5",
+    "@apollo/server": "^5.0.0",
+    "graphql": "^16.11.0",
+    "yaml": "^2.8.0",
+    "graphiql": "^3.9.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@apollo/composition": "2.14.5"
+  },
+  "scripts": {
+    "test": "node --test",
+    "playground": "node playground.mjs"
+  }
+}

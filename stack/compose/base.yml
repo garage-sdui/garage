@@ -11,6 +11,21 @@ services:
     volumes: [dynamodb-data:/home/dynamodblocal/data]
     ports: ["127.0.0.1:5440:8000"]
 
+  # A page for reading the schema and trying queries. It runs stack/local/playground.mjs from this computer's folder,
+  # so it has no image of its own. Started only when stack/local has its packages (the stack installs them).
+  playground:
+    profiles: ["playground"]
+    restart: unless-stopped
+    image: node:24-alpine
+    pull_policy: missing
+    mem_limit: 128m
+    working_dir: /local
+    command: node playground.mjs
+    environment: { PLAYGROUND_HOST: 0.0.0.0, GATEWAY_URL: "http://gateway:5400/graphql", IDENTITY_URL: "http://identity:5430", SCHEMA_URL: "http://subgraphs:5405/public.graphql" }
+    volumes: ["${GARAGE_LOCAL_DIR}:/local:ro"]
+    ports: ["127.0.0.1:5460:5460"]
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5460/ || exit 1", interval: 20s, start_interval: 2s, start_period: 10s, retries: 20 }
+
   jaeger:
     restart: unless-stopped
     image: jaegertracing/jaeger:2.11.0

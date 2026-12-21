@@ -21,7 +21,8 @@
 //
 // --debug on up or dev prints the calls services make to each other (graphql, the default; http; or all):
 // node scripts/stack.mjs dev --debug=all.
-import { spawnSync } from 'node:child_process';
+// --logs on dev or debug shows the logs of the services being watched in the same terminal: node scripts/stack.mjs dev web --logs.
+import { spawn, spawnSync } from 'node:child_process';
 import { check as checkVersions } from './check-versions.mjs';
 import { fromRegistry, useLocalChecksums } from './lock-checksums.mjs';
 import { studioRepo } from './studio-repos.mjs';
@@ -50,6 +51,8 @@ const devFile = (name) => join(workspace, name, 'deploy', 'compose.dev.yml');
 let live = new Set();
 
 // A repo's compose.dev.yml names its own files by ${REPO_<NAME>}: REPO_GRAPH, REPO_DOMAIN_VEHICLES, …
+// The playground's own folder, mounted into its container.
+process.env.GARAGE_LOCAL_DIR = join(stack, 'local').replace(/\\/g, '/');
 for (const name of repoNames()) process.env[`REPO_${name.toUpperCase().replace(/-/g, '_')}`] = join(workspace, name).replace(/\\/g, '/');
 const run = (command, args, options = {}) => {
   const r = spawnSync(command, args, { stdio: 'inherit', shell: shellFor(command), ...options });
@@ -88,7 +91,8 @@ function studioClones() {
   process.env.GARAGE_REPOS_DIR = dir;
 }
 
-function compose(...args) {
+/** The whole docker command for a compose call, so one can be run apart from the others. */
+function composeArgs(...args) {
   studioClones();
   const repos = repoNames().filter((n) => existsSync(deployFile(n)));
   const files = [
@@ -97,8 +101,21 @@ function compose(...args) {
     '-f', permissionsFile(),
   ];
   // The staging and production screen services are off unless asked for (--envs); down and status always include them.
-  const profile = process.env.GARAGE_ENVS === '1' ? ['--profile', 'envs'] : [];
-  return run('docker', ['compose', '-p', project, '--project-directory', stack, ...profile, ...files, ...args]);
+  const profile = [...(process.env.GARAGE_ENVS === '1' ? ['--profile', 'envs'] : []), ...(hasPlayground() ? ['--profile', 'playground'] : [])];
+  return ['compose', '-p', project, '--project-directory', stack, ...profile, ...files, ...args];
+}
+
+function compose(...args) {
+  return run('docker', composeArgs(...args));
+}
+
+/** The playground needs the packages in stack/local on this computer: its container only runs the script. */
+const hasPlayground = () => existsSync(join(stack, 'local', 'node_modules', 'graphiql'));
+function playgroundPackages() {
+  if (hasPlayground()) return;
+  console.log('Installing the playground’s packages (once)…');
+  const r = capture('npm', ['ci', '--no-audit', '--no-fund'], { cwd: join(stack, 'local') });
+  if (r.status !== 0) console.warn('! The playground was not set up (npm ci in stack/local failed). The rest runs without it.');
 }
 
 function infra() {
@@ -176,6 +193,7 @@ async function refresh(name) {
 }
 
 async function up() {
+  playgroundPackages();
   infra();
   compose('up', '-d', '--remove-orphans');
   await ready();
@@ -186,7 +204,7 @@ async function up() {
  * withDebugger each also listens for a debugger, on its own port plus 4000 (the gateway's 5400 → 9400).
  * Stays in the foreground and shows what it copies in; Ctrl+C stops the watching and leaves the stack running.
  */
-async function dev(withDebugger, only) {
+async function dev(withDebugger, only, showLogs = false) {
   const liveable = repoNames().filter((n) => existsSync(devFile(n)));
   const unknown = only.filter((n) => !liveable.includes(n));
   if (unknown.length) {
@@ -199,6 +217,7 @@ async function dev(withDebugger, only) {
   process.env.GARAGE_INSPECT = withDebugger ? '--inspect=0.0.0.0:9229' : '';
   process.env.GARAGE_JAVA_DEBUG = withDebugger ? '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005' : '';
   process.env.GARAGE_SPRING_LOG = withDebugger ? 'DEBUG' : 'INFO';
+  playgroundPackages();
   infra();
   compose('up', '-d', '--remove-orphans');
   await ready();
@@ -209,6 +228,14 @@ async function dev(withDebugger, only) {
   }
   if (process.env.GARAGE_DEBUG) console.log(`\nThe calls between services (${process.env.GARAGE_DEBUG}) are printed by the service that makes them (web, studio, the subgraphs): node scripts/stack.mjs logs -f web`);
   console.log('\nWatching for changes. Ctrl+C stops watching; the stack keeps running (node scripts/stack.mjs up puts the built images back).\n');
+  if (showLogs) {
+    // The logs of the repos being watched, beside what watching copies in. Only services that exist: the staging and production ones do not unless asked for.
+    const existing = new Set(capture('docker', composeArgs('ps', '--services', '--all')).stdout.split('\n').map((l) => l.trim()).filter(Boolean));
+    const services = [...live].flatMap((n) => servicesOf(deployFile(n))).filter((s) => existing.has(s));
+    const follower = spawn('docker', composeArgs('logs', '--follow', '--tail', '0', ...services), { stdio: 'inherit', shell: shellFor('docker') });
+    process.on('exit', () => follower.kill());
+    console.log(`Logs of ${services.join(', ')} follow. Ctrl+C stops the logs and the watching.\n`);
+  }
   compose('watch', '--no-up');
 }
 
@@ -240,7 +267,7 @@ async function ready(timeoutMs = 6 * 60_000) {
       console.error(`✗ ${failed.map(([n]) => n).join(', ')} stopped with an error. Try: node scripts/stack.mjs logs ${failed[0][0].replace(/^garage-|-1$/g, '')}`);
       process.exit(1);
     }
-    if (rows.length > 0 && waiting.length === 0) return console.log(`✓ ${rows.length} containers are ready.\n  web http://127.0.0.1:5200   studio http://127.0.0.1:5300   phone app http://127.0.0.1:5250\n  traces http://127.0.0.1:16686   packages http://127.0.0.1:4873`);
+    if (rows.length > 0 && waiting.length === 0) return console.log(`✓ ${rows.length} containers are ready.\n  web http://127.0.0.1:5200   studio http://127.0.0.1:5300   phone app http://127.0.0.1:5250\n  traces http://127.0.0.1:16686   packages http://127.0.0.1:4873${hasPlayground() ? '   playground http://127.0.0.1:5460' : ''}`);
     const now = waiting.map(([n]) => n).join(', ');
     if (now !== last) console.log(`… waiting for ${now}`);
     last = now;
@@ -283,7 +310,7 @@ function certificates() {
 const [command, ...args] = process.argv.slice(2);
 // --debug or --debug=graphql,http: what to print about the calls services make to each other. `debug` turns it on.
 const debugFlag = args.find((a) => a === '--debug' || a.startsWith('--debug='));
-const rest = args.filter((a) => a !== debugFlag && a !== '--envs');
+const rest = args.filter((a) => a !== debugFlag && a !== '--envs' && a !== '--logs');
 if (args.includes('--envs') || ['down', 'reset', 'status', 'logs'].includes(command ?? '')) process.env.GARAGE_ENVS = '1';
 if (debugFlag || command === 'debug') process.env.GARAGE_DEBUG = debugFlag?.includes('=') ? debugFlag.split('=')[1] : 'graphql';
 if (['check', 'infra', 'build', 'up', 'dev', 'debug', 'refresh', 'install'].includes(command ?? '')) certificates();
@@ -301,10 +328,10 @@ switch (command) {
     await up();
     break;
   case 'dev':
-    await dev(false, rest);
+    await dev(false, rest, args.includes('--logs'));
     break;
   case 'debug':
-    await dev(true, rest);
+    await dev(true, rest, args.includes('--logs'));
     break;
   case 'refresh':
     await refresh(rest[0]);

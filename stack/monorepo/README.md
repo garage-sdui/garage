@@ -62,6 +62,8 @@ flowchart LR
 - Node 24 or newer, and Git
 - Java is not needed: the images build it
 
+No Docker engine, or no administrator rights? Skip to [Run it without Docker](#run-it-without-docker): it needs Node 24 (nvm), a JDK 21 and Maven (sdkman) instead.
+
 Check them:
 
 ```
@@ -89,6 +91,7 @@ Open <http://127.0.0.1:5200> and sign in as **Dana**. Use `127.0.0.1`, not `loca
 | Phone app in a browser | http://127.0.0.1:5250 |
 | Gateway | http://127.0.0.1:5400/graphql |
 | Traces | http://127.0.0.1:16686 |
+| GraphQL playground | http://127.0.0.1:5460 |
 
 | Person | Is |
 | --- | --- |
@@ -97,11 +100,52 @@ Open <http://127.0.0.1:5200> and sign in as **Dana**. Use `127.0.0.1`, not `loca
 | Priya | Manager at Harbor: sees nothing of Northside |
 | Sam, Vera, Uma | Platform, vehicles team, upkeep team (Studio) |
 
+### Run it without Docker
+
+For a computer with no Docker engine and no administrator rights. Node comes from `nvm`, Java and Maven from `sdkman`; everything else comes from the npm and Maven registries. The Docker commands above are not affected.
+
+```
+nvm install 24 && nvm use 24
+sdk list java                    # pick a version that starts with 21 and ends in -tem
+sdk install java <that version>
+sdk install maven
+```
+
+In `stack`:
+
+```
+node local/run.mjs check         # the tools and the download addresses
+node local/run.mjs build         # install and build everything (several minutes)
+node local/run.mjs up            # start it, and stay; Ctrl+C stops it all
+node local/run.mjs reset         # delete the data
+```
+
+The addresses are the same as under Docker. Stop the Docker stack first if both are on one computer: they use the same ports.
+
+What differs:
+
+| Under Docker | Without it |
+| --- | --- |
+| Apollo Router | A router in Node (`local/router.mjs`) that follows the same supergraph |
+| DynamoDB | Screens and schemas are kept in files; vehicles and upkeep keep their data in memory, so it is gone after a stop |
+| Jaeger traces | None. Each service writes a log in `stack/.generated/local/logs` |
+| Live changes (`dev`) | None: build again, then `up` |
+| Staging and production screens (`--envs`) | Not started |
+
+Every server listens on this computer only, as under Docker.
+
+### GraphQL playground
+
+Read the schema and try queries. `node scripts/stack.mjs up` starts it with the rest (the first time it installs the packages the page needs, in `stack/local`), and so does `node local/run.mjs up` without Docker.
+
+Open http://127.0.0.1:5460, choose a person, and run a query. The product keeps introspection off; this page answers the schema questions itself from the registry’s public schema.
+
 ### Everyday commands (in `stack`)
 
 ```
 node scripts/stack.mjs up --envs         # also staging and production screen services
 node scripts/stack.mjs dev               # live changes
+node scripts/stack.mjs dev web --logs    # live changes, with the logs of what is watched in the same terminal
 node scripts/stack.mjs refresh web       # rebuild one folder and replace its containers
 node scripts/stack.mjs status
 node scripts/stack.mjs logs web
