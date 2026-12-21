@@ -6,7 +6,7 @@
   "scripts": {
     "infra": "node scripts/stack.mjs infra",
     "repos": "node scripts/stack.mjs repos",
-    "test": "node --test --test-concurrency=1 tests/api.test.mjs tests/architecture.test.mjs tests/gateway.test.mjs tests/environments.test.mjs tests/versions.test.mjs tests/checksums.test.mjs tests/monorepo.test.mjs tests/certs.test.mjs",
+    "test": "node --test --test-concurrency=1 tests/api.test.mjs tests/architecture.test.mjs tests/gateway.test.mjs tests/environments.test.mjs tests/versions.test.mjs tests/checksums.test.mjs tests/monorepo.test.mjs tests/certs.test.mjs tests/preflight.test.mjs",
     "test:browser": "npm --prefix tests run browser",
     "docker:build": "node scripts/stack.mjs build",
     "docker:up": "node scripts/stack.mjs up",

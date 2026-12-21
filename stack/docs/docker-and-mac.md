@@ -10,6 +10,10 @@
 | The first calls after a start time out | Try again; services warm up |
 | Docker's disk is full | Remove unused images and build cache from Docker Desktop; keep the volumes if you want your data |
 
+## A network that inspects HTTPS (SELF_SIGNED_CERT_IN_CHAIN)
+
+`build` checks this first, in a few seconds, and stops with what to do. The certificate is the file `NODE_EXTRA_CA_CERTS` names, or on a Mac with none named, what is installed in the System keychain (`GARAGE_NO_SYSTEM_CA=1` leaves it alone). It reaches the local npm registry, every image that downloads, and Java's own trust list in the vehicles service. If a fetch still fails, export your network's root certificate from Keychain Access as PEM and name that file. `GARAGE_SKIP_PREFLIGHT=1` skips the check.
+
 ## Memory
 
 Docker needs about 8 GB while building. Build one repo at a time if the computer is short (`build <repo>`).

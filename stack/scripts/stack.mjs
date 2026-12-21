@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Runs the whole product on this computer, from the images the repos build.
 //
+//   node scripts/stack.mjs check          a few seconds: Docker, the network and the certificate (build does it first)
 //   node scripts/stack.mjs infra          start the npm registry and the image registry
 //   node scripts/stack.mjs build [repo…]  publish the packages and build and push the images (all repos, or the ones named)
 //   node scripts/stack.mjs up             start everything, and wait until it is ready (--envs also starts staging and production screens)
@@ -25,6 +26,7 @@ import { check as checkVersions } from './check-versions.mjs';
 import { fromRegistry, useLocalChecksums } from './lock-checksums.mjs';
 import { studioRepo } from './studio-repos.mjs';
 import { extraCa } from './certs.mjs';
+import { preflight, thisComputer } from './preflight.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -104,7 +106,23 @@ function infra() {
   console.log('✓ npm registry on http://localhost:4873, image registry on localhost:5001');
 }
 
+/** The network's certificate, once certificates() has looked. */
+let ca;
+
+/** Fails in seconds what would otherwise fail after a long build. */
+async function check() {
+  if (process.env.GARAGE_SKIP_PREFLIGHT) return;
+  console.log('Checking Docker, the network and the certificate…');
+  const problems = await preflight(thisComputer(ca));
+  if (problems.length > 0) {
+    for (const p of problems) console.error(`✗ ${p}`);
+    process.exit(1);
+  }
+  console.log('✓ ready to build');
+}
+
 async function build(only) {
+  await check();
   const names = repoNames().filter((n) => only.length === 0 || only.includes(n));
   infra();
   // Packages first: every repo after the sdk installs from the registry.
@@ -256,6 +274,7 @@ function certificates() {
   }
   process.env.GARAGE_CA_FILE = (found?.file ?? join(stack, 'infra', 'no-extra-ca')).replace(/\\/g, '/');
   process.env.GARAGE_CA_IN_REGISTRY = found ? '/certs/extra-ca.pem' : '';
+  ca = found;
   if (!found) return;
   process.env.NODE_EXTRA_CA_CERTS = found.file;
   console.log(`✓ giving the builds ${found.count} certificate${found.count === 1 ? '' : 's'} from ${found.from}`);
@@ -267,8 +286,11 @@ const debugFlag = args.find((a) => a === '--debug' || a.startsWith('--debug='));
 const rest = args.filter((a) => a !== debugFlag && a !== '--envs');
 if (args.includes('--envs') || ['down', 'reset', 'status', 'logs'].includes(command ?? '')) process.env.GARAGE_ENVS = '1';
 if (debugFlag || command === 'debug') process.env.GARAGE_DEBUG = debugFlag?.includes('=') ? debugFlag.split('=')[1] : 'graphql';
-if (['infra', 'build', 'up', 'dev', 'debug', 'refresh', 'install'].includes(command ?? '')) certificates();
+if (['check', 'infra', 'build', 'up', 'dev', 'debug', 'refresh', 'install'].includes(command ?? '')) certificates();
 switch (command) {
+  case 'check':
+    await check();
+    break;
   case 'infra':
     infra();
     break;

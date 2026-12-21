@@ -183,3 +183,9 @@ Found by looking at what a new computer would do, and fixed:
 **Checked from nothing** (Windows, one repository assembled by `make-monorepo.mjs`, an empty npm registry and empty data, images built with no cache, the platform checksums in the lockfiles deliberately wrong): `build` passed in 10 minutes, all 24 containers became ready, API tests 88 of 88, browser tests 35 of 35. The first API run was 86 of 88: one test still called the removed file-seeding route, and the environments test blocked while the command line ran and then reused a closed connection. Both tests were fixed and the suite rerun.
 
 **Not checked:** a Mac, Apple silicon, a network that inspects HTTPS (the builds take no extra certificate), a company npm registry.
+
+# Part 6 (22 December 2026): a network that inspects HTTPS
+
+The first build on a company Mac stopped with `SELF_SIGNED_CERT_IN_CHAIN`. Reproduced here with a small proxy that re-signs HTTPS for the three places the builds download from, then fixed. From nothing through that proxy (fresh clone, empty npm registry, no build cache, only `NODE_EXTRA_CA_CERTS` set): build passed, 24 containers ready, API tests 112 of 112. The start-up check refused without the certificate and passed with it.
+
+**Not checked here:** the export from a Mac's System keychain (tested with a stand-in), Apple silicon, a proxy that needs `HTTP_PROXY` settings.

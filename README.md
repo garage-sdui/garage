@@ -78,7 +78,7 @@ node scripts/stack.mjs build
 node scripts/stack.mjs up
 ```
 
-`build` publishes the shared packages to a local npm registry and builds the images. The first time takes several minutes (longer on a slow network). `up` waits until everything is healthy.
+`build` first checks, in a few seconds, that Docker is running, that the places it downloads from can be reached and that the certificate is right (`node scripts/stack.mjs check` runs this on its own). It then publishes the shared packages to a local npm registry and builds the images. The first time takes several minutes (longer on a slow network). `up` waits until everything is healthy.
 
 Open <http://127.0.0.1:5200> and sign in as **Dana**. Use `127.0.0.1`, not `localhost`.
 
@@ -142,11 +142,23 @@ It has not been tried on a simulator or a phone.
 | --- | --- |
 | A port is in use | Stop what uses it; the ports are listed above |
 | A build stops while downloading | Run `build` again |
-| `SELF_SIGNED_CERT_IN_CHAIN` or other certificate errors | Your network inspects HTTPS. The builds do not take an extra certificate yet: build on another network, or add the certificate to the Dockerfiles |
+| `SELF_SIGNED_CERT_IN_CHAIN` or other certificate errors | Your network inspects HTTPS. See below |
 | The public npm registry is blocked | Point the `uplinks` address in `stack/infra/verdaccio.yaml` at your registry |
 | Docker runs out of memory or disk | Give Docker more; remove unused images and build cache |
 | The first pages are slow or time out | Try once more; services warm up |
 | No network to the public vehicle APIs | `NHTSA_OFFLINE=1 node scripts/stack.mjs up` uses recorded answers |
+
+### A network that inspects HTTPS
+
+A company network may re-sign every HTTPS connection with its own root certificate, which containers do not know. On a Mac there is usually nothing to do: `build` takes the certificates installed in the System keychain and says how many it found. Otherwise, or if that is not enough, put the certificate in a PEM file and name it before building:
+
+```
+security find-certificate -a -p /Library/Keychains/System.keychain > "$HOME/corp-ca.pem"
+export NODE_EXTRA_CA_CERTS="$HOME/corp-ca.pem"
+node scripts/stack.mjs build
+```
+
+The certificate goes into the images and the local npm registry; nothing is committed. `GARAGE_NO_SYSTEM_CA=1` leaves the keychain alone.
 
 ## Kept as one repository
 
