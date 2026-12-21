@@ -24,6 +24,7 @@ import { spawnSync } from 'node:child_process';
 import { check as checkVersions } from './check-versions.mjs';
 import { fromRegistry, useLocalChecksums } from './lock-checksums.mjs';
 import { studioRepo } from './studio-repos.mjs';
+import { extraCa } from './certs.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -244,12 +245,29 @@ function servicesOf(file) {
   return names;
 }
 
+/** Puts the network's certificate, if there is one, where the builds and the npm registry look for it. */
+function certificates() {
+  let found;
+  try {
+    found = extraCa({ outDir: join(stack, '.generated') });
+  } catch (error) {
+    console.error(`✗ ${error.message}`);
+    process.exit(1);
+  }
+  process.env.GARAGE_CA_FILE = (found?.file ?? join(stack, 'infra', 'no-extra-ca')).replace(/\\/g, '/');
+  process.env.GARAGE_CA_IN_REGISTRY = found ? '/certs/extra-ca.pem' : '';
+  if (!found) return;
+  process.env.NODE_EXTRA_CA_CERTS = found.file;
+  console.log(`✓ giving the builds ${found.count} certificate${found.count === 1 ? '' : 's'} from ${found.from}`);
+}
+
 const [command, ...args] = process.argv.slice(2);
 // --debug or --debug=graphql,http: what to print about the calls services make to each other. `debug` turns it on.
 const debugFlag = args.find((a) => a === '--debug' || a.startsWith('--debug='));
 const rest = args.filter((a) => a !== debugFlag && a !== '--envs');
 if (args.includes('--envs') || ['down', 'reset', 'status', 'logs'].includes(command ?? '')) process.env.GARAGE_ENVS = '1';
 if (debugFlag || command === 'debug') process.env.GARAGE_DEBUG = debugFlag?.includes('=') ? debugFlag.split('=')[1] : 'graphql';
+if (['infra', 'build', 'up', 'dev', 'debug', 'refresh', 'install'].includes(command ?? '')) certificates();
 switch (command) {
   case 'infra':
     infra();

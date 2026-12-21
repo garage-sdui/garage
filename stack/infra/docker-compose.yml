@@ -7,10 +7,13 @@ services:
     # It passes large packages through (Next.js, its compilers) for several builds at once; at 256 MB its heap
     # ran out and it restarted in the middle of builds.
     mem_limit: 768m
-    environment: { NODE_OPTIONS: "--max-old-space-size=512" }
+    # GARAGE_CA_FILE and GARAGE_CA_IN_REGISTRY are set by stack.mjs when the network inspects HTTPS: the registry fetches
+    # from the public one, so it needs the certificate too.
+    environment: { NODE_OPTIONS: "--max-old-space-size=512", NODE_EXTRA_CA_CERTS: "${GARAGE_CA_IN_REGISTRY:-}" }
     volumes:
       - npm-registry-data:/verdaccio/storage
       - ./verdaccio.yaml:/verdaccio/conf/config.yaml:ro
+      - ${GARAGE_CA_FILE:-./no-extra-ca}:/certs/extra-ca.pem:ro
     ports: ["127.0.0.1:4873:4873"]
     healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:4873/-/ping", interval: 10s, start_period: 10s, retries: 20 }
   image-registry:

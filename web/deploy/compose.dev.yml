@@ -18,4 +18,9 @@ services:
         - { action: sync, path: "${REPO_WEB}/src", target: /app/src }
         # A new package means a new install, so the image is built again.
         - { action: rebuild, path: "${REPO_WEB}/package-lock.json" }
-    build: { context: "${REPO_WEB}" }
+    build: { context: "${REPO_WEB}", secrets: [extra_ca], args: { EXTRA_CA: "${GARAGE_CA_FILE}" } }
+
+# The network's certificate, if stack.mjs found one (else an empty file), for images rebuilt while you work.
+secrets:
+  extra_ca:
+    file: "${GARAGE_CA_FILE}"

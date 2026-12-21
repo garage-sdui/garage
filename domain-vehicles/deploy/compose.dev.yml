@@ -7,7 +7,7 @@
 #   ${GARAGE_SPRING_LOG}     INFO, or DEBUG under `debug`: Spring prints the GraphQL requests it answers
 services:
   vehicles:
-    build: { context: "${REPO_DOMAIN_VEHICLES}", target: runtime }
+    build: { context: "${REPO_DOMAIN_VEHICLES}", target: runtime, secrets: [extra_ca], args: { EXTRA_CA: "${GARAGE_CA_FILE}" } }
     environment:
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=65 -XX:+UseSerialGC -Xss512k ${GARAGE_JAVA_DEBUG:-}"
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_GRAPHQL: "${GARAGE_SPRING_LOG:-INFO}"
@@ -25,3 +25,8 @@ services:
         - { action: sync+restart, path: "${REPO_DOMAIN_VEHICLES}/module.vehicles.json", target: /app/module.vehicles.json }
         - { action: sync+restart, path: "${REPO_DOMAIN_VEHICLES}/module.drivers.json", target: /app/module.drivers.json }
         - { action: sync+restart, path: "${REPO_DOMAIN_VEHICLES}/graph/schema.graphql", target: /app/graph/schema.graphql }
+
+# The network's certificate, if stack.mjs found one (else an empty file), for images rebuilt while you work.
+secrets:
+  extra_ca:
+    file: "${GARAGE_CA_FILE}"
