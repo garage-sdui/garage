@@ -120,6 +120,8 @@ async function build() {
   await check();
   const registry = await npmRegistry();
   process.on('exit', registry);
+  // Ctrl+C or a closed terminal: the lock files are put back and the registry stopped, as when the build ends.
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => process.exit(130));
   // The router and the reader of the compose files.
   run('npm', ['ci', '--no-audit', '--no-fund'], here);
   const { repoNames: names } = await import('./services.mjs');
