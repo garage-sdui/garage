@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The supergraph · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="how-it-works.html">How it works</a><a href="trace-a-request.html">Trace a request</a><a href="screens-write-publish.html">Write and publish a screen</a><a href="supergraph.html" aria-current="page">The supergraph</a><a href="app-profiles.html">Profiles and nav links</a></nav><h1>The supergraph</h1><p class="lede">How the joined graph is built from the teams’ subgraphs, and where to read it.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">The idea</a></li><li><a href="#s2">Where each subgraph’s schema lives</a></li><li><a href="#s3">Publishing a subgraph</a></li><li><a href="#s4">The registry checks before it accepts</a></li><li><a href="#s5">Composition: many schemas into one</a></li><li><a href="#s6">What the supergraph looks like</a></li><li><a href="#s7">From the registry to the router</a></li><li><a href="#s8">Where to read the supergraph</a></li><li><a href="#s9">Adding a field or a subgraph</a></li></ol>
+<section id="s1"><h2>1. The idea</h2><p>Each team owns a small schema, a <b>subgraph</b>. The platform joins them into one <b>supergraph</b> that says which subgraph answers each field. No file in any repo holds the joined result: it is built from what was published.</p>
+<div class="flow">screens (platform)  ┐
+domain-vehicles     ├─ publish → subgraph registry :5405 → compose → supergraph
+domain-upkeep       │            (checks, then stores)                │
+domain-parts        ┘                                                 ↓
+                       gateway reads it every 10 s → /data/supergraph.graphql → router reloads</div></section>
+<section id="s2"><h2>2. Where each subgraph’s schema lives</h2><div class="tw"><table><thead><tr><th>Subgraph</th><th>Schema source</th><th>Address</th></tr></thead><tbody><tr><td><code>platform</code></td><td><code>screens/apps/screen-service/src/schema.ts</code></td><td><code>http://screens:5410/graphql</code></td></tr><tr><td><code>vehicles</code></td><td><code>domain-vehicles/graph/schema.graphql</code></td><td><code>http://vehicles:5500/graphql</code></td></tr><tr><td><code>upkeep</code></td><td><code>domain-upkeep/graph/schema.graphql</code></td><td><code>http://upkeep-graph:5600/graphql</code></td></tr><tr><td><code>parts</code></td><td><code>domain-parts/graph/schema.graphql</code></td><td><code>http://parts-graph:5700/graphql</code></td></tr></tbody></table></div>
+<p>Vehicles defines the type; upkeep extends it. <code>@key(fields: "id")</code> is how the two are matched.</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/graph/schema.graphql#L19-L33">domain-vehicles/graph/schema.graphql</a><span>lines 19–33</span></figcaption><pre><span class="ln">  19</span> type Vehicle @key(fields: "id") {
+<span class="ln">  20</span>   id: ID!
+<span class="ln">  21</span>   version: Int!
+<span class="ln">  22</span>   "A sentence for people: the year, make and model."
+<span class="ln">  23</span>   name: String!
+<span class="ln">  24</span>   vin: String!
+<span class="ln">  25</span>   make: String!
+<span class="ln">  26</span>   model: String!
+<span class="ln">  27</span>   year: Int!
+<span class="ln">  28</span>   status: VehicleStatus!
+<span class="ln">  29</span>   odometer: Int
+<span class="ln">  30</span>   "Cost per mile, for managers only. Empty for everyone else."
+<span class="ln">  31</span>   costPerMile: Float
+<span class="ln">  32</span>   specs: VehicleSpecs
+<span class="ln">  33</span>   driver: Driver</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/schema.graphql#L40-L47">domain-upkeep/graph/schema.graphql</a><span>lines 40–47</span></figcaption><pre><span class="ln">  40</span> "Another team's type: we add what we know about a vehicle."
+<span class="ln">  41</span> type Vehicle @key(fields: "id") {
+<span class="ln">  42</span>   id: ID!
+<span class="ln">  43</span>   make: String! @external
+<span class="ln">  44</span>   model: String! @external
+<span class="ln">  45</span>   year: Int! @external
+<span class="ln">  46</span>   recalls(first: Int!): [Recall!] @requires(fields: "make model year")
+<span class="ln">  47</span>   serviceRequests(first: Int!): [ServiceRequest!]</pre></figure></section>
+<section id="s3"><h2>3. Publishing a subgraph</h2><p>A team publishes its schema file with <code>garage publish</code>, together with its screens.</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/cli/src/publish.ts#L25-L28">sdk/packages/cli/src/publish.ts</a><span>lines 25–28</span></figcaption><pre><span class="ln">  25</span>   if (input.graph) {
+<span class="ln">  26</span>     const r = await input.call('PUT', `/graph/${input.graph.name}`, { sdl: input.graph.sdl, url: input.graph.url }, input.graphUrl);
+<span class="ln">  27</span>     if (!r.ok) return stop(`✗ schema: ${reason(r.json)}`);
+<span class="ln">  28</span>     lines.push(`✓ schema "${input.graph.name}" published (version ${String(r.json.version)})`);</pre></figure>
+<p>The platform’s own part publishes itself when the screen service starts, and retries until accepted.</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/server.ts#L115-L129">screens/apps/screen-service/src/server.ts</a><span>lines 115–129</span></figcaption><pre><span class="ln"> 115</span> async function registerOwnSubgraph(): Promise&lt;void&gt; {
+<span class="ln"> 116</span>   for (let attempt = 1; ; attempt += 1) {
+<span class="ln"> 117</span>     try {
+<span class="ln"> 118</span>       const token = await fetch(`${identityUrl}/service-token`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: 'team-platform', secret: process.env.TEAM_SECRET ?? 'local-team-secret' }) }).then((r) =&gt; r.json() as Promise&lt;{ token: string }&gt;);
+<span class="ln"> 119</span>       const response = await fetch(`${graphUrl}/registry/graph/platform`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token.token}` }, body: JSON.stringify({ sdl, url: process.env.SELF_URL ?? 'http://screens:5410/graphql' }), signal: AbortSignal.timeout(20_000) });
+<span class="ln"> 120</span>       if (response.ok) return void log.info('platform subgraph published');
+<span class="ln"> 121</span>       log.warn({ status: response.status, body: (await response.text()).slice(0, 300) }, 'platform subgraph not accepted yet');
+<span class="ln"> 122</span>     } catch (error) {
+<span class="ln"> 123</span>       log.warn({ attempt, error: error instanceof Error ? error.message : String(error) }, 'subgraph registry not reachable yet');
+<span class="ln"> 124</span>     }
+<span class="ln"> 125</span>     await new Promise((r) =&gt; setTimeout(r, Math.min(2000 * attempt, 10_000)));
+<span class="ln"> 126</span>   }
+<span class="ln"> 127</span> }
+<span class="ln"> 128</span> <span class="c">// Only the environment that serves the graph publishes the platform's part of it (staging and production here share that graph).</span>
+<span class="ln"> 129</span> if (process.env.REGISTER_SUBGRAPH !== 'false') void registerOwnSubgraph();</pre></figure></section>
+<section id="s4"><h2>4. The registry checks before it accepts</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/server.ts#L114-L122">graph/apps/subgraphs/src/server.ts</a><span>lines 114–122</span></figcaption><pre><span class="ln"> 114</span> registryApi.put('/graph/:name', handle(async (req) =&gt; {
+<span class="ln"> 115</span>   const name = String(req.params.name);
+<span class="ln"> 116</span>   const who = (req as Authed).who;
+<span class="ln"> 117</span>   const doc = docOf(req);
+<span class="ln"> 118</span>   await checkSubgraph(graphs, screenImpact, who, name, doc);
+<span class="ln"> 119</span>   const version = await registry.putDoc('graph', name, doc, { by: who.name, namespace: who.ns, correlationId: String(req.header('x-request-id') ?? '') });
+<span class="ln"> 120</span>   graphs.forget();
+<span class="ln"> 121</span>   log.info({ subgraph: name, version, by: who.name }, 'subgraph published');
+<span class="ln"> 122</span>   return { version };</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/checks.ts#L18-L41">graph/apps/subgraphs/src/checks.ts</a><span>lines 18–41</span></figcaption><pre><span class="ln">  18</span> export async function checkSubgraph(graphs: GraphCache, impact: ScreenImpact, who: Who, name: string, doc: { sdl: string; url: string }): Promise&lt;string&gt; {
+<span class="ln">  19</span> <span class="c">  // The screen service's own part of the graph is the platform team's; a team publishes its own subgraph only.</span>
+<span class="ln">  20</span>   if (name === 'platform') {
+<span class="ln">  21</span>     if (who.ns !== '*') throw new RegistryError('FORBIDDEN', 'Only the platform team changes the platform part of the graph.');
+<span class="ln">  22</span>   } else if (!mayPublish(who.ns, name)) throw new RegistryError('FORBIDDEN', `You may publish for "${who.ns || 'no module'}" only.`);
+<span class="ln">  23</span>   if (!/^[a-z][a-z0-9-]*$/.test(name)) throw new RegistryError('INVALID', 'A subgraph name is lowercase letters, numbers and dashes.');
+<span class="ln">  24</span>   if (!/^https?:\/\/[^\s]+$/.test(doc.url)) throw new RegistryError('INVALID', 'The subgraph needs an http or https address.');
+<span class="ln">  25</span>   try {
+<span class="ln">  26</span> <span class="c">    // @override takes a field from the team that owns it. That is the platform team's call, not a team's.</span>
+<span class="ln">  27</span>     if (usesOverride(doc.sdl) &amp;&amp; who.ns !== '*') throw new RegistryError('FORBIDDEN', '@override takes a field away from another team. Only the platform team may use it.');
+<span class="ln">  28</span>   } catch (error) {
+<span class="ln">  29</span>     if (error instanceof RegistryError) throw error;
+<span class="ln">  30</span>     throw new RegistryError('INVALID', 'The schema does not parse.', [error instanceof Error ? error.message : String(error)]);
+<span class="ln">  31</span>   }
+<span class="ln">  32</span>   const candidate = await graphs.candidate(name, doc);
+<span class="ln">  33</span>   if (!candidate.ok || !candidate.schema) throw new RegistryError('INVALID', "This schema does not join the other teams' schemas.", candidate.errors);
+<span class="ln">  34</span> <span class="c">  // A graph only grows: something the apps could ask for yesterday is still there today.</span>
+<span class="ln">  35</span>   const before = (await graphs.current()).schema;
+<span class="ln">  36</span>   const removed = before ? breakingChanges(before, candidate.schema) : [];
+<span class="ln">  37</span>   if (removed.length &gt; 0) throw new RegistryError('INVALID', 'The graph may only grow. Mark a field @deprecated first, and remove it once no screen uses it.', removed);
+<span class="ln">  38</span>   const problems = await impact(candidate.publicSdl ?? '');
+<span class="ln">  39</span>   if (problems.length &gt; 0) throw new RegistryError('INVALID', 'A screen version that can still be shown would break.', problems);
+<span class="ln">  40</span>   return candidate.publicSdl ?? '';
+<span class="ln">  41</span> }</pre><p class="note">Four tests: you may publish this name, it composes with the others, nothing an app could rely on is removed or newly required, and no live screen breaks.</p></figure>
+<div class="key"><p>“Only grow” is why a machine with old data refuses a newer schema that adds a required field. <code>node scripts/stack.mjs reset</code> clears it, and deletes the local data.</p></div></section>
+<section id="s5"><h2>5. Composition: many schemas into one</h2><p><code>composeServices</code> from Apollo's composition library does the joining.</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/graph.ts#L24-L59">graph/apps/subgraphs/src/graph.ts</a><span>lines 24–59</span></figcaption><pre><span class="ln">  24</span> export function compose(graphs: { name: string; doc: GraphDoc }[]): Composed {
+<span class="ln">  25</span>   try {
+<span class="ln">  26</span>     const result = composeServices(graphs.map(({ name, doc }) =&gt; ({ name, url: doc.url, typeDefs: parse(doc.sdl) })));
+<span class="ln">  27</span>     if (result.errors || !result.supergraphSdl) return { ok: false, errors: (result.errors ?? []).map((e) =&gt; e.message) };
+<span class="ln">  28</span> <span class="c">    // The schema apps and screens see: the joined graph without what only the gateway needs.</span>
+<span class="ln">  29</span>     const publicSdl = printSchema(result.schema.toAPISchema().toGraphQLJSSchema());
+<span class="ln">  30</span>     return { ok: true, errors: [], supergraph: result.supergraphSdl, publicSdl, schema: buildSchema(publicSdl) };
+<span class="ln">  31</span>   } catch (error) {
+<span class="ln">  32</span>     return { ok: false, errors: [error instanceof Error ? error.message : String(error)] };
+<span class="ln">  33</span>   }
+<span class="ln">  34</span> }
+<span class="ln">  35</span> 
+<span class="ln">  36</span> <span class="c">/** The live graph, composed from the registry and kept until a schema changes. */</span>
+<span class="ln">  37</span> export function createGraphCache(registry: Registry) {
+<span class="ln">  38</span>   let cached: { key: string; composed: Composed } | undefined;
+<span class="ln">  39</span>   const load = async () =&gt; {
+<span class="ln">  40</span>     const docs = await registry.docs&lt;GraphDoc&gt;('graph');
+<span class="ln">  41</span>     return docs.map((d) =&gt; ({ name: d.id, doc: d.body, version: d.version }));
+<span class="ln">  42</span>   };
+<span class="ln">  43</span>   return {
+<span class="ln">  44</span>     async current(): Promise&lt;Composed&gt; {
+<span class="ln">  45</span>       const docs = await load();
+<span class="ln">  46</span>       const key = docs.map((d) =&gt; `${d.name}@${d.version}`).join(',');
+<span class="ln">  47</span>       if (cached?.key !== key) cached = { key, composed: compose(docs) };
+<span class="ln">  48</span>       return cached.composed;
+<span class="ln">  49</span>     },
+<span class="ln">  50</span>     async candidate(name: string, doc: GraphDoc): Promise&lt;Composed&gt; {
+<span class="ln">  51</span>       const docs = (await load()).filter((d) =&gt; d.name !== name);
+<span class="ln">  52</span>       return compose([...docs, { name, doc }]);
+<span class="ln">  53</span>     },
+<span class="ln">  54</span>     forget() {
+<span class="ln">  55</span>       cached = undefined;
+<span class="ln">  56</span>     },
+<span class="ln">  57</span>   };
+<span class="ln">  58</span> }
+<span class="ln">  59</span> export type GraphCache = ReturnType&lt;typeof createGraphCache&gt;;</pre></figure>
+<p>It gives two results:</p>
+<div class="tw"><table><thead><tr><th>Result</th><th>For</th><th>Contains</th></tr></thead><tbody><tr><td>Supergraph</td><td>The router and gateway</td><td>Every type, with <code>@join__</code> notes saying who owns what, and the subgraph addresses</td></tr><tr><td>Public schema</td><td>Apps, screen checks, editors</td><td>Only what a caller may ask for</td></tr></tbody></table></div></section>
+<section id="s6"><h2>6. What the supergraph looks like</h2><p>Real output from a running stack. <code>Vehicle</code> comes from two teams:</p>
+<figure class="code"><figcaption><b>type Vehicle in supergraph.graphql</b></figcaption><pre>type Vehicle
+  @join__type(graph: UPKEEP, key: "id")
+  @join__type(graph: VEHICLES, key: "id")
+{
+  id: ID!
+  make: String! @join__field(graph: UPKEEP, external: true) @join__field(graph: VEHICLES)
+  model: String! @join__field(graph: UPKEEP, external: true) @join__field(graph: VEHICLES)
+  year: Int! @join__field(graph: UPKEEP, external: true) @join__field(graph: VEHICLES)
+  recalls(first: Int!): [Recall!] @join__field(graph: UPKEEP, requires: "make model year")
+  serviceRequests(first: Int!): [ServiceRequest!] @join__field(graph: UPKEEP)
+  version: Int! @join__field(graph: VEHICLES)
+
+  """A sentence for people: the year, make and model."""
+  name: String! @join__field(graph: VEHICLES)
+  vin: String! @join__field(graph: VEHICLES)
+  status: VehicleStatus! @join__field(graph: VEHICLES)
+  odometer: Int @join__field(graph: VEHICLES)
+
+  """Cost per mile, for managers only. Empty for everyone else."""
+  costPerMile: Float @join__field(graph: VEHICLES)
+  specs: VehicleSpecs @join__field(graph: VEHICLES)
+  driver: Driver @join__field(graph: VEHICLES)
+}</pre></figure>
+<p>Read it as: <code>recalls</code> is answered by upkeep and needs <code>make model year</code>, which come from vehicles. The router therefore calls vehicles first.</p>
+<figure class="code"><figcaption><b>type Query (first lines)</b></figcaption><pre>type Query
+  @join__type(graph: PARTS)
+  @join__type(graph: PLATFORM)
+  @join__type(graph: UPKEEP)
+  @join__type(graph: VEHICLES)
+{
+  items(first: Int!, after: String): ItemPage! @join__field(graph: PARTS)
+
+  """
+  A screen, filled in for this person: every value is in the layout, ready to draw.
+  """
+  screen(id: ID!, params: JSON, ctx: ClientContext!): Screen! @join__field(graph: PLATFORM)
+
+  """The menu for this app and this person, and the screen to start on."""
+  navigation(ctx: ClientContext!): Navigation! @join__field(graph: PLATFORM)
+  me: Me! @join__field(graph: PLATFORM)
+  serviceRequests(status: String, first: Int!, after: String): RequestPage! @join__field(graph: UPKEEP)
+  requestStats: [StatusCount!]! @join__field(graph: UPKEEP)
+  recallsFor(make: String, model: String, year: Int, first: Int): [Recall!] @join__field(graph: UPKEEP)
+  vehicles(search: String, status: VehicleStatus, first: Int!, after: String): VehiclePage! @join__field(graph: VEHICLES)
+  vehicle(id: ID!): Vehicle @join__field(graph: VEHICLES)
+  myVehicle: Vehicle @join__field(graph: VEHICLES)
+  decodeVin(vin: String!): DecodedVin @join__field(graph: VEHICLES)
+  drivers(first: Int!, after: String): DriverPage! @join__field(graph: VEHICLES)
+  driver(id: ID!): Driver @join__field(graph: VEHICLES)
+}</pre></figure></section>
+<section id="s7"><h2>7. From the registry to the router</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/server.ts#L51-L63">graph/apps/subgraphs/src/server.ts</a><span>lines 51–63</span></figcaption><pre><span class="ln">  51</span> <span class="c">// What the gateway and the screen service read. Open inside the network, like the screen service's own copy was.</span>
+<span class="ln">  52</span> app.get('/supergraph.graphql', async (_req, res) =&gt; {
+<span class="ln">  53</span>   const composed = await graphs.current();
+<span class="ln">  54</span>   if (!composed.supergraph) return void res.status(503).json({ message: 'The graph does not compose.', errors: composed.errors });
+<span class="ln">  55</span>   res.type('text/plain').send(composed.supergraph);
+<span class="ln">  56</span> });
+<span class="ln">  57</span> app.get('/public.graphql', async (_req, res) =&gt; {
+<span class="ln">  58</span>   const composed = await graphs.current();
+<span class="ln">  59</span>   if (!composed.publicSdl) return void res.status(503).json({ message: 'The graph does not compose.', errors: composed.errors });
+<span class="ln">  60</span>   res.type('text/plain').send(composed.publicSdl);
+<span class="ln">  61</span> });
+<span class="ln">  62</span> app.get('/graph-version', async (_req, res) =&gt; {
+<span class="ln">  63</span>   const docs = await registry.docs&lt;{ url: string }&gt;('graph');</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/schema-file.ts#L11-L57">graph/apps/gateway/src/schema-file.ts</a><span>lines 11–57</span></figcaption><pre><span class="ln">  11</span> export function createSchemaSource({ url, file, now = Date.now }: { url: string; file: string; now?: () =&gt; number }) {
+<span class="ln">  12</span>   let current: string | undefined = existsSync(file) ? readFileSync(file, 'utf8').replace(/\n# loaded again [^\n]*\n$/, '') : undefined;
+<span class="ln">  13</span>   let reloaded = -Infinity;
+<span class="ln">  14</span>   const write = (text: string) =&gt; {
+<span class="ln">  15</span>     try {
+<span class="ln">  16</span>       mkdirSync(dirname(file), { recursive: true });
+<span class="ln">  17</span>       writeFileSync(`${file}.next`, text);
+<span class="ln">  18</span>       renameSync(`${file}.next`, file);
+<span class="ln">  19</span>     } catch (error) {
+<span class="ln">  20</span>       say('could not write the graph to disk', { reason: error instanceof Error ? error.message : String(error) });
+<span class="ln">  21</span>     }
+<span class="ln">  22</span>   };
+<span class="ln">  23</span>   return {
+<span class="ln">  24</span>     current: () =&gt; current,
+<span class="ln">  25</span> <span class="c">    /**</span>
+<span class="ln">  26</span> <span class="c">     * Makes the router load the same schema again, at most once in ten seconds. It keeps each subgraph's address</span>
+<span class="ln">  27</span> <span class="c">     * for as long as the name server says (ten minutes in Docker), with no setting for less, so a subgraph that</span>
+<span class="ln">  28</span> <span class="c">     * was replaced is not found. A reload makes it ask again.</span>
+<span class="ln">  29</span> <span class="c">     */</span>
+<span class="ln">  30</span>     reload(): boolean {
+<span class="ln">  31</span>       if (!current || now() - reloaded &lt; 10_000) return false;
+<span class="ln">  32</span>       reloaded = now();
+<span class="ln">  33</span>       say('a subgraph was not reached; the router is told to load the graph again');
+<span class="ln">  34</span>       write(`${current}\n# loaded again ${new Date(reloaded).toISOString()}\n`);
+<span class="ln">  35</span>       return true;
+<span class="ln">  36</span>     },
+<span class="ln">  37</span>     async refresh(): Promise&lt;string&gt; {
+<span class="ln">  38</span>       try {
+<span class="ln">  39</span>         const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+<span class="ln">  40</span>         if (response.ok) {
+<span class="ln">  41</span>           const text = await response.text();
+<span class="ln">  42</span>           if (text !== current) {
+<span class="ln">  43</span>             buildSchema(text); // throws when it is not a schema
+<span class="ln">  44</span>             say('a new graph was loaded');
+<span class="ln">  45</span>             current = text;
+<span class="ln">  46</span>             write(text);
+<span class="ln">  47</span>           }
+<span class="ln">  48</span>         }
+<span class="ln">  49</span>       } catch (error) {
+<span class="ln">  50</span>         say('could not read the graph; keeping the last good one', { reason: error instanceof Error ? error.message : String(error) });
+<span class="ln">  51</span>       }
+<span class="ln">  52</span>       if (!current) throw new Error('The graph is not available yet.');
+<span class="ln">  53</span>       return current;
+<span class="ln">  54</span>     },
+<span class="ln">  55</span>   };
+<span class="ln">  56</span> }
+<span class="ln">  57</span> export type SchemaSource = ReturnType&lt;typeof createSchemaSource&gt;;</pre><p class="note">If the registry cannot be reached, the last good schema stays in use.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/router.ts#L18-L20">graph/apps/gateway/src/router.ts</a><span>lines 18–20</span></figcaption><pre><span class="ln">  18</span>   const refresh = () =&gt; source.refresh().catch((error: unknown) =&gt; say('no graph yet', { reason: error instanceof Error ? error.message : String(error) }));
+<span class="ln">  19</span>   void refresh();
+<span class="ln">  20</span>   setInterval(refresh, Number(process.env.GRAPH_POLL_MS ?? 10_000)).unref();</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/deploy/compose.yml#L82-L90">graph/deploy/compose.yml</a><span>lines 82–90</span></figcaption><pre><span class="ln">  82</span>     command: ["-c", "/dist/config/router.yaml", "-s", "/graph/supergraph.graphql", "--hot-reload"]
+<span class="ln">  83</span>     environment:
+<span class="ln">  84</span>       APOLLO_TELEMETRY_DISABLED: "true"
+<span class="ln">  85</span> <span class="c">      # Where spans go. The router refuses to start if the usual OTEL_… variable is set.</span>
+<span class="ln">  86</span>       ROUTER_TRACES_ENDPOINT: http://jaeger:4318
+<span class="ln">  87</span>     volumes:
+<span class="ln">  88</span> <span class="c">      # The combined schema, written by the gateway.</span>
+<span class="ln">  89</span>       - gateway-data:/graph:ro
+<span class="ln">  90</span>     depends_on: { gateway: { condition: service_healthy } }</pre><p class="note">The router watches that file (<code>--hot-reload</code>), so a new schema needs no restart.</p></figure></section>
+<section id="s8"><h2>8. Where to read the supergraph</h2><p>All of these are on your own machine only, while the stack runs.</p>
+<div class="tw"><table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody><tr><td>Supergraph, as composed now</td><td><a href="http://127.0.0.1:5405/supergraph.graphql">http://127.0.0.1:5405/supergraph.graphql</a></td></tr><tr><td>Public schema (no join notes)</td><td><a href="http://127.0.0.1:5405/public.graphql">http://127.0.0.1:5405/public.graphql</a></td></tr><tr><td>Which subgraph versions are in it</td><td><a href="http://127.0.0.1:5405/graph-version">http://127.0.0.1:5405/graph-version</a></td></tr><tr><td>A readable view, by team</td><td><a href="http://127.0.0.1:5300/graph">Studio → Graph</a> (sign in as Sam)</td></tr><tr><td>Each team’s own schema, and errors</td><td><code>GET http://127.0.0.1:5405/registry/graph</code> with a studio token</td></tr><tr><td>The file the router is using</td><td><code>docker exec garage-router-1 cat /graph/supergraph.graphql</code></td></tr></tbody></table></div>
+<figure class="code"><figcaption><b>save it to a file</b></figcaption><pre>curl http://127.0.0.1:5405/supergraph.graphql -o supergraph.graphql</pre></figure>
+<figure class="code"><figcaption><b>graph-version</b></figcaption><pre>{"ok":true,"version":"parts@1,platform@1,upkeep@1,vehicles@1"}</pre></figure>
+<p>Introspection through the gateway is turned off on purpose: <code>{ __schema }</code> answers <code>INTROSPECTION_DISABLED</code>. Point your editor or codegen at <code>public.graphql</code> instead.</p>
+<p>If the file the router uses differs from the first link, the gateway has not picked up the change yet, or could not: check <code>node scripts/stack.mjs logs gateway</code>.</p></section>
+<section id="s9"><h2>9. Adding a field or a subgraph</h2><ol>
+<li>Add the field to your team's <code>graph/schema.graphql</code> and write its resolver.</li>
+<li>Check it against the live graph: <code>npm run check:remote</code> in the team folder.</li>
+<li>Restart your subgraph, then publish: <code>node scripts/stack.mjs refresh domain-vehicles</code> does both.</li>
+<li>Within about 10 seconds the gateway and router use it.</li>
+</ol>
+<p>A new team's folder, made with the scaffolder, publishes under its own name; the gateway and router need no change.</p></section>
+<footer>Snippets are cut from the source files; each file name links to the same lines on GitHub. Line numbers are as of the day this page was written.</footer>
+</main>
+</body>
+</html>

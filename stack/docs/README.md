@@ -6,6 +6,10 @@ Start with **getting started**, then **create a new layout**.
 | --- | --- |
 | [Getting started](getting-started.md) | The first time: run it, sign in as each person |
 | [How it works (illustrated)](how-it-works.html) | Open in a browser: an animated walk through a request, versions, releases, people |
+| [Trace a request](trace-a-request.html) | Open in a browser: one page load, file by file, with the code |
+| [Write and publish a screen](screens-write-publish.html) | Open in a browser: adding a screen by hand, and how it is published and picked up |
+| [The supergraph](supergraph.html) | Open in a browser: how the teams' schemas are joined, and where to read the result |
+| [App profiles and nav links](app-profiles.html) | Open in a browser: how a menu is decided, a new link, a new module, a profile |
 | [Create a new layout, end to end](new-layout-end-to-end.md) | You want a new page, from code or the Studio |
 | [Architecture](architecture.md), [map](architecture.html) | How the parts fit and who owns what |
 | [Technical flows](technical-flows.md) | Every flow with real requests and responses |

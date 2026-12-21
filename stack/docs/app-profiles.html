@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App profiles and nav links · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="how-it-works.html">How it works</a><a href="trace-a-request.html">Trace a request</a><a href="screens-write-publish.html">Write and publish a screen</a><a href="supergraph.html">The supergraph</a><a href="app-profiles.html" aria-current="page">Profiles and nav links</a></nav><h1>App profiles and nav links</h1><p class="lede">How an app’s menu is decided, and the steps for a new link, a new module and a profile.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">How an app gets its menu</a></li><li><a href="#s2">Add a link to a module that exists</a></li><li><a href="#s3">All-new links: a new module</a></li><li><a href="#s4">The profile: which links an app shows</a></li><li><a href="#s5">Which profile each app uses</a></li><li><a href="#s6">When a link does not show</a></li></ol>
+<section id="s1"><h2>1. How an app gets its menu</h2><div class="flow">app says its name ("garage-web")
+  → profile: the modules this app shows, in order, and its start page
+      → each module file: its nav entries (label, screen, permission)
+          → menu: the entries this person may see, whose screen is live</div>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/actions.ts#L83-L101">screens/apps/screen-service/src/actions.ts</a><span>lines 83–101</span></figcaption><pre><span class="ln">  83</span> export async function navigationFor(deps: Deps, who: Who, client: ClientCtx) {
+<span class="ln">  84</span>   const profile = await profileFor(deps.registry, client.app);
+<span class="ln">  85</span>   const isOn = deps.flags.forRequest(who.principal);
+<span class="ln">  86</span>   const world = await worldOf(deps.registry);
+<span class="ln">  87</span>   const has = (p?: string) =&gt; !p || who.principal.permissions.includes(p);
+<span class="ln">  88</span>   const items: { label: string; screen: string }[] = [];
+<span class="ln">  89</span>   for (const entry of profile.modules) {
+<span class="ln">  90</span>     if (!(await moduleOn(profile, entry.id, who.principal.tenant, isOn))) continue;
+<span class="ln">  91</span>     const module = world.modules.get(entry.id);
+<span class="ln">  92</span>     if (!module) continue;
+<span class="ln">  93</span>     for (const nav of module.nav) {
+<span class="ln">  94</span>       if (!has(nav.permission)) continue;
+<span class="ln">  95</span> <span class="c">      // A screen with nothing live is not in the menu.</span>
+<span class="ln">  96</span>       const meta = await deps.registry.meta(nav.screen);
+<span class="ln">  97</span>       if (!meta || (meta.liveVersion === 0 &amp;&amp; !meta.rolling)) continue;
+<span class="ln">  98</span> <span class="c">      // A screen behind a flag is in the menu only while the flag is on.</span>
+<span class="ln">  99</span>       const live = meta.liveVersion &gt; 0 ? await deps.registry.version(nav.screen, meta.liveVersion) : undefined;
+<span class="ln"> 100</span>       if (live?.file.flag &amp;&amp; !(await isOn(live.file.flag))) continue;
+<span class="ln"> 101</span>       items.push({ label: nav.label, screen: nav.screen });</pre></figure>
+<div class="tw"><table><thead><tr><th>You want</th><th>Change</th><th>Rebuild?</th></tr></thead><tbody><tr><td>A new link in an app</td><td>The module file’s <code>nav</code>, then publish (section 2)</td><td>No</td></tr><tr><td>All-new links</td><td>A new module (section 3) and a profile (section 4)</td><td>No</td></tr><tr><td>A different menu for another app</td><td>A new profile (section 4), and the app sends its name (section 5)</td><td>The app, once</td></tr></tbody></table></div>
+<p>The module, publish and profile steps were run on a local stack before this page was made.</p></section>
+<section id="s2"><h2>2. Add a link to a module that exists</h2><p>Add an entry to the module file and publish. The order in the file is the order in the menu.</p>
+<figure class="code"><figcaption><b>domain-vehicles/module.vehicles.json, inside "nav"</b></figcaption><pre>{ "label": "Odometers", "screen": "vehicles.odometers", "permission": "vehicles:read" }</pre></figure>
+<figure class="code"><figcaption><b>in garage/domain-vehicles</b></figcaption><pre>npm run publish:local</pre></figure>
+<p>The screen must be listed in the same file’s <code>screens</code>. See <a href="screens-write-publish.html">Write and publish a screen</a>.</p></section>
+<section id="s3"><h2>3. All-new links: a new module</h2><p>A module of pages that only read data other teams already publish needs no code: one folder with a few JSON files. This one is <code>reports</code>.</p>
+<div class="flow">garage/domain-reports/
+  package.json
+  .npmrc                    copy it from domain-vehicles
+  garage.config.json
+  module.json
+  screens/reports.summary.json
+  screens/reports.help.json</div>
+<figure class="code"><figcaption><b>package.json</b></figcaption><pre>{
+  "name": "domain-reports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "garage check",
+    "publish:local": "garage publish"
+  },
+  "devDependencies": {
+    "@garage/cli": "^0.9.0"
+  }
+}</pre></figure>
+<figure class="code"><figcaption><b>garage.config.json</b></figcaption><pre>{
+  "team": "team-reports",
+  "modules": ["module.json"],
+  "screens": "screens"
+}</pre></figure>
+<figure class="code"><figcaption><b>module.json</b></figcaption><pre>{
+  "id": "reports",
+  "owner": "team-reports",
+  "screens": ["reports.summary", "reports.help"],
+  "nav": [
+    { "label": "Summary", "screen": "reports.summary", "permission": "vehicles:read" },
+    { "label": "Questions", "screen": "reports.help" }
+  ],
+  "subgraph": "vehicles",
+  "repo": "garage-sdui/garage",
+  "screensDir": "domain-reports/screens"
+}</pre></figure>
+<figure class="code"><figcaption><b>screens/reports.summary.json</b></figcaption><pre>{
+  "id": "reports.summary",
+  "title": "Summary",
+  "permission": "vehicles:read",
+  "query": "query { vehicles(first: 20) { rows { id name status } } }",
+  "layout": {
+    "root": "page",
+    "elements": {
+      "page": { "type": "Stack", "props": { "gap": "lg" }, "children": ["title", "table"] },
+      "title": { "type": "Heading", "props": { "text": "Summary" } },
+      "table": {
+        "type": "DataTable",
+        "props": {
+          "rows": { "$state": "/vehicles/rows" },
+          "columns": [ { "field": "name", "label": "Vehicle" }, { "field": "status", "label": "Status" } ]
+        }
+      }
+    }
+  }
+}</pre></figure>
+<figure class="code"><figcaption><b>screens/reports.help.json</b></figcaption><pre>{
+  "id": "reports.help",
+  "title": "Questions",
+  "layout": {
+    "root": "page",
+    "elements": {
+      "page": { "type": "Stack", "props": { "gap": "md" }, "children": ["title", "text"] },
+      "title": { "type": "Heading", "props": { "text": "Questions" } },
+      "text": { "type": "Text", "props": { "text": "Ask your manager about anything on these pages." } }
+    }
+  }
+}</pre></figure>
+<p>With the stack running:</p>
+<figure class="code"><figcaption><b>in garage/domain-reports</b></figcaption><pre>npm install
+npm run check
+npm run publish:local</pre></figure>
+<figure class="code"><figcaption><b>what you see</b></figcaption><pre>✓ 2 screens and 1 module file pass.
+✓ module reports published
+✓ screens/reports.help.json: live as version 1
+✓ screens/reports.summary.json: live as version 1</pre></figure>
+<p>The command signs in as <code>team-reports</code>, and the local sign-in service lets <code>team-&lt;name&gt;</code> publish <code>&lt;name&gt;.*</code>. A real identity provider would list its teams. <code>subgraph</code> and <code>repo</code> are required in a module file, even for a module with screens only.</p>
+<p>A module that needs its own data is a new team with a service and a subgraph: <code>npm create garage-domain</code>, see <a href="joining.md">how a team joins</a>.</p></section>
+<section id="s4"><h2>4. The profile: which links an app shows</h2><p>A new app gets a new file, <code>screens/profiles/garage-shop.json</code>:</p>
+<figure class="code"><figcaption><b>screens/profiles/garage-shop.json</b></figcaption><pre>{
+  "app": "garage-shop",
+  "start": "reports.summary",
+  "modules": [{ "id": "reports", "enabled": true }]
+}</pre></figure>
+<p>To add the module to an existing app, add the same entry to <code>modules</code> in <code>screens/profiles/garage-web.json</code> or <code>garage-driver.json</code>.</p>
+<p>Then publish the profile. This one command works for a new profile and a changed one, with no rebuild (macOS or Linux shell):</p>
+<figure class="code"><figcaption><b>in garage (change garage-shop in both places for another app)</b></figcaption><pre>TOKEN=$(curl -s -X POST http://127.0.0.1:5430/token -H 'content-type: application/json' -d '{"person":"sam"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+curl -X PUT http://127.0.0.1:5410/registry/profiles/garage-shop -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d "{\"profile\": $(cat screens/profiles/garage-shop.json)}"</pre></figure>
+<p>The answer is the profile’s new version, such as <code>{"version":2}</code>.</p>
+<div class="key"><p>Editing a profile file is not enough for an app that already exists. At start-up only profiles that are not yet published are sent; the others are left as they are.</p></div>
+<p><b>Studio → Profiles</b> can switch a listed module on or off, limit it to some businesses, or put it behind a flag. It cannot add a module or create a profile.</p>
+<div class="tw"><table><thead><tr><th>Profile key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>app</code></td><td>The name the app sends</td></tr><tr><td><code>start</code></td><td>The page <code>/</code> goes to</td></tr><tr><td><code>modules[].id</code></td><td>A module, in menu order</td></tr><tr><td><code>modules[].enabled</code></td><td>Off hides its links and its pages</td></tr><tr><td><code>modules[].tenants</code>, <code>flag</code></td><td>Only for some businesses, or only while a flag is on</td></tr></tbody></table></div></section>
+<section id="s5"><h2>5. Which profile each app uses</h2><p>Each app sends its name with every request, and gets that profile’s menu and pages. No name is chosen by the server or the person.</p>
+<div class="tw"><table><thead><tr><th>App</th><th>Profile</th><th>Name set in</th></tr></thead><tbody><tr><td>Website</td><td><code>garage-web</code></td><td><code>web/src/gateway.ts</code> and <code>web/src/ScreenClient.tsx</code></td></tr><tr><td>Phone app</td><td><code>garage-driver</code></td><td><code>mobile/src/App.tsx</code></td></tr></tbody></table></div>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/gateway.ts#L11-L11">web/src/gateway.ts</a><span>lines 11–11</span></figcaption><pre><span class="ln">  11</span> export const APP = 'garage-web';</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/mobile/src/App.tsx#L17-L17">mobile/src/App.tsx</a><span>lines 17–17</span></figcaption><pre><span class="ln">  17</span> const APP = 'garage-driver';</pre></figure>
+<p>So to change what an app shows, change its profile: nothing is rebuilt. A new profile is used once an app sends its name.</p></section>
+<section id="s6"><h2>6. When a link does not show</h2><div class="tw"><table><thead><tr><th>Check</th><th>Why</th></tr></thead><tbody><tr><td>The profile is published and lists the module with <code>enabled: true</code></td><td>No module, no links</td></tr><tr><td>The app sends that profile’s name</td><td><code>There is no app profile "…"</code> means it was never published</td></tr><tr><td>The screen has a live version</td><td>A link to an unpublished screen is left out</td></tr><tr><td>You have the entry’s <code>permission</code></td><td>Links are filtered for each person</td></tr><tr><td>A flag on the screen or module is on</td><td>Off hides it</td></tr></tbody></table></div></section>
+<footer>Snippets are cut from the source files; each file name links to the same lines on GitHub. Line numbers are as of the day this page was written.</footer>
+</main>
+</body>
+</html>
