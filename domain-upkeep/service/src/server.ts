@@ -7,7 +7,9 @@ import { MAX_PER_DAY, type ServiceRequest } from './db.js';
 import { addRequest, bookedOn, claimKey, finishKey, listRequests, migrate, releaseKey, statsFor } from './store.js';
 
 const port = Number(process.env.PORT ?? 5610);
-const secret = process.env.INTERNAL_SECRET ?? 'local-internal-secret';
+// A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
+const secret = process.env.INTERNAL_SECRET ?? '';
+if (!secret) throw new Error('INTERNAL_SECRET is not set. Give this service the secret it shares with the services that call it.');
 const recorded = JSON.parse(readFileSync(join(process.cwd(), 'service', 'fixtures', 'recalls.json'), 'utf8')) as Record<string, Recall[]>;
 
 interface Recall { id: string; title: string; component: string; reportedOn: string; summary: string }

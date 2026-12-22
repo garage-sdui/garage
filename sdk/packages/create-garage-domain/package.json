@@ -1,6 +1,6 @@
 {
   "name": "create-garage-domain",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "type": "module",
   "description": "Makes a new domain repo for the Garage platform: npm create garage-domain <name> [--spring]",
   "bin": {

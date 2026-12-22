@@ -1,13 +1,15 @@
 import express from 'express';
-import { SignJWT, exportJWK, generateKeyPair, jwtVerify } from 'jose';
+import { jwtVerify } from 'jose';
+import { createSigner } from './keys.js';
 import { PEOPLE, TEAMS } from './people.js';
 
 const port = Number(process.env.PORT ?? 5430);
-const { publicKey, privateKey } = await generateKeyPair('RS256', { extractable: true });
-const jwk = { ...(await exportJWK(publicKey)), kid: 'garage-1', alg: 'RS256', use: 'sig' };
-
-const sign = (claims: Record<string, unknown>, sub: string, minutes = 60, audience = 'garage') =>
-  new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'garage-1' }).setSubject(sub).setIssuer('garage-identity').setAudience(audience).setIssuedAt().setExpirationTime(`${minutes}m`).sign(privateKey);
+// A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
+const teamSecret = process.env.TEAM_SECRET ?? '';
+if (!teamSecret) throw new Error('TEAM_SECRET is not set. Give this service the secret it shares with the services that call it.');
+const exchangeSecret = process.env.EXCHANGE_SECRET ?? '';
+if (!exchangeSecret) throw new Error('EXCHANGE_SECRET is not set. Give this service the secret it shares with the services that call it.');
+const { publicKey, jwk, sign } = await createSigner();
 
 const app = express();
 app.disable('x-powered-by');
@@ -43,7 +45,7 @@ app.post('/token', async (req, res) => {
  */
 app.post('/exchange', async (req, res) => {
   // Only the gateway asks. A real provider would authenticate it as a client.
-  if (req.header('x-garage-exchange') !== (process.env.EXCHANGE_SECRET ?? 'local-exchange-secret')) return void res.status(401).json({ message: 'Not allowed.' });
+  if (req.header('x-garage-exchange') !== exchangeSecret) return void res.status(401).json({ message: 'Not allowed.' });
   const audience = String(req.body?.audience ?? '');
   if (!/^garage:[a-z][a-z0-9-]*$/.test(audience)) return void res.status(400).json({ message: 'The audience is garage: and a subgraph name.' });
   try {
@@ -62,7 +64,7 @@ app.post('/service-token', async (req, res) => {
   // Any team repo made by npm run domain:new signs in as team-<name>, with the namespace <name>. A real provider would list teams.
   const named = /^team-([a-z][a-z0-9]*)$/.exec(String(req.body?.client));
   const team = TEAMS[String(req.body?.client)] ?? (named ? { ns: named[1]! } : undefined);
-  if (!team || req.body?.secret !== (process.env.TEAM_SECRET ?? 'local-team-secret')) return void res.status(401).json({ message: 'Unknown team or wrong secret.' });
+  if (!team || req.body?.secret !== teamSecret) return void res.status(401).json({ message: 'Unknown team or wrong secret.' });
   const token = await sign({ name: req.body.client, tenant: 'platform', role: 'service', permissions: ['studio:publish'], ns: team.ns }, req.body.client, 30);
   res.json({ token });
 });

@@ -58,6 +58,23 @@ describe('create-garage-domain', () => {
     });
   }
 
+  for (const flavour of ['node', 'spring']) {
+    it(`names everything a ${flavour} domain adds to the graph after itself, so two teams never clash`, () => {
+      const cwd = workspace();
+      create(cwd, 'fuel', ...(flavour === 'spring' ? ['--spring'] : []));
+      const dir = join(cwd, 'domain-fuel');
+      const schema = readFileSync(join(dir, 'graph', 'schema.graphql'), 'utf8');
+      const types = [...schema.matchAll(/^type (\w+)/gm)].map((m) => m[1]).filter((t) => t !== 'Query');
+      assert.deepEqual(types, ['FuelItem', 'FuelItemPage']);
+      const fields = [...schema.slice(schema.indexOf('type Query')).matchAll(/^  (\w+)/gm)].map((m) => m[1]);
+      assert.deepEqual(fields, ['fuelItems']);
+      // The first screen asks for that field, and reads its answer by the same name.
+      const screen = readFileSync(join(dir, 'screens', 'fuel.home.json'), 'utf8');
+      assert.match(screen, /\{ fuelItems\(first: 20/);
+      assert.doesNotMatch(screen, /"\/items\//);
+    });
+  }
+
   it('gives each new domain its own ports', () => {
     const cwd = workspace();
     create(cwd, 'one');

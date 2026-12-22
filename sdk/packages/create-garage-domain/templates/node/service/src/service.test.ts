@@ -4,7 +4,7 @@ import { checkAnswer, compareRoutes, type OpenApi } from '@garage/subgraph-kit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 process.env.NODE_ENV = 'test';
-const SECRET = process.env.INTERNAL_SECRET ?? 'local-internal-secret';
+const SECRET = (process.env.INTERNAL_SECRET ??= 'test-secret');
 const contract = JSON.parse(readFileSync('contracts/__name__.openapi.json', 'utf8')) as OpenApi;
 let base = '';
 let server: Server;

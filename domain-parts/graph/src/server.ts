@@ -4,7 +4,9 @@ import { parse } from 'graphql';
 import { callBackend, requirePermission, startSubgraph, type BaseContext } from '@garage/subgraph-kit';
 
 const service = process.env.PARTS_SERVICE_URL ?? 'http://parts-service:5710';
-const secret = process.env.INTERNAL_SECRET ?? 'local-internal-secret';
+// A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
+const secret = process.env.INTERNAL_SECRET ?? '';
+if (!secret) throw new Error('INTERNAL_SECRET is not set. Give this service the secret it shares with the services that call it.');
 const typeDefs = parse(readFileSync(join(process.cwd(), 'graph', 'schema.graphql'), 'utf8'));
 
 /** Calls this team's service for the signed-in person: their business, who they are, and their permissions. */

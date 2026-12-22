@@ -3,6 +3,7 @@ import { backendFromEnv, Registry, RegistryError } from '@garage/registry';
 import { createLogger, tokenVerifier, type Principal } from '@garage/subgraph-kit';
 import { checkSubgraph, type ScreenImpact, type Who } from './checks.js';
 import { createGraphCache } from './graph.js';
+import { createPlatformCall } from './platform-token.js';
 
 const log = createLogger('subgraphs');
 const port = Number(process.env.PORT ?? 5405);
@@ -10,24 +11,20 @@ const jwksUrl = process.env.IDENTITY_JWKS_URL ?? 'http://identity:5430/jwks.json
 const identityUrl = process.env.IDENTITY_URL ?? 'http://identity:5430';
 const impactUrl = process.env.SCREEN_IMPACT_URL ?? 'http://screens:5410/internal/graph-impact';
 
+// A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
+const teamSecret = process.env.TEAM_SECRET ?? '';
+if (!teamSecret) throw new Error('TEAM_SECRET is not set. Give this service the secret it shares with the services that call it.');
+
 const registry = new Registry(await backendFromEnv(), async () => ({ knownFlags: new Set<string>() }));
 const graphs = createGraphCache(registry);
 const verify = tokenVerifier(jwksUrl);
 
 // This service asks the screen service one question, as the platform team: would a screen break?
-let serviceToken: { token: string; until: number } | undefined;
-async function platformToken(): Promise<string> {
-  if (serviceToken && serviceToken.until > Date.now()) return serviceToken.token;
-  const response = await fetch(`${identityUrl}/service-token`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: 'team-platform', secret: process.env.TEAM_SECRET ?? 'local-team-secret' }) });
-  if (!response.ok) throw new Error(`The identity service answered ${response.status}.`);
-  const { token } = (await response.json()) as { token: string };
-  serviceToken = { token, until: Date.now() + 20 * 60_000 };
-  return token;
-}
+const callAsPlatform = createPlatformCall(identityUrl, teamSecret);
 const screenImpact: ScreenImpact = async (publicSdl) => {
   let response: globalThis.Response;
   try {
-    response = await fetch(impactUrl, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${await platformToken()}` }, body: JSON.stringify({ sdl: publicSdl }), signal: AbortSignal.timeout(15_000) });
+    response = await callAsPlatform(impactUrl, { sdl: publicSdl });
   } catch (error) {
     // Say no rather than guess: a schema that might break a live screen waits until the screen service can say.
     throw new RegistryError('INVALID', 'The screen service could not say whether a screen would break, so nothing was published. Try again in a moment.', [error instanceof Error ? error.message : String(error)]);

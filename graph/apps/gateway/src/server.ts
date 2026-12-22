@@ -17,10 +17,14 @@ const identityUrl = process.env.IDENTITY_URL ?? new URL(jwksUri).origin;
 const routerUrl = process.env.ROUTER_URL ?? 'http://router:4000/graphql';
 const healthUrl = process.env.ROUTER_HEALTH_URL ?? 'http://router:8088/health';
 
+// A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
+const exchangeSecret = process.env.EXCHANGE_SECRET ?? '';
+if (!exchangeSecret) throw new Error('EXCHANGE_SECRET is not set. Give this service the secret it shares with the services that call it.');
+
 startTracing('gateway');
 
 const source = createSchemaSource({ url: supergraphUrl, file: lastGood });
-const narrow = createNarrow(identityUrl);
+const narrow = createNarrow(identityUrl, exchangeSecret);
 
 const router = routerGateway({ source, narrow, routerUrl, healthUrl, origins });
 

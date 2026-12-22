@@ -13,7 +13,7 @@ public class ItemGraph {
     this.service = service;
   }
 
-  @QueryMapping
+  @QueryMapping("__name__Items")
   public Page<Item> items(@Argument int first, @Argument String after) {
     Who who = Who.current().require("__name__:read");
     return service.items(who.tenant(), first, after);

@@ -8,7 +8,7 @@ export function keepUntil(token: string, atMostMs: number, now = Date.now()): nu
 }
 
 /** Swaps the person's token for one that only one team's subgraph accepts, kept for up to a minute. */
-export function createNarrow(identityUrl: string) {
+export function createNarrow(identityUrl: string, secret: string) {
   const cache = new Map<string, { token: string; until: number }>();
   return async function narrowFor(authorization: string, subgraph: string): Promise<string | undefined> {
     const id = `${createHash('sha256').update(authorization).digest('hex').slice(0, 24)}|${subgraph}`;
@@ -17,7 +17,7 @@ export function createNarrow(identityUrl: string) {
     try {
       const response = await fetch(`${identityUrl}/exchange`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-garage-exchange': process.env.EXCHANGE_SECRET ?? 'local-exchange-secret' },
+        headers: { 'content-type': 'application/json', 'x-garage-exchange': secret },
         body: JSON.stringify({ token: authorization.replace(/^Bearer /, ''), audience: `garage:${subgraph}` }),
         signal: AbortSignal.timeout(3000),
       });

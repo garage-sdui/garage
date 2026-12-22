@@ -6,7 +6,7 @@
       "type": "text"
     }
   },
-  "query": "query ($after: String) { items(first: 20, after: $after) { rows { id name } next } }",
+  "query": "query ($after: String) { __name__Items(first: 20, after: $after) { rows { id name } next } }",
   "layout": {
     "root": "page",
     "elements": {
@@ -32,7 +32,7 @@
         "type": "DataTable",
         "props": {
           "rows": {
-            "$state": "/items/rows"
+            "$state": "/__name__Items/rows"
           },
           "columns": [
             {
@@ -46,11 +46,11 @@
         "type": "Pager",
         "props": {
           "next": {
-            "$state": "/items/next"
+            "$state": "/__name__Items/next"
           }
         },
         "visible": {
-          "$state": "/items/next"
+          "$state": "/__name__Items/next"
         }
       }
     }

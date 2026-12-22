@@ -100,7 +100,7 @@ public class Federation {
         .type("Query", t -> t
             .dataFetcher("_service", env -> Map.of("sdl", sdl))
             .dataFetcher("_entities", env -> entities(env.getArgument("representations"), service)))
-        .type("_Entity", t -> t.typeResolver(env -> env.getSchema().getObjectType("Item")));
+        .type("_Entity", t -> t.typeResolver(env -> env.getSchema().getObjectType("__Name__Item")));
   }
 
   /** Objects other subgraphs ask for by key. A person gets only what they may see, and nothing for a key they may not use. */
@@ -109,7 +109,7 @@ public class Federation {
     List<Object> out = new ArrayList<>();
     for (Map<String, Object> rep : representations) {
       String type = String.valueOf(rep.get("__typename"));
-      if (!"Item".equals(type)) throw new IllegalArgumentException("This subgraph has no " + type + ".");
+      if (!"__Name__Item".equals(type)) throw new IllegalArgumentException("This subgraph has no " + type + ".");
       out.add(service.item(who.tenant(), String.valueOf(rep.get("id"))).orElse(null));
     }
     return out;

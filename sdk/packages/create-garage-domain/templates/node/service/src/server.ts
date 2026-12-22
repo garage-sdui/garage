@@ -2,7 +2,9 @@ import { tracingMiddleware } from '@garage/subgraph-kit';
 import express from 'express';
 
 const port = Number(process.env.PORT ?? __SERVICE_PORT__);
-const secret = process.env.INTERNAL_SECRET ?? 'local-internal-secret';
+// A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
+const secret = process.env.INTERNAL_SECRET ?? '';
+if (!secret) throw new Error('INTERNAL_SECRET is not set. Give this service the secret it shares with the services that call it.');
 // Made-up data, apart by business. Replace it with your real service.
 const items = [{ id: '1', tenant: 'northside', name: 'First item' }, { id: '2', tenant: 'northside', name: 'Second item' }, { id: '3', tenant: 'harbor', name: 'Harbor item' }];
 

@@ -15,6 +15,9 @@ import { sdl, typeDefs } from './schema.js';
 const log = createLogger('screen-service');
 const port = Number(process.env.PORT ?? 5410);
 const jwksUrl = process.env.IDENTITY_JWKS_URL ?? 'http://identity:5430/jwks.json';
+// A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
+const teamSecret = process.env.TEAM_SECRET ?? '';
+if (!teamSecret) throw new Error('TEAM_SECRET is not set. Give this service the secret it shares with the services that call it.');
 
 const backend = await backendFromEnv();
 let deps: Deps;
@@ -115,7 +118,7 @@ app.use('/registry', registryApi(deps, registry, jwksUrl, log));
 async function registerOwnSubgraph(): Promise<void> {
   for (let attempt = 1; ; attempt += 1) {
     try {
-      const token = await fetch(`${identityUrl}/service-token`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: 'team-platform', secret: process.env.TEAM_SECRET ?? 'local-team-secret' }) }).then((r) => r.json() as Promise<{ token: string }>);
+      const token = await fetch(`${identityUrl}/service-token`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: 'team-platform', secret: teamSecret }) }).then((r) => r.json() as Promise<{ token: string }>);
       const response = await fetch(`${graphUrl}/registry/graph/platform`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token.token}` }, body: JSON.stringify({ sdl, url: process.env.SELF_URL ?? 'http://screens:5410/graphql' }), signal: AbortSignal.timeout(20_000) });
       if (response.ok) return void log.info('platform subgraph published');
       log.warn({ status: response.status, body: (await response.text()).slice(0, 300) }, 'platform subgraph not accepted yet');

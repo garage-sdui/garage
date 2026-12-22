@@ -4,7 +4,9 @@ import { parse } from 'graphql';
 import { callBackend, requirePermission, startSubgraph, type BaseContext } from '@garage/subgraph-kit';
 
 const service = process.env.__NAME___SERVICE_URL ?? 'http://__name__-service:__SERVICE_PORT__';
-const secret = process.env.INTERNAL_SECRET ?? 'local-internal-secret';
+// A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
+const secret = process.env.INTERNAL_SECRET ?? '';
+if (!secret) throw new Error('INTERNAL_SECRET is not set. Give this service the secret it shares with the services that call it.');
 const typeDefs = parse(readFileSync(join(process.cwd(), 'graph', 'schema.graphql'), 'utf8'));
 
 /** Calls this team's service for the signed-in person: their business, who they are, and their permissions. */
@@ -29,7 +31,7 @@ await startSubgraph<BaseContext>({
   ready: async () => (await fetch(`${service}/health`)).ok,
   resolvers: {
     Query: {
-      items: async (_: unknown, a: { first: number; after?: string }, ctx: BaseContext) => {
+      __name__Items: async (_: unknown, a: { first: number; after?: string }, ctx: BaseContext) => {
         requirePermission(ctx, '__name__:read');
         return ask(ctx, '/items', { first: Math.min(Math.max(a.first, 1), 50), after: a.after });
       },

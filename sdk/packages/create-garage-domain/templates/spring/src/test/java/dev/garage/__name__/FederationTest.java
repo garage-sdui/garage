@@ -16,7 +16,7 @@ class FederationTest {
     String runtime = Federation.runtime(published);
     GraphQLSchema schema = new SchemaGenerator().makeExecutableSchema(new SchemaParser().parse(runtime), RuntimeWiring.MOCKED_WIRING);
     assertThat(schema.getQueryType().getFieldDefinition("_entities")).isNotNull();
-    assertThat(schema.getQueryType().getFieldDefinition("items")).isNotNull();
-    assertThat(Federation.keyedTypes(published)).contains("Item");
+    assertThat(schema.getQueryType().getFieldDefinition("__name__Items")).isNotNull();
+    assertThat(Federation.keyedTypes(published)).contains("__Name__Item");
   }
 }

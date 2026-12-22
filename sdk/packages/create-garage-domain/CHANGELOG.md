@@ -1,5 +1,12 @@
 # create-garage-domain
 
+## 0.4.3
+
+### Patch Changes
+
+- What a new domain adds to the graph is named after the domain (`FuelItem`, `fuelItems`), so a second new team can publish without renaming anything.
+- The Node subgraph and service have no default for INTERNAL_SECRET: they refuse to start without it. `deploy/compose.yml` still sets one for the local stack.
+
 ## 0.4.2
 
 ### Patch Changes

@@ -11,7 +11,7 @@ process.env.DYNAMO_TABLE = `garage_upkeep_test_${Date.now()}`;
 process.env.DYNAMO_ENDPOINT ??= 'http://127.0.0.1:5620';
 // UPKEEP_STORE=memory runs the same tests against the store used when there is no database (running without Docker).
 
-const SECRET = process.env.INTERNAL_SECRET ?? 'local-internal-secret';
+const SECRET = (process.env.INTERNAL_SECRET ??= 'test-secret');
 let base = '';
 let server: Server;
 
