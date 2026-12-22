@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decisions, with pros and cons · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html" aria-current="page">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Decisions, with pros and cons</h1><p class="lede">Every large choice in this project, what it gives, what it costs, and when another choice would be better.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">In one table</a></li><li><a href="#s2">Federated GraphQL</a></li><li><a href="#s3">Server-driven screens</a></li><li><a href="#s4">A flat JSON format with a fixed set of components</a></li><li><a href="#s5">The server sends finished values</a></li><li><a href="#s6">The page&#39;s query goes back through the gateway</a></li><li><a href="#s7">Our own gateway before Apollo Router</a></li><li><a href="#s8">Hash first, and no fixed list of queries</a></li><li><a href="#s9">The registry: versions that never change</a></li><li><a href="#s10">Profiles, flags and permissions are three things</a></li><li><a href="#s11">One repo with folders that could be repos</a></li><li><a href="#s12">Node beside Java</a></li><li><a href="#s13">Next.js and Expo</a></li><li><a href="#s14">DynamoDB for each team</a></li><li><a href="#s15">What would make us change our minds</a></li></ol>
+<section id="s1"><h2>1. In one table</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Main gain</th>
+<th>Main cost</th>
+<th>Choose otherwise when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Federated GraphQL</td>
+<td>Teams ship their part of one graph alone</td>
+<td>A router, a registry and rules to run</td>
+<td>One team, or two or three services</td>
+</tr>
+<tr>
+<td>Server-driven screens</td>
+<td>Pages change without an app release</td>
+<td>You build and own a small platform</td>
+<td>Few pages, or they rarely change</td>
+</tr>
+<tr>
+<td>Finished pages from the server</td>
+<td>Simple apps; no formatting bugs per device</td>
+<td>More work and memory on the server</td>
+<td>The app must work offline for long</td>
+</tr>
+<tr>
+<td>Our own gateway before Apollo Router</td>
+<td>Security and limits in plain code, no paid plan</td>
+<td>One more hop, and code to maintain</td>
+<td>You have an API gateway that does this</td>
+</tr>
+<tr>
+<td>A token per team</td>
+<td>A leaked token opens one service</td>
+<td>An extra exchange, cached for a minute</td>
+<td>All services are one team&#39;s</td>
+</tr>
+<tr>
+<td>Versions that never change</td>
+<td>Instant rollback, gradual rollout</td>
+<td>More rows, and a registry to run</td>
+<td>Never, once pages are data</td>
+</tr>
+<tr>
+<td>A list of modules per app</td>
+<td>New apps without new pages</td>
+<td>One more thing to publish</td>
+<td>There is one app</td>
+</tr>
+<tr>
+<td>One repo, folders that could split</td>
+<td>One clone, one change across layers</td>
+<td>Needs rules to stop coupling</td>
+<td>Teams need separate access or release rights</td>
+</tr>
+<tr>
+<td>Mostly Node, one Java service</td>
+<td>Shows both; each team chooses</td>
+<td>Two toolchains</td>
+<td>A single-language organisation</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s2"><h2>2. Federated GraphQL</h2><div class="pc"><div><h3>Pros</h3><ul>
+<li><strong>One question, many teams.</strong> A page about a vehicle asks once and gets two teams&#39; data.</li>
+<li><strong>Teams release alone.</strong> Upkeep added <code>recalls</code> to <code>Vehicle</code> without a change in vehicles.</li>
+<li><strong>Typed, checked contracts.</strong> A change that breaks the graph, or a live page, is refused before it ships.</li>
+<li><strong>Clear ownership.</strong> Every field has one owner, and the schema says who.</li>
+<li><strong>Partial answers.</strong> When one team is down, its fields are empty and the rest of the page still shows.</li>
+<li><strong>Independent calls run together.</strong> The router plans this; nobody writes it.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li><strong>More to run.</strong> A router, a composition step and a schema registry, all in the path of every request.</li>
+<li><strong>Slower than one call.</strong> Each extra team adds a network hop, and <code>@requires</code> adds them one after another.</li>
+<li><strong>Harder to debug.</strong> One question becomes several calls, so you need tracing from the start.</li>
+<li><strong>Rules to learn.</strong> Keys, <code>@external</code>, <code>@requires</code> and <code>@shareable</code> take time, and mistakes show up as composition errors.</li>
+<li><strong>Shared types need agreement.</strong> Someone has to say who owns <code>Vehicle</code>.</li>
+<li><strong>Easy to overload a service.</strong> One small query can cause many backend calls (the N+1 problem).</li>
+<li><strong>Licence.</strong> Apollo Router is under the Elastic License: free to run, but you may not sell it as a service. Some of its features need a paid plan.</li>
+</ul>
+</div></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Better when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>One GraphQL server</strong></td>
+<td>One team, or a few services. Same benefit for apps, far less to run. Split it later: the public schema can stay the same</td>
+</tr>
+<tr>
+<td><strong>A backend per app that calls REST</strong></td>
+<td>One or two apps, and the data shapes are settled</td>
+</tr>
+<tr>
+<td><strong>Schema stitching</strong></td>
+<td>You cannot change the services&#39; schemas. The joining rules live in the gateway, so its team becomes a bottleneck</td>
+</tr>
+<tr>
+<td><strong>REST with an API gateway</strong></td>
+<td>Mostly simple reads and writes, public APIs, heavy use of HTTP caching</td>
+</tr>
+<tr>
+<td><strong>gRPC between services</strong></td>
+<td>Service-to-service calls. It works well <em>behind</em> a subgraph</td>
+</tr>
+</tbody></table></div>
+<div class="key"><p>Federation solves a people problem: many teams, one graph. With one team, you pay its costs and get little back.</p>
+</div>
+</section>
+<section id="s3"><h2>3. Server-driven screens</h2><p>A page is a JSON file the server sends, not code in the app.</p>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>A page, a form or a menu link goes live in seconds, on web and phone together.</li>
+<li>The same page can differ by role, business or a share of people.</li>
+<li>Any version can be rolled back with one command.</li>
+<li>A team ships a page without touching the app&#39;s code.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>You own a small platform: a format, a checker, a registry, a renderer for each device.</li>
+<li>Pages can only use components the app already has. A new one still needs a release.</li>
+<li>Highly interactive pages (maps, drawing, live editing) fit badly.</li>
+<li>A bad page reaches everyone at once, so checks and gradual rollout are not optional.</li>
+<li>App store rules still apply: this sends data and layout, never code.</li>
+</ul>
+</div></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Better when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Pages in code, plus feature flags</strong></td>
+<td>One web app that deploys many times a day</td>
+</tr>
+<tr>
+<td><strong>A headless CMS</strong></td>
+<td>Mostly text and pictures, edited by non-developers</td>
+</tr>
+<tr>
+<td><strong>Over-the-air updates (EAS Update)</strong></td>
+<td>You want to ship React Native code without the store. It replaces code, not a page per person</td>
+</tr>
+<tr>
+<td><strong>Web views in the phone app</strong></td>
+<td>A few pages that rarely matter on the phone</td>
+</tr>
+</tbody></table></div>
+<p>A mix is normal: build in code what makes the product special, and send lists, details and forms from the server.</p>
+</section>
+<section id="s4"><h2>4. A flat JSON format with a fixed set of components</h2><p>Pages use a flat list of elements, as Vercel&#39;s json-render does, and only components that have a contract.</p>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>Easy to check: every type, prop and path is known before publishing.</li>
+<li>Easy to change by hand, in the Studio, or by a tool that writes one element at a time.</li>
+<li>An older app draws the fallback instead of crashing.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>The format is ours to document and to keep compatible.</li>
+<li>Logic is limited on purpose: show, hide, repeat, format. The rest belongs in a service.</li>
+<li>A flat list with ids is less pleasant to read than nested markup.</li>
+</ul>
+</div></div>
+<p><strong>Instead:</strong> send React Server Components if you have only a website; it has no answer for native apps. Use an open format such as Adaptive Cards for messages and small cards.</p>
+</section>
+<section id="s5"><h2>5. The server sends finished values</h2><p>The screen service runs the page&#39;s query, formats dates and money, removes what a person may not see, and sends the result.</p>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>The app needs no query, no formatting and no permission rules.</li>
+<li>A hidden field never reaches the device.</li>
+<li>The same value looks the same on web and phone.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>The screen service works for every page view and must scale with traffic.</li>
+<li>A page&#39;s answer is personal, so a shared cache cannot hold it.</li>
+<li>Offline use needs a saved copy of the page. The app cannot recompute it.</li>
+</ul>
+</div></div>
+<p><strong>Instead:</strong> send the layout and the query, and let the app fetch, if pages stay open for long and refresh small parts often.</p>
+</section>
+<section id="s6"><h2>6. The page&#39;s query goes back through the gateway</h2><p>The screen service does not call the router or the teams directly. It asks the gateway again, as the person.</p>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>One place checks tokens, limits and permissions, for every query.</li>
+<li>A page can never show what the person could not have asked for themselves.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>Two trips through the gateway and router for each page.</li>
+<li>The time limits must nest: 5 s for a team, 7 s for the query, 8 s for the page, 9 s for the request.</li>
+</ul>
+</div></div>
+<p><strong>Instead:</strong> let the screen service call the router directly, if the extra hop costs too much. You must then repeat the token exchange there.</p>
+</section>
+<section id="s7"><h2>7. Our own gateway before Apollo Router</h2><p>A small Node server checks each request, then the router plans it.</p>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>Token checks, rate limits, query size limits and a token per team, in code anyone can read and test.</li>
+<li>No paid plan is needed for them.</li>
+<li>The router can be replaced without touching the apps.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>A hop, and code we must keep secure.</li>
+<li>Its rate limits are kept in memory, so each copy counts alone.</li>
+</ul>
+</div></div>
+<p><strong>Instead:</strong> use your company&#39;s API gateway for tokens and rate limits, and a router plugin or a small service for the token exchange.</p>
+</section>
+<section id="s8"><h2>8. Hash first, and no fixed list of queries</h2><p>The website sends a query&#39;s hash, and the full text only if the server does not know it. The gateway still accepts any query within the limits.</p>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>Small requests, and no step to register queries when you build.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>This saves bytes. It is not security: a signed-in person can still send a query of their own.</li>
+</ul>
+</div></div>
+<p><strong>Instead:</strong> in production, accept only queries registered at build time (a safelist). See <a href="large-scale.html#s5">Large scale</a>.</p>
+</section>
+<section id="s9"><h2>9. The registry: versions that never change</h2><p>Each publish stores a new version. &quot;Live&quot; is a pointer to one.</p>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>Rolling back moves a pointer. Nothing is rebuilt.</li>
+<li>A share of people can get the new version, and the same person always gets the same one.</li>
+<li>What was tested in staging is what goes to production, by hash.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>Old versions stay, and the graph must keep the fields they use until they are retired.</li>
+<li>Every page view reads it. There is no cache in front of it yet, so if its database is down, pages are too.</li>
+</ul>
+</div></div>
+<p><strong>Why DynamoDB:</strong> every read is by key, it needs no server to look after on AWS, and it can write several rows or none. <strong>Instead:</strong> PostgreSQL, if you already run it or want to ask questions across all pages. Files in object storage, if you do not need rollout by share.</p>
+</section>
+<section id="s10"><h2>10. Profiles, flags and permissions are three things</h2><div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Answers</th>
+<th>Changed by</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Profile</td>
+<td>Does this app have this area?</td>
+<td>The platform team</td>
+</tr>
+<tr>
+<td>Flag</td>
+<td>Is this switched on yet?</td>
+<td>The team, for days or weeks</td>
+</tr>
+<tr>
+<td>Permission</td>
+<td>May this person do this?</td>
+<td>The identity provider</td>
+</tr>
+</tbody></table></div>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>Each has one job, so &quot;why can&#39;t I see it?&quot; has an answer you can look up.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>Three places to check. Four, with rollout by share.</li>
+</ul>
+</div></div>
+</section>
+<section id="s11"><h2>11. One repo with folders that could be repos</h2><div class="pc"><div><h3>Pros</h3><ul>
+<li>One clone, and one pull request can cross layers.</li>
+<li><code>CODEOWNERS</code> still gives each folder to its team.</li>
+<li>Every folder has its own lock file, tests and image, so it can be split off later.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>Nothing stops a quick import across folders but a check.</li>
+<li>A new package version means updating several lock files.</li>
+<li>GitHub runs only workflows at the top of the repo, so the ones in the folders do nothing until someone moves them up.</li>
+</ul>
+</div></div>
+<p><strong>Instead:</strong> separate repos, when teams need different access, or release on very different schedules. A workspace tool (Nx, Turborepo) if build time becomes the problem.</p>
+</section>
+<section id="s12"><h2>12. Node beside Java</h2><p>The Java team&#39;s service is its own subgraph. The Node teams have a private service with a thin graph layer before it.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Java, one container</th>
+<th>Node, two containers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Good</td>
+<td>Fewer hops, one deploy</td>
+<td>The backend can be anything, even one you do not own</td>
+</tr>
+<tr>
+<td>Bad</td>
+<td>The team must know GraphQL and federation</td>
+<td>One more hop, one more thing to run</td>
+</tr>
+</tbody></table></div>
+<p>The Java federation code here is written by hand to show what it does. <strong>In production use a library</strong> (Netflix DGS or Apollo&#39;s <code>federation-jvm</code>).</p>
+</section>
+<section id="s13"><h2>13. Next.js and Expo</h2><div class="pc"><div><h3>Pros</h3><ul>
+<li>Next.js keeps the token on its server, in a cookie that scripts cannot read, and sends a finished first page.</li>
+<li>Expo gives one React Native code base for iOS, Android and a browser build.</li>
+<li>Both use the same contracts, so a page has one meaning.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>Components are written twice: once for web, once for native.</li>
+<li>Next.js adds a server to run. A plain single-page app would need none, but would hold the token in the browser.</li>
+</ul>
+</div></div>
+</section>
+<section id="s14"><h2>14. DynamoDB for each team</h2><div class="pc"><div><h3>Pros</h3><ul>
+<li>No server to run on AWS, and each team&#39;s tables are its own.</li>
+<li>Writes that must happen together do, such as releasing a driver when a vehicle is retired.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li>You design for the questions you know. A new kind of search can mean a new index or a copy of the data.</li>
+<li>No joins and no ad-hoc reports. Send changes to a reporting store for those.</li>
+</ul>
+</div></div>
+<p><strong>Instead:</strong> PostgreSQL, when the data is relational or the questions are still changing. Nothing else changes: the graph hides the store.</p>
+</section>
+<section id="s15"><h2>15. What would make us change our minds</h2><ul>
+<li><strong>Fewer than four teams after a year:</strong> fold the subgraphs into one GraphQL server.</li>
+<li><strong>Most new pages need a new component:</strong> server-driven pages are not paying their way. Build those pages in code.</li>
+<li><strong>The second gateway trip costs more than the page&#39;s own work:</strong> call the router directly.</li>
+<li><strong>Nobody uses rollout or role layouts:</strong> simplify the registry to &quot;newest wins, with rollback&quot;.</li>
+</ul>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

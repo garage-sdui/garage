@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html" aria-current="page">Glossary</a></nav><h1>Glossary</h1><p class="lede">The words used in this project, in plain language, with where to find each thing.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">Pages</a></li><li><a href="#s2">Releases</a></li><li><a href="#s3">The graph</a></li><li><a href="#s4">The servers</a></li><li><a href="#s5">People and access</a></li></ol>
+<section id="s1"><h2>1. Pages</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Server-driven UI</strong></td>
+<td>The server says what a page contains; the app only knows how to draw the parts</td>
+</tr>
+<tr>
+<td><strong>Screen</strong></td>
+<td>One page: a JSON file with a query, a layout and its actions</td>
+</tr>
+<tr>
+<td><strong>Module</strong></td>
+<td>A team&#39;s group of screens, with menu links. The part of a screen&#39;s id before the dot</td>
+</tr>
+<tr>
+<td><strong>App profile</strong></td>
+<td>Which modules one app shows, and its first page</td>
+</tr>
+<tr>
+<td><strong>Component</strong></td>
+<td>A part the app can draw, such as <code>DataTable</code>. <em>Core</em> ones are for everyone; a <em>team</em> one belongs to a team, such as <code>vehicles.VinCard</code></td>
+</tr>
+<tr>
+<td><strong>Contract</strong></td>
+<td>The file that says which props a component takes, and its fallback</td>
+</tr>
+<tr>
+<td><strong>Fallback</strong></td>
+<td>What is drawn when a component or its data is missing</td>
+</tr>
+<tr>
+<td><strong>Essential</strong></td>
+<td>A mark on a part the page must not be shown without</td>
+</tr>
+<tr>
+<td><strong>Variant</strong></td>
+<td>Another layout of the same screen, for one role: <code>upkeep.history~manager</code></td>
+</tr>
+<tr>
+<td><strong>Action</strong></td>
+<td>Something a page can save. The app sends its name, never the mutation</td>
+</tr>
+<tr>
+<td><strong><code>$state</code></strong></td>
+<td>A path into the query&#39;s answer. The server replaces it with the value</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s2"><h2>2. Releases</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Registry</strong></td>
+<td>Where screens, modules, profiles and schemas are stored, version by version</td>
+</tr>
+<tr>
+<td><strong>Version</strong></td>
+<td>One published copy. It never changes</td>
+</tr>
+<tr>
+<td><strong>Live</strong></td>
+<td>The version people get. A pointer, so rolling back is instant</td>
+</tr>
+<tr>
+<td><strong>Rollout</strong></td>
+<td>A newer version for a share of people. The same person always gets the same one</td>
+</tr>
+<tr>
+<td><strong>Promote</strong></td>
+<td>Copy a version from one environment to the next, unchanged</td>
+</tr>
+<tr>
+<td><strong>Preview space</strong></td>
+<td>Unpublished pages, seen only with <code>?preview=name</code></td>
+</tr>
+<tr>
+<td><strong>Flag</strong></td>
+<td>A switch turned on without a release. Off until someone turns it on</td>
+</tr>
+<tr>
+<td><strong>Renderer version</strong></td>
+<td>What an app can draw. A page that needs a newer one is not sent to it</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s3"><h2>3. The graph</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>GraphQL</strong></td>
+<td>A way to ask for exactly the fields you want, in one request</td>
+</tr>
+<tr>
+<td><strong>Subgraph</strong></td>
+<td>One team&#39;s part of the schema, and the server that answers it</td>
+</tr>
+<tr>
+<td><strong>Supergraph</strong></td>
+<td>All subgraphs joined, with notes on who answers what</td>
+</tr>
+<tr>
+<td><strong>Composition</strong></td>
+<td>The joining. It fails if schemas conflict</td>
+</tr>
+<tr>
+<td><strong>Entity</strong></td>
+<td>A type several teams add fields to, found by its key</td>
+</tr>
+<tr>
+<td><strong>Directive</strong></td>
+<td>A note in a schema, starting with <code>@</code>. See <a href="federation.html#s3">Federation</a></td>
+</tr>
+<tr>
+<td><strong>Resolver</strong></td>
+<td>The function that answers one field</td>
+</tr>
+<tr>
+<td><strong>Query plan</strong></td>
+<td>The router&#39;s list of calls for one query: which team, in what order</td>
+</tr>
+<tr>
+<td><strong>Mutation</strong></td>
+<td>A request that changes something</td>
+</tr>
+<tr>
+<td><strong>Persisted query</strong></td>
+<td>A query sent by its hash instead of its text</td>
+</tr>
+<tr>
+<td><strong>N+1</strong></td>
+<td>One call for a list, then one more for each row. Slow, and easy to cause</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s4"><h2>4. The servers</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Gateway</strong></td>
+<td>The front door: checks the token and the limits, swaps tokens</td>
+<td><code>graph/apps/gateway</code></td>
+</tr>
+<tr>
+<td><strong>Router</strong></td>
+<td>Apollo&#39;s program that plans a query and calls the subgraphs</td>
+<td><code>graph/apps/router</code></td>
+</tr>
+<tr>
+<td><strong>Subgraph registry</strong></td>
+<td>Stores the teams&#39; schemas and joins them</td>
+<td><code>graph/apps/subgraphs</code></td>
+</tr>
+<tr>
+<td><strong>Screen service</strong></td>
+<td>Picks a page&#39;s version, runs its query, fills it in. Also the <code>platform</code> subgraph</td>
+<td><code>screens/apps/screen-service</code></td>
+</tr>
+<tr>
+<td><strong>Studio</strong></td>
+<td>The website for looking at and editing pages, profiles and the graph</td>
+<td><code>screens/apps/studio</code></td>
+</tr>
+<tr>
+<td><strong>Domain service</strong></td>
+<td>A team&#39;s own service and data</td>
+<td><code>domain-*</code></td>
+</tr>
+<tr>
+<td><strong>Backend for frontend (BFF)</strong></td>
+<td>A server that shapes data for an app. Here the gateway and the screen service share that job</td>
+<td></td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s5"><h2>5. People and access</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Tenant</strong></td>
+<td>One business. Its data is never mixed with another&#39;s</td>
+</tr>
+<tr>
+<td><strong>Principal</strong></td>
+<td>Who is asking: the person, their business and their permissions, read from the token</td>
+</tr>
+<tr>
+<td><strong>Permission</strong></td>
+<td>A word such as <code>upkeep:read</code>, checked by the page, the graph and the service</td>
+</tr>
+<tr>
+<td><strong>Token (JWT)</strong></td>
+<td>A signed note saying who you are. Anyone can read it; nobody can change it unnoticed</td>
+</tr>
+<tr>
+<td><strong>Audience</strong></td>
+<td>Who a token is for. A team&#39;s service refuses one made for another team</td>
+</tr>
+<tr>
+<td><strong>Idempotency key</strong></td>
+<td>A unique value sent with a save, so sending it twice saves once</td>
+</tr>
+</tbody></table></div>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

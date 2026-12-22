@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create something new · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html" aria-current="page">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Create something new</h1><p class="lede">Pick what you want to make. Each guide lists the files, the commands and what you should see.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">What do you want to make?</a></li><li><a href="#s2">How the pieces nest</a></li><li><a href="#s3">Before you start</a></li><li><a href="#s4">Which change needs a deploy?</a></li><li><a href="#s5">What was tried</a></li></ol>
+<section id="s1"><h2>1. What do you want to make?</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>You want</th>
+<th>What you write</th>
+<th>Code?</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A page showing data that is already in the graph</td>
+<td>One JSON file</td>
+<td>No</td>
+<td><a href="create-a-page.html">A page</a></td>
+</tr>
+<tr>
+<td>A form or button that saves something the graph can already save</td>
+<td>One JSON file</td>
+<td>No</td>
+<td><a href="create-a-page.html#s5">A page, section 5</a></td>
+</tr>
+<tr>
+<td>A page that needs data nobody serves yet</td>
+<td>A field in your team&#39;s service, then the page</td>
+<td>Yes, in your service only</td>
+<td><a href="create-a-service.html">An API or service</a></td>
+</tr>
+<tr>
+<td>A new team, with its own data</td>
+<td>A new folder from the scaffolder</td>
+<td>Yes</td>
+<td><a href="create-a-service.html#s3">A service, section 3</a></td>
+</tr>
+<tr>
+<td>A group of pages with its own menu links</td>
+<td>A module file</td>
+<td>No</td>
+<td><a href="create-a-module.html">A module</a></td>
+</tr>
+<tr>
+<td>An app, or a customer, that sees a different set of pages</td>
+<td>An app profile</td>
+<td>No</td>
+<td><a href="create-an-app-profile.html">An app profile</a></td>
+</tr>
+<tr>
+<td>Something the platform cannot draw yet</td>
+<td>A component, in the apps</td>
+<td>Yes, and an app release</td>
+<td><a href="create-other-things.html#s1">Everything else</a></td>
+</tr>
+<tr>
+<td>A different layout for one role, a flag, a permission, a preview, an environment</td>
+<td>A few lines each</td>
+<td>No</td>
+<td><a href="create-other-things.html">Everything else</a></td>
+</tr>
+</tbody></table></div>
+<div class="key"><p>Start at the top of the table and stop at the first row that is enough. Most changes are a page, and a page needs no deploy.</p>
+</div>
+</section>
+<section id="s2"><h2>2. How the pieces nest</h2><div class="flow">app profile   garage-web            which modules this app shows, in what order
+  └ module    upkeep                a team's group of pages, and its menu links
+      └ screen  upkeep.history      one page: a query, a layout, its actions
+          ├ component  DataTable    how one part is drawn (in the apps)
+          └ query      serviceRequests { rows { title status } }
+                └ subgraph  upkeep  which service answers that field
+                      └ service     the rules and the stored data</div>
+<p>A page belongs to one module, and a module to one team. An app profile can list any team&#39;s modules. A page&#39;s query may ask for any team&#39;s fields.</p>
+</section>
+<section id="s3"><h2>3. Before you start</h2><p>You need the stack running once. Every command is for a macOS or Linux shell.</p>
+<figure class="code"><figcaption><b>in garage/stack</b></figcaption><pre>node scripts/stack.mjs build
+node scripts/stack.mjs up</pre></figure>
+<p>Then install the tools of the team folder you will work in. Use this command, not a plain <code>npm install</code>: it points the lock file at the packages your own computer built.</p>
+<figure class="code"><figcaption><b>in garage/stack</b></figcaption><pre>node scripts/stack.mjs install domain-upkeep</pre></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Address</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="http://127.0.0.1:5200">http://127.0.0.1:5200</a></td>
+<td>The website. Sign in as Dana (manager) or Lee (driver)</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:5300">http://127.0.0.1:5300</a></td>
+<td>The Studio. Sign in as Sam (platform), Vera (vehicles) or Uma (upkeep)</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:5460">http://127.0.0.1:5460</a></td>
+<td>The GraphQL playground: what you can ask for</td>
+</tr>
+<tr>
+<td><a href="http://127.0.0.1:16686">http://127.0.0.1:16686</a></td>
+<td>Traces: which service was called, and how long it took</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s4"><h2>4. Which change needs a deploy?</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>What ships</th>
+<th>Who is affected if it is wrong</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A screen</td>
+<td>A publish. Live on the next request</td>
+<td>That page. Roll back with one command</td>
+</tr>
+<tr>
+<td>A module file or an app profile</td>
+<td>A publish</td>
+<td>The menu of the apps that show it</td>
+</tr>
+<tr>
+<td>A field in the graph</td>
+<td>Your team&#39;s service, then its schema</td>
+<td>Your fields only</td>
+</tr>
+<tr>
+<td>A component</td>
+<td>The website, and the phone app through its store</td>
+<td>People on the new version. Older apps draw the fallback</td>
+</tr>
+<tr>
+<td>Gateway, router, screen service</td>
+<td>The platform</td>
+<td>Everyone</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s5"><h2>5. What was tried</h2><p>The steps in these guides were run on 21 December 2026 on a fresh stack with Docker, on Windows, and the outputs are copied from that run. Steps that were not run say so.</p>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

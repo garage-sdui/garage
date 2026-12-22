@@ -21,4 +21,4 @@ A module is one capability, with its own screens and data. A team repo may hold 
 - A team's identity may cover several modules (`team-vehicles` covers `vehicles` and `drivers`). Locally that is in the sign-in stub.
 - To show the module in an app, the platform team adds it to the app's profile: [profiles and flags](profiles-and-flags.md).
 
-A whole new team starts with `npm create garage-domain <name>`: [how a team joins](joining.md).
+A whole new team starts with the scaffolder: [create an API or a service](create-a-service.html#s3).

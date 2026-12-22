@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create an app profile · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html" aria-current="page">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Create an app profile</h1><p class="lede">An app profile is the list of modules one app shows. A new profile gives an app its own menu and pages from the modules that exist, with no new pages to write.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">What a profile decides</a></li><li><a href="#s2">Create one</a></li><li><a href="#s3">Add a module to an app that exists</a></li><li><a href="#s4">Use it from an app</a></li><li><a href="#s5">Every key</a></li><li><a href="#s6">What people use profiles for</a></li><li><a href="#s7">When it goes wrong</a></li></ol>
+<section id="s1"><h2>1. What a profile decides</h2><div class="flow">app sends its name        "garage-web"
+  → profile               which modules, in what order, and the first page
+      → each module       its links
+          → the menu      the links this person may see, whose pages are live</div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>A profile decides</th>
+<th>It does not decide</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Which modules an app shows, and their order</td>
+<td>What a person may do: services check permissions every time</td>
+</tr>
+<tr>
+<td>The first page</td>
+<td>How a page looks: the page file does</td>
+</tr>
+<tr>
+<td>Which businesses see a module</td>
+<td>Which version of a page someone gets</td>
+</tr>
+</tbody></table></div>
+<div class="key"><p>Hiding a module is not security. Someone without permission is refused by the service, whatever the profile says.</p>
+</div>
+</section>
+<section id="s2"><h2>2. Create one</h2><p>Write one file. This is an app that shows only the <code>reports</code> module:</p>
+<figure class="code"><figcaption><b>screens/profiles/garage-shop.json</b></figcaption><pre>{
+  "app": "garage-shop",
+  "start": "reports.summary",
+  "modules": [{ "id": "reports", "enabled": true }]
+}</pre></figure>
+<p>Then publish it. Only the platform team may, so this signs in as Sam:</p>
+<figure class="code"><figcaption><b>in garage, with the stack running</b></figcaption><pre>APP=garage-shop
+TOKEN=$(curl -s -X POST http://127.0.0.1:5430/token -H 'content-type: application/json' -d '{"person":"sam"}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+curl -X PUT http://127.0.0.1:5410/registry/profiles/$APP -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d "{\"profile\": $(cat screens/profiles/$APP.json)}"</pre></figure>
+<p>The answer is the new version: <code>{&quot;version&quot;:1}</code>. It is live at once.</p>
+</section>
+<section id="s3"><h2>3. Add a module to an app that exists</h2><p>Add a line to that app&#39;s file, such as <code>{ &quot;id&quot;: &quot;fuel&quot;, &quot;enabled&quot;: true }</code> in <code>screens/profiles/garage-web.json</code>. Then run the same commands with <code>APP=garage-web</code>. The answer is <code>{&quot;version&quot;:2}</code>, and <strong>Fuel</strong> is in the website&#39;s menu on the next page.</p>
+<div class="warn"><p><strong>Editing the file is not enough.</strong> At start-up the stack publishes only profiles that were never published. A change to one that exists must be sent as above.</p>
+</div>
+<p><strong>Studio → Profiles</strong> can switch a listed module on or off, limit it to some businesses, or put it behind a flag. It cannot add a module or create a profile.</p>
+</section>
+<section id="s4"><h2>4. Use it from an app</h2><p>An app names its profile in every request, as <code>ctx.app</code>. You can try a profile before any app uses it, in the playground as Dana:</p>
+<figure class="code"><figcaption><b>query, then variables</b></figcaption><pre>query Menu($ctx: ClientContext!) { navigation(ctx: $ctx) { start items { label screen } } }
+
+{ "ctx": { "app": "garage-shop", "platform": "web", "rendererVersion": "1.1.0", "components": [] } }</pre></figure>
+<figure class="code"><figcaption><b>the answer</b></figcaption><pre>{ "data": { "navigation": { "start": "reports.summary",
+  "items": [ { "label": "Summary", "screen": "reports.summary" } ] } } }</pre></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>App</th>
+<th>Profile</th>
+<th>Where the name is set</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Website</td>
+<td><code>garage-web</code></td>
+<td><code>web/src/gateway.ts</code> and <code>web/src/ScreenClient.tsx</code></td>
+</tr>
+<tr>
+<td>Phone app</td>
+<td><code>garage-driver</code></td>
+<td><code>mobile/src/App.tsx</code></td>
+</tr>
+</tbody></table></div>
+<p>To give a build of the website or the phone app the new profile, change the name in those files and build it. The pages, components and services are shared.</p>
+</section>
+<section id="s5"><h2>5. Every key</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>app</code></td>
+<td>The name the app sends</td>
+</tr>
+<tr>
+<td><code>start</code></td>
+<td>The page <code>/</code> opens</td>
+</tr>
+<tr>
+<td><code>modules[].id</code></td>
+<td>A module. The order is the menu&#39;s order</td>
+</tr>
+<tr>
+<td><code>modules[].enabled</code></td>
+<td><code>false</code> removes its links and its pages</td>
+</tr>
+<tr>
+<td><code>modules[].tenants</code></td>
+<td>Only these businesses see it. Leave it out for all</td>
+</tr>
+<tr>
+<td><code>modules[].flag</code></td>
+<td>Only while this flag is on</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s6"><h2>6. What people use profiles for</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Try a module with one customer</td>
+<td><code>&quot;tenants&quot;: [&quot;northside&quot;]</code>, and widen it later</td>
+</tr>
+<tr>
+<td>Keep the phone app small</td>
+<td>List fewer modules</td>
+</tr>
+<tr>
+<td>Turn an area off in a hurry</td>
+<td><code>&quot;enabled&quot;: false</code>, or its switch in the Studio</td>
+</tr>
+<tr>
+<td>Launch on a date</td>
+<td>Put it behind a flag, and turn the flag on that day</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s7"><h2>7. When it goes wrong</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>There is no app profile &quot;…&quot;</code></td>
+<td>It was never published, or the app sends another name</td>
+</tr>
+<tr>
+<td>A module&#39;s links are missing</td>
+<td>It has no live page, or the person lacks the permission</td>
+</tr>
+<tr>
+<td>&quot;There is no screen&quot; for a page that is live</td>
+<td>The page&#39;s module is not in this app&#39;s profile</td>
+</tr>
+</tbody></table></div>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

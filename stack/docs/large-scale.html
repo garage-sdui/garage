@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taking it to large scale · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html" aria-current="page">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Taking it to large scale</h1><p class="lede">What to keep, what to replace and in what order, to run this for many teams and many people. This page is advice: none of it has been load-tested here.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">Keep, replace, add</a></li><li><a href="#s2">The order to do it in</a></li><li><a href="#s3">Where it breaks first</a></li><li><a href="#s4">What can be cached</a></li><li><a href="#s5">Close the front door</a></li><li><a href="#s6">Shape in the cloud</a></li><li><a href="#s7">Who owns what</a></li><li><a href="#s8">Rules the machines enforce</a></li><li><a href="#s9">Numbers to agree on</a></li><li><a href="#s10">When a team&#39;s service fails</a></li><li><a href="#s11">The first ninety days</a></li></ol>
+<section id="s1"><h2>1. Keep, replace, add</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Do this</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Page format, checker, renderers</td>
+<td>Keep</td>
+<td>This is the product</td>
+</tr>
+<tr>
+<td>Subgraph per team, composition checks</td>
+<td>Keep</td>
+<td>This is what lets teams work alone</td>
+</tr>
+<tr>
+<td>Registry with versions and a live pointer</td>
+<td>Keep, on managed DynamoDB</td>
+<td>Already uses writes that all happen or none do</td>
+</tr>
+<tr>
+<td>Sign-in stand-in</td>
+<td><strong>Replace</strong> with your identity provider</td>
+<td>It signs in anyone as anyone</td>
+</tr>
+<tr>
+<td>Shared secrets in compose files</td>
+<td><strong>Replace</strong> with a secret store</td>
+<td>They are in the repo, for local use only</td>
+</tr>
+<tr>
+<td>Flags service</td>
+<td>Replace with your flag service, or keep behind the same interface</td>
+<td>Yours likely has audit and targeting</td>
+</tr>
+<tr>
+<td>Local npm and image registries</td>
+<td>Replace with the company&#39;s</td>
+<td>They run on one computer</td>
+</tr>
+<tr>
+<td>In-memory rate limits and caches</td>
+<td>Share them (Redis), or enforce them earlier</td>
+<td>Each copy counts alone</td>
+</tr>
+<tr>
+<td>Hand-written Java federation</td>
+<td>Replace with DGS or <code>federation-jvm</code></td>
+<td>It covers <code>@key</code>, not <code>@requires</code></td>
+</tr>
+<tr>
+<td>Checks that run on every pull request</td>
+<td><strong>Add</strong></td>
+<td>The workflow files sit in folders where GitHub does not run them</td>
+</tr>
+<tr>
+<td>A list of allowed queries</td>
+<td><strong>Add</strong></td>
+<td>The gateway accepts any query within its limits</td>
+</tr>
+<tr>
+<td>Metrics, alerts, on-call</td>
+<td><strong>Add</strong></td>
+<td>There are traces and logs only</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s2"><h2>2. The order to do it in</h2><p>Each step is useful on its own. Do not start the next until the check is true.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Work</th>
+<th>Ready when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. Safe to change</td>
+<td>Checks on every pull request. Real package and image registries</td>
+<td>A broken schema or page cannot be merged</td>
+</tr>
+<tr>
+<td>2. Safe to sign in</td>
+<td>Real identity provider. Secrets out of the repo. Service-to-service identity</td>
+<td>No shared password is left</td>
+</tr>
+<tr>
+<td>3. One real environment</td>
+<td>Cloud accounts, network, databases with backups, deploys from CI</td>
+<td>A restore was tried, not assumed</td>
+</tr>
+<tr>
+<td>4. See it</td>
+<td>Metrics, traces, alerts, a page of numbers per team</td>
+<td>You learn of a failure before a person tells you</td>
+</tr>
+<tr>
+<td>5. One team, one page, real people</td>
+<td>Roll out to 1%, then 10%, then everyone</td>
+<td>Two weeks without a rollback</td>
+</tr>
+<tr>
+<td>6. Load test</td>
+<td>At three times the busiest hour, with one team&#39;s service slow</td>
+<td>The other pages stay fast</td>
+</tr>
+<tr>
+<td>7. More teams</td>
+<td>The scaffolder, a guide, office hours</td>
+<td>A new team ships its first page without help</td>
+</tr>
+<tr>
+<td>8. More regions</td>
+<td>Only if distance or recovery needs it</td>
+<td>A region was switched off on purpose, and people did not notice</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s3"><h2>3. Where it breaks first</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Pressure</th>
+<th>What breaks</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>More page views</td>
+<td>The screen service: it builds every page</td>
+<td>Run more copies; it keeps no page or person between requests. Cache versions by id: they never change, and today each view reads them again</td>
+</tr>
+<tr>
+<td>More teams</td>
+<td>Composition errors, and arguments about shared types</td>
+<td>Name an owner for each entity. Review only shared types centrally</td>
+</tr>
+<tr>
+<td>Longer lists</td>
+<td>One backend call per row in a subgraph</td>
+<td>Batch by key (DataLoader), or offer a route that takes many ids</td>
+</tr>
+<tr>
+<td>One slow team</td>
+<td>Requests pile up waiting</td>
+<td>Keep the 5-second limit, and add a circuit breaker in the router or subgraph</td>
+</tr>
+<tr>
+<td>More apps in the wild</td>
+<td>Old versions of pages and components stay in use</td>
+<td>Track which are used. Set a date for the oldest supported app</td>
+</tr>
+<tr>
+<td>More pages</td>
+<td>Nobody knows who owns what</td>
+<td>The module names the owner. Retire pages nobody opens</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s4"><h2>4. What can be cached</h2><p>None of the page caches below exist yet. The first two are the cheapest speed gain available.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Safe to share?</th>
+<th>How long</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A page version (the file)</td>
+<td>Yes: it never changes</td>
+<td>Forever, by id and version</td>
+</tr>
+<tr>
+<td>Which version is live</td>
+<td>Yes</td>
+<td>Seconds. This is how fast a rollback reaches people</td>
+</tr>
+<tr>
+<td>The supergraph</td>
+<td>Yes</td>
+<td>Until it changes. The gateway polls every 10 seconds</td>
+</tr>
+<tr>
+<td>A finished page</td>
+<td><strong>No</strong>: it holds one person&#39;s data</td>
+<td>Only on their device</td>
+</tr>
+<tr>
+<td>A query plan</td>
+<td>Yes: the router does it</td>
+<td>Until the graph changes</td>
+</tr>
+<tr>
+<td>Reference data, such as recalls</td>
+<td>Yes</td>
+<td>As its owner says</td>
+</tr>
+</tbody></table></div>
+<div class="warn"><p>Never put a finished page in a shared cache or a CDN. It was built for one person, with their permissions.</p>
+</div>
+</section>
+<section id="s5"><h2>5. Close the front door</h2><ol>
+<li><strong>Only known queries.</strong> Apps register their queries when they are built, and the gateway refuses any other. The website&#39;s queries are already in one place, <code>web/src</code>.</li>
+<li><strong>Charge by cost, not by count.</strong> One heavy query can cost more than fifty light ones. Give each field a cost and limit the total.</li>
+<li><strong>Limit early.</strong> Put a web firewall and address limits before the gateway, so floods never reach Node.</li>
+<li><strong>Tell the gateway about your load balancer.</strong> Set <code>TRUST_PROXY_HOPS</code>. Without it, every visitor behind the balancer looks like one address, and the limit for calls without a token is shared by all of them.</li>
+</ol>
+</section>
+<section id="s6"><h2>6. Shape in the cloud</h2><p>One way to run it on AWS. Any cloud with containers, a key-value store and a managed identity service works the same way.</p>
+<div class="flow">people ─► CDN + firewall ─► Next.js (Vercel or containers)
+phones ─► CDN + firewall ─┐        │ private link
+                          ▼        ▼
+                       gateway  (containers, 3 zones)
+                          ▼
+                        router   (containers, 3 zones, private)
+          ┌───────────────┼────────────────┬──────────────┐
+          ▼               ▼                ▼              ▼
+   screen service    vehicles          upkeep           parts …
+          ▼          (team account)    (team account)   (team account)
+   registry tables    own tables        own tables       own tables</div>
+<ul>
+<li>Each team has its own account, tables and pipeline. The platform team runs the gateway, router, registry and screen service.</li>
+<li>Only the gateway can be reached from outside. A team&#39;s service accepts only its own subgraph&#39;s calls.</li>
+<li>Keep the website&#39;s servers in the same region as the gateway. Every page makes two calls to it (the menu and the page).</li>
+<li>Run the gateway and router as one group of machines per zone, so a request does not cross zones four times.</li>
+</ul>
+</section>
+<section id="s7"><h2>7. Who owns what</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Owns</th>
+<th>Does not do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Platform team</td>
+<td>Gateway, router, registry, screen service, Studio, core components, the <code>garage</code> command</td>
+<td>Write other teams&#39; pages, or approve every schema change</td>
+</tr>
+<tr>
+<td>Each team</td>
+<td>Its service, schema, pages, its own components, its on-call</td>
+<td>Call other teams&#39; services</td>
+</tr>
+<tr>
+<td>A small graph group</td>
+<td>Shared types, naming, removing old fields</td>
+<td>Look at fields only one team uses</td>
+</tr>
+<tr>
+<td>Design</td>
+<td>Core components and tokens</td>
+<td>Review every page</td>
+</tr>
+</tbody></table></div>
+<p>A platform team of four to six people is a common size for this. The sign it is failing: teams wait for it to ship a page.</p>
+</section>
+<section id="s8"><h2>8. Rules the machines enforce</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Checked by</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Schemas join, and only add</td>
+<td>Subgraph registry</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>No page in use would break</td>
+<td>Subgraph registry asks the screen service</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>A page uses only known components, fields and permissions</td>
+<td><code>garage check</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>A team publishes only its own names</td>
+<td>Registry, from the token</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Components stay small and import nothing foreign</td>
+<td><code>check:domains</code></td>
+<td>Yes, when someone runs it</td>
+</tr>
+<tr>
+<td>All of the above on every pull request</td>
+<td>CI</td>
+<td><strong>No</strong></td>
+</tr>
+<tr>
+<td>Code owners approve</td>
+<td>Branch rules</td>
+<td>The file exists; the rule must be switched on</td>
+</tr>
+<tr>
+<td>Every list has a limit</td>
+<td>Review</td>
+<td>Add a lint rule</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s9"><h2>9. Numbers to agree on</h2><p>Set these with the business before launch. The values are starting points, not measurements.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th>Start with</th>
+<th>Watch</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Page answers</td>
+<td>99.9% a month</td>
+<td>Per page, not one average</td>
+</tr>
+<tr>
+<td>Page time at the gateway</td>
+<td>95 of 100 within 800 ms</td>
+<td>Split into plan, teams, build</td>
+</tr>
+<tr>
+<td>A page with a missing part</td>
+<td>Under 0.5% of views</td>
+<td>By team: it shows whose service is failing</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>Under one minute</td>
+<td>From the decision to people seeing it</td>
+</tr>
+<tr>
+<td>A new team&#39;s first page</td>
+<td>Under one week</td>
+<td>If it grows, the guides are out of date</td>
+</tr>
+</tbody></table></div>
+<p>On this computer, with everything local and warm, a vehicle page was built in about 85 ms, and the first one after a start in 850 ms. That is one page on one laptop. It says nothing about a busy day.</p>
+</section>
+<section id="s10"><h2>10. When a team&#39;s service fails</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>What fails</th>
+<th>People see</th>
+<th>Already built?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>One team&#39;s service</td>
+<td>The page, with &quot;Not available right now&quot; in that team&#39;s parts</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>A part the page cannot do without (<code>essential</code>)</td>
+<td>A clear message, not a misleading page</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>The screen service</td>
+<td>An error page</td>
+<td>Add: serve the last good copy from the device</td>
+</tr>
+<tr>
+<td>The registry&#39;s database</td>
+<td>An error on every page</td>
+<td>Add: keep live versions in memory, and the last known ones on disk</td>
+</tr>
+<tr>
+<td>The identity provider</td>
+<td>Signed-in people carry on until their token ends</td>
+<td>Partly</td>
+</tr>
+<tr>
+<td>A bad page is published</td>
+<td>Whoever gets that version</td>
+<td>Yes: roll back, or start at 1%</td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s11"><h2>11. The first ninety days</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Days</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1–30</td>
+<td>Steps 1 and 2. Choose one team and one real page. Agree on who owns the shared types</td>
+</tr>
+<tr>
+<td>31–60</td>
+<td>Steps 3 and 4. That page works in staging with real sign-in</td>
+</tr>
+<tr>
+<td>61–90</td>
+<td>Steps 5 and 6. Real people use it. Decide, with numbers, whether to go on</td>
+</tr>
+</tbody></table></div>
+<p><a href="decisions.html#s15">Decisions</a> lists what would make us stop or simplify. Read it again on day 90.</p>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

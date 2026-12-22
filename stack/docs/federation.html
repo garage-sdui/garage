@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Federation: many schemas, one graph · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html" aria-current="page">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Federation: many schemas, one graph</h1><p class="lede">Each team publishes its own GraphQL schema. Federation joins them, so an app asks one question and never learns which team answered which field.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">The words</a></li><li><a href="#s2">One type, two teams</a></li><li><a href="#s3">The directives</a></li><li><a href="#s4">What composition produces</a></li><li><a href="#s5">How one query is answered</a></li><li><a href="#s6">What a subgraph must answer</a></li><li><a href="#s7">Publishing a schema safely</a></li><li><a href="#s8">Mistakes and what they look like</a></li><li><a href="#s9">More</a></li></ol>
+<section id="s1"><h2>1. The words</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>Meaning</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Subgraph</strong></td>
+<td>One team&#39;s schema, and the server that answers it</td>
+<td><code>platform</code>, <code>vehicles</code>, <code>upkeep</code>, <code>parts</code></td>
+</tr>
+<tr>
+<td><strong>Composition</strong></td>
+<td>Joining the subgraphs&#39; schemas, and refusing if they conflict</td>
+<td><code>graph/apps/subgraphs</code>, when a team publishes</td>
+</tr>
+<tr>
+<td><strong>Supergraph</strong></td>
+<td>The result: every type, plus notes on who answers each field</td>
+<td><code>/supergraph.graphql</code> on port 5405</td>
+</tr>
+<tr>
+<td><strong>Router</strong></td>
+<td>Reads the supergraph, plans each query, calls the subgraphs</td>
+<td>Apollo Router, configured by <code>graph/apps/router/router.yaml</code></td>
+</tr>
+<tr>
+<td><strong>Entity</strong></td>
+<td>A type several teams add to, found by a key</td>
+<td><code>Vehicle</code>, by <code>id</code></td>
+</tr>
+<tr>
+<td><strong>Public schema</strong></td>
+<td>The supergraph without the notes: what an app may ask</td>
+<td><code>/public.graphql</code>, and the playground</td>
+</tr>
+</tbody></table></div>
+<div class="flow">vehicles schema ─┐
+upkeep schema   ─┤
+parts schema    ─┼─► composition ─► supergraph ─► router ─► plans each query
+platform schema ─┘    (refuses a
+                       conflict)</div>
+</section>
+<section id="s2"><h2>2. One type, two teams</h2><p>Vehicles owns a vehicle. Upkeep knows its recalls and its service requests. Both write <code>type Vehicle</code>, each with its own fields:</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/graph/schema.graphql#L1-L1">domain-vehicles/graph/schema.graphql</a><span>lines 1–1</span></figcaption><pre><span class="ln">   1</span> extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])</pre><p class="note">Vehicles&#39; schema starts by naming the federation version and the directives it uses.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/schema.graphql#L40-L48">domain-upkeep/graph/schema.graphql</a><span>lines 40–48</span></figcaption><pre><span class="ln">  40</span> "Another team's type: we add what we know about a vehicle."
+<span class="ln">  41</span> type Vehicle @key(fields: "id") {
+<span class="ln">  42</span>   id: ID!
+<span class="ln">  43</span>   make: String! @external
+<span class="ln">  44</span>   model: String! @external
+<span class="ln">  45</span>   year: Int! @external
+<span class="ln">  46</span>   recalls(first: Int!): [Recall!] @requires(fields: "make model year")
+<span class="ln">  47</span>   serviceRequests(first: Int!): [ServiceRequest!]
+<span class="ln">  48</span> }</pre><p class="note">Upkeep&#39;s half of the same type.</p></figure>
+<p>To an app this is one type with all the fields. Neither team imports the other&#39;s code, and neither calls the other.</p>
+</section>
+<section id="s3"><h2>3. The directives</h2><p>A directive is a note in the schema, starting with <code>@</code>. Composition and the router read it. Your resolvers do not.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>It says</th>
+<th>Here</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>@link</code></td>
+<td>&quot;I use federation 2.5, and these directives&quot;</td>
+<td>First line of every schema</td>
+</tr>
+<tr>
+<td><code>@key(fields: &quot;id&quot;)</code></td>
+<td>&quot;Give me an <code>id</code> and I can find this object&quot;</td>
+<td><code>Vehicle</code> in vehicles and upkeep</td>
+</tr>
+<tr>
+<td><code>@external</code></td>
+<td>&quot;Another team answers this field. I only mention it&quot;</td>
+<td><code>make</code>, <code>model</code>, <code>year</code> in upkeep</td>
+</tr>
+<tr>
+<td><code>@requires(fields: &quot;…&quot;)</code></td>
+<td>&quot;Bring me these fields first. I need them to answer&quot;</td>
+<td><code>recalls</code> needs <code>make model year</code></td>
+</tr>
+<tr>
+<td><code>@shareable</code></td>
+<td>&quot;Several teams answer this field, all the same way&quot;</td>
+<td><code>Problem</code></td>
+</tr>
+<tr>
+<td><code>@override(from: &quot;…&quot;)</code></td>
+<td>&quot;This field moves from that team to mine&quot;</td>
+<td>Refused here for everyone but the platform team</td>
+</tr>
+<tr>
+<td><code>@inaccessible</code></td>
+<td>&quot;Composed, but hidden from apps&quot;</td>
+<td>Not used</td>
+</tr>
+<tr>
+<td><code>@provides</code></td>
+<td>&quot;On this path I can also answer this other team&#39;s field&quot;</td>
+<td>Not used</td>
+</tr>
+</tbody></table></div>
+<p><code>@external</code> and <code>@requires</code> go together. A recall is looked up by make, model and year. Upkeep does not store those, so it mentions them as external and asks the router to bring them.</p>
+</section>
+<section id="s4"><h2>4. What composition produces</h2><p>This is <code>Vehicle</code> in the supergraph. You never write this; it is generated.</p>
+<figure class="code"><figcaption><b>the supergraph (shortened)</b></figcaption><pre>type Vehicle
+  @join__type(graph: UPKEEP, key: "id")
+  @join__type(graph: VEHICLES, key: "id")
+{
+  id: ID!
+  make: String!  @join__field(graph: UPKEEP, external: true) @join__field(graph: VEHICLES)
+  recalls(first: Int!): [Recall!]  @join__field(graph: UPKEEP, requires: "make model year")
+  serviceRequests(first: Int!): [ServiceRequest!]  @join__field(graph: UPKEEP)
+  name: String!  @join__field(graph: VEHICLES)
+  status: VehicleStatus!  @join__field(graph: VEHICLES)
+}</pre></figure>
+<p>Read <code>@join__field(graph: UPKEEP, requires: &quot;make model year&quot;)</code> as: ask upkeep for this, and take these three with you.</p>
+</section>
+<section id="s5"><h2>5. How one query is answered</h2><p>An app asks:</p>
+<figure class="code"><figcaption><b>the question</b></figcaption><pre>query ($id: ID!) {
+  vehicle(id: $id) { name recalls(first: 1) { title } fuelLogs(first: 2) { cost } }
+}</pre></figure>
+<p>This is the plan Apollo&#39;s query planner makes for it. (<code>fuel</code> is the example team from <a href="create-a-service.html#s3">Create an API or a service</a>; it is not in the repo.)</p>
+<div class="flow">Sequence
+  1. Fetch  vehicles   vehicle(id: $id) { __typename id name make model year }
+  2. Parallel
+       Fetch  fuel     … on Vehicle { __typename id }                  → fuelLogs(first: 2) { cost }
+       Fetch  upkeep   … on Vehicle { __typename id make model year }  → recalls(first: 1) { title }</div>
+<ul>
+<li>The app asked for <code>name</code> only. The planner added <code>make model year</code> because of <code>@requires</code>, and <code>__typename id</code> because of <code>@key</code>.</li>
+<li>Fuel and upkeep need nothing from each other, so they are asked at the same time.</li>
+<li>The app gets back only what it asked for.</li>
+</ul>
+</section>
+<section id="s6"><h2>6. What a subgraph must answer</h2><p>Besides its own fields, every subgraph answers two the router and the tools use:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Question</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>_service { sdl }</code></td>
+<td>What is your schema?</td>
+</tr>
+<tr>
+<td><code>_entities(representations: […])</code></td>
+<td>Here are some keys. Give me these fields of those objects</td>
+</tr>
+</tbody></table></div>
+<p>The second fetch above is an <code>_entities</code> call:</p>
+<figure class="code"><figcaption><b>what upkeep receives</b></figcaption><pre>query ($representations: [_Any!]!) {
+  _entities(representations: $representations) { ... on Vehicle { recalls(first: 1) { title } } }
+}
+
+{ "representations": [ { "__typename": "Vehicle", "id": "v1", "make": "Ford", "model": "F-150", "year": 2013 } ] }</pre></figure>
+<p><code>__resolveReference</code> turns each of those into the object your resolvers get:</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L68-L79">domain-upkeep/graph/src/server.ts</a><span>lines 68–79</span></figcaption><pre><span class="ln">  68</span>     Vehicle: {
+<span class="ln">  69</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
+<span class="ln">  70</span>       recalls: async (v: { make: string; model: string; year: number }, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln">  71</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln">  72</span>         const out = await ctx.call&lt;{ rows: { id: string }[]; recorded: boolean }&gt;(`/recalls${qs({ make: v.make, model: v.model, year: v.year, first: Math.min(a.first, 50) })}`);
+<span class="ln">  73</span>         return out.rows.map((r) =&gt; ({ ...r, recorded: out.recorded }));
+<span class="ln">  74</span>       },
+<span class="ln">  75</span>       serviceRequests: async (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln">  76</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln">  77</span>         return (await ctx.call&lt;{ rows: unknown[] }&gt;(`/requests${qs({ vehicleId: v.id, first: Math.min(a.first, 50), requestedBy: ownOnly(ctx) ? ctx.principal.sub : undefined })}`)).rows;
+<span class="ln">  78</span>       },
+<span class="ln">  79</span>     },</pre><p class="note"><code>v</code> holds the key, and the fields named in <code>@requires</code>.</p></figure>
+<p>In Node, <code>@garage/subgraph-kit</code> adds both fields. In Java they are written by hand, in <code>Federation.java</code>.</p>
+</section>
+<section id="s7"><h2>7. Publishing a schema safely</h2><p>A team&#39;s publish is refused unless all four are true:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>It stops</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The team may publish this name</td>
+<td>One team changing another&#39;s schema</td>
+</tr>
+<tr>
+<td>It joins with the others</td>
+<td>Two teams owning one field; a key that matches nothing</td>
+</tr>
+<tr>
+<td>It only adds</td>
+<td>A field an older app still asks for disappearing</td>
+</tr>
+<tr>
+<td>No screen that is still in use would break</td>
+<td>A page that was fine yesterday failing today</td>
+</tr>
+</tbody></table></div>
+<p>Ask before you publish: <code>npx garage check --remote</code> runs the same checks and writes nothing.</p>
+<p>A new supergraph reaches traffic without a restart: the gateway reads it every ten seconds and writes it to a file, and the router reloads when the file changes.</p>
+</section>
+<section id="s8"><h2>8. Mistakes and what they look like</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What you see</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Two teams define the same field without <code>@shareable</code></td>
+<td><code>Non-shareable field &quot;Query.items&quot; is resolved from multiple subgraphs</code></td>
+</tr>
+<tr>
+<td>A field that can fail has <code>!</code></td>
+<td>One team&#39;s failure empties the whole vehicle, not one field</td>
+</tr>
+<tr>
+<td>A resolver makes one backend call per row</td>
+<td>A list of 50 makes 50 calls. Group them (DataLoader), or offer a batch route</td>
+</tr>
+<tr>
+<td>Two teams&#39; fields need each other</td>
+<td>Long plans, one step after another. One team should own both</td>
+</tr>
+<tr>
+<td>Everything put on one shared type</td>
+<td>A type nobody owns. Keep an entity small, and let teams add fields</td>
+</tr>
+</tbody></table></div>
+<p><code>upkeep</code> has the third one today: <code>Vehicle.recalls</code> and <code>Vehicle.serviceRequests</code> make one call per vehicle. With small lists it does not show.</p>
+</section>
+<section id="s9"><h2>9. More</h2><p><a href="supergraph.html">How the supergraph is built</a> goes through the code that composes it. <a href="decisions.html#s2">Decisions</a> has the pros and cons of federation. <a href="learning-links.md">Learning links</a> lists courses and talks.</p>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

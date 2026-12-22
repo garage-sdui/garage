@@ -157,53 +157,53 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  59</span> export const fetchNav = async () =&gt; ask&lt;{ navigation: { start: string; items: { label: string; screen: string }[] }; me: Me }&gt;(NAV, { ctx: await clientContext() });</pre></figure>
 <p><code>GATEWAY_URL</code> is <code>http://gateway:5400/graphql</code> inside Docker.</p></section>
 <section id="s6"><h2>6. The gateway: the door</h2><p>Plain Node <code>http</code> server. It checks the size of the request, that the token is genuine, and the rate.</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/server.ts#L66-L101">graph/apps/gateway/src/server.ts</a><span>lines 66–101</span></figcaption><pre><span class="ln">  66</span> createServer(async (req, res) =&gt; {
-<span class="ln">  67</span>   router.decorate(req, res);
-<span class="ln">  68</span>   if (req.url === '/health') {
-<span class="ln">  69</span>     res.setHeader('content-type', 'application/json');
-<span class="ln">  70</span>     const ok = router.hasGraph();
-<span class="ln">  71</span>     res.statusCode = ok ? 200 : 503;
-<span class="ln">  72</span>     return void res.end(JSON.stringify({ ok, service: 'gateway', graph: ok }));
-<span class="ln">  73</span>   }
-<span class="ln">  74</span>   if (req.method === 'OPTIONS' || req.url === '/ready' || req.url === '/healthcheck') return void router.handle(req, res);
-<span class="ln">  75</span> <span class="c">  // One span for this call. Its header replaces the caller's, so the router passes the gateway's own span on to the subgraphs.</span>
-<span class="ln">  76</span>   const traced = startServerSpan(`${req.method} ${req.url}`, typeof req.headers.traceparent === 'string' ? req.headers.traceparent : undefined, { 'http.method': req.method ?? '' });
-<span class="ln">  77</span>   req.headers['traceparent'] = traced.traceparent;
-<span class="ln">  78</span>   res.setHeader('x-trace-id', traced.traceId);
-<span class="ln">  79</span>   res.on('finish', () =&gt; traced.end(res.statusCode &gt;= 500 ? new Error(`HTTP ${res.statusCode}`) : undefined, { 'http.status_code': res.statusCode }));
-<span class="ln">  80</span> <span class="c">  // A body must say how long it is, and the length is the one the server itself enforces. A body sent in</span>
-<span class="ln">  81</span> <span class="c">  // chunks has no length to trust, so it is refused.</span>
-<span class="ln">  82</span>   if (req.method === 'POST') {
-<span class="ln">  83</span>     const length = req.headers['content-length'];
-<span class="ln">  84</span>     if (length === undefined || !/^\d+$/.test(length)) return void refuse(res, 411, 'Say how long the request is.', 'LENGTH_REQUIRED');
-<span class="ln">  85</span>     if (Number(length) &gt; MAX_BODY) return void refuse(res, 413, 'That request is too large.', 'TOO_LARGE');
-<span class="ln">  86</span>   }
-<span class="ln">  87</span>   const address = addressOf(req);
-<span class="ln">  88</span>   if (!req.headers.authorization) {
-<span class="ln">  89</span>     if (!perAddress.allow(undefined, address)) return void refuse(res, 429, 'Too many requests. Try again in a moment.', 'RATE_LIMITED', { 'retry-after': '30' });
-<span class="ln">  90</span>     return void router.handle(req, res);
-<span class="ln">  91</span>   }
-<span class="ln">  92</span>   const sub = await whoIs(req.headers.authorization);
-<span class="ln">  93</span>   if (!sub) {
-<span class="ln">  94</span> <span class="c">    // A wrong token costs a check. Many of them from one address are limited, so changing the token does not help.</span>
-<span class="ln">  95</span>     if (!perAddress.allow(undefined, address)) return void refuse(res, 429, 'Too many requests. Try again in a moment.', 'RATE_LIMITED', { 'retry-after': '30' });
-<span class="ln">  96</span>     return void refuse(res, 401, 'Sign in first.', 'SIGN_IN_REQUIRED');
-<span class="ln">  97</span>   }
-<span class="ln">  98</span> <span class="c">  // A good token is limited by the person it names. Anyone can send any header; only a signed token says who.</span>
-<span class="ln">  99</span>   if (!perPerson.allow(`sub:${sub}`, undefined)) return void refuse(res, 429, 'Too many requests. Try again in a moment.', 'RATE_LIMITED', { 'retry-after': '30' });
-<span class="ln"> 100</span>   return void router.handle(req, res);
-<span class="ln"> 101</span> }).listen(port, '0.0.0.0', () =&gt; say('listening', { port }));</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/server.ts#L30-L40">graph/apps/gateway/src/server.ts</a><span>lines 30–40</span></figcaption><pre><span class="ln">  30</span> async function whoIs(header: string): Promise&lt;string | undefined&gt; {
-<span class="ln">  31</span>   const hit = good.get(header);
-<span class="ln">  32</span>   if (hit &amp;&amp; hit.until &gt; Date.now()) return hit.sub;
-<span class="ln">  33</span>   try {
-<span class="ln">  34</span>     const { payload } = await jwtVerify(header.replace(/^Bearer /, ''), keys, { issuer: 'garage-identity', audience: 'garage' });
-<span class="ln">  35</span>     const sub = String(payload.sub ?? '');
-<span class="ln">  36</span>     good.set(header, { sub, until: Math.min(Date.now() + 30_000, Number(payload.exp ?? 0) * 1000) });
-<span class="ln">  37</span>     if (good.size &gt; 5000) good.clear();
-<span class="ln">  38</span>     return sub || undefined;
-<span class="ln">  39</span>   } catch {
-<span class="ln">  40</span>     return undefined;</pre></figure></section>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/server.ts#L70-L105">graph/apps/gateway/src/server.ts</a><span>lines 70–105</span></figcaption><pre><span class="ln">  70</span> createServer(async (req, res) =&gt; {
+<span class="ln">  71</span>   router.decorate(req, res);
+<span class="ln">  72</span>   if (req.url === '/health') {
+<span class="ln">  73</span>     res.setHeader('content-type', 'application/json');
+<span class="ln">  74</span>     const ok = router.hasGraph();
+<span class="ln">  75</span>     res.statusCode = ok ? 200 : 503;
+<span class="ln">  76</span>     return void res.end(JSON.stringify({ ok, service: 'gateway', graph: ok }));
+<span class="ln">  77</span>   }
+<span class="ln">  78</span>   if (req.method === 'OPTIONS' || req.url === '/ready' || req.url === '/healthcheck') return void router.handle(req, res);
+<span class="ln">  79</span> <span class="c">  // One span for this call. Its header replaces the caller's, so the router passes the gateway's own span on to the subgraphs.</span>
+<span class="ln">  80</span>   const traced = startServerSpan(`${req.method} ${req.url}`, typeof req.headers.traceparent === 'string' ? req.headers.traceparent : undefined, { 'http.method': req.method ?? '' });
+<span class="ln">  81</span>   req.headers['traceparent'] = traced.traceparent;
+<span class="ln">  82</span>   res.setHeader('x-trace-id', traced.traceId);
+<span class="ln">  83</span>   res.on('finish', () =&gt; traced.end(res.statusCode &gt;= 500 ? new Error(`HTTP ${res.statusCode}`) : undefined, { 'http.status_code': res.statusCode }));
+<span class="ln">  84</span> <span class="c">  // A body must say how long it is, and the length is the one the server itself enforces. A body sent in</span>
+<span class="ln">  85</span> <span class="c">  // chunks has no length to trust, so it is refused.</span>
+<span class="ln">  86</span>   if (req.method === 'POST') {
+<span class="ln">  87</span>     const length = req.headers['content-length'];
+<span class="ln">  88</span>     if (length === undefined || !/^\d+$/.test(length)) return void refuse(res, 411, 'Say how long the request is.', 'LENGTH_REQUIRED');
+<span class="ln">  89</span>     if (Number(length) &gt; MAX_BODY) return void refuse(res, 413, 'That request is too large.', 'TOO_LARGE');
+<span class="ln">  90</span>   }
+<span class="ln">  91</span>   const address = addressOf(req);
+<span class="ln">  92</span>   if (!req.headers.authorization) {
+<span class="ln">  93</span>     if (!perAddress.allow(undefined, address)) return void refuse(res, 429, 'Too many requests. Try again in a moment.', 'RATE_LIMITED', { 'retry-after': '30' });
+<span class="ln">  94</span>     return void router.handle(req, res);
+<span class="ln">  95</span>   }
+<span class="ln">  96</span>   const sub = await whoIs(req.headers.authorization);
+<span class="ln">  97</span>   if (!sub) {
+<span class="ln">  98</span> <span class="c">    // A wrong token costs a check. Many of them from one address are limited, so changing the token does not help.</span>
+<span class="ln">  99</span>     if (!perAddress.allow(undefined, address)) return void refuse(res, 429, 'Too many requests. Try again in a moment.', 'RATE_LIMITED', { 'retry-after': '30' });
+<span class="ln"> 100</span>     return void refuse(res, 401, 'Sign in first.', 'SIGN_IN_REQUIRED');
+<span class="ln"> 101</span>   }
+<span class="ln"> 102</span> <span class="c">  // A good token is limited by the person it names. Anyone can send any header; only a signed token says who.</span>
+<span class="ln"> 103</span>   if (!perPerson.allow(`sub:${sub}`, undefined)) return void refuse(res, 429, 'Too many requests. Try again in a moment.', 'RATE_LIMITED', { 'retry-after': '30' });
+<span class="ln"> 104</span>   return void router.handle(req, res);
+<span class="ln"> 105</span> }).listen(port, '0.0.0.0', () =&gt; say('listening', { port }));</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/server.ts#L34-L44">graph/apps/gateway/src/server.ts</a><span>lines 34–44</span></figcaption><pre><span class="ln">  34</span> async function whoIs(header: string): Promise&lt;string | undefined&gt; {
+<span class="ln">  35</span>   const hit = good.get(header);
+<span class="ln">  36</span>   if (hit &amp;&amp; hit.until &gt; Date.now()) return hit.sub;
+<span class="ln">  37</span>   try {
+<span class="ln">  38</span>     const { payload } = await jwtVerify(header.replace(/^Bearer /, ''), keys, { issuer: 'garage-identity', audience: 'garage' });
+<span class="ln">  39</span>     const sub = String(payload.sub ?? '');
+<span class="ln">  40</span>     good.set(header, { sub, until: Math.min(Date.now() + 30_000, Number(payload.exp ?? 0) * 1000) });
+<span class="ln">  41</span>     if (good.size &gt; 5000) good.clear();
+<span class="ln">  42</span>     return sub || undefined;
+<span class="ln">  43</span>   } catch {
+<span class="ln">  44</span>     return undefined;</pre></figure></section>
 <section id="s7"><h2>7. The gateway: tokens per team, then the router</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/router.ts#L69-L84">graph/apps/gateway/src/router.ts</a><span>lines 69–84</span></figcaption><pre><span class="ln">  69</span> <span class="c">    // A query sent by its hash is looked up (or asked for) first; from here on it is handled like any other.</span>
 <span class="ln">  70</span>     const persisted: Resolved = resolvePersisted(params, persistedQueries);
 <span class="ln">  71</span>     if (persisted.kind === 'reply') return send(res, persisted.status, persisted.body);
@@ -248,7 +248,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln"> 127</span> <span class="c">    // A query that does not fit the schema, or ran out of time, is an answer with errors, not a failed request.</span>
 <span class="ln"> 128</span>     if ((status === 400 || status === 504) &amp;&amp; Array.isArray(answer.errors)) status = 200;
 <span class="ln"> 129</span>     if (missedSubgraph(answer)) source.reload();</pre><p class="note">A team gets a token that works on its subgraph only. The <code>platform</code> subgraph gets the person’s own token.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/narrow.ts#L11-L35">graph/apps/gateway/src/narrow.ts</a><span>lines 11–35</span></figcaption><pre><span class="ln">  11</span> export function createNarrow(identityUrl: string) {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/narrow.ts#L11-L35">graph/apps/gateway/src/narrow.ts</a><span>lines 11–35</span></figcaption><pre><span class="ln">  11</span> export function createNarrow(identityUrl: string, secret: string) {
 <span class="ln">  12</span>   const cache = new Map&lt;string, { token: string; until: number }&gt;();
 <span class="ln">  13</span>   return async function narrowFor(authorization: string, subgraph: string): Promise&lt;string | undefined&gt; {
 <span class="ln">  14</span>     const id = `${createHash('sha256').update(authorization).digest('hex').slice(0, 24)}|${subgraph}`;
@@ -257,7 +257,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  17</span>     try {
 <span class="ln">  18</span>       const response = await fetch(`${identityUrl}/exchange`, {
 <span class="ln">  19</span>         method: 'POST',
-<span class="ln">  20</span>         headers: { 'content-type': 'application/json', 'x-garage-exchange': process.env.EXCHANGE_SECRET ?? 'local-exchange-secret' },
+<span class="ln">  20</span>         headers: { 'content-type': 'application/json', 'x-garage-exchange': secret },
 <span class="ln">  21</span>         body: JSON.stringify({ token: authorization.replace(/^Bearer /, ''), audience: `garage:${subgraph}` }),
 <span class="ln">  22</span>         signal: AbortSignal.timeout(3000),
 <span class="ln">  23</span>       });
@@ -322,12 +322,12 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  11</span>     "The menu for this app and this person, and the screen to start on."
 <span class="ln">  12</span>     navigation(ctx: ClientContext!): Navigation!
 <span class="ln">  13</span>     me: Me!</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/server.ts#L54-L59">screens/apps/screen-service/src/server.ts</a><span>lines 54–59</span></figcaption><pre><span class="ln">  54</span>       screen: async (_: unknown, args: { id: string; params?: Record&lt;string, unknown&gt;; ctx: ClientCtx }, ctx: BaseContext) =&gt; {
-<span class="ln">  55</span>         reject(ctx);
-<span class="ln">  56</span>         try {
-<span class="ln">  57</span>           const built = await buildScreen(deps, args.id, args.params, who(ctx), args.ctx);
-<span class="ln">  58</span>           ctx.log.info({ screen: args.id, version: built.version, ms: (built.info as { ms: number }).ms }, 'screen built');
-<span class="ln">  59</span>           return built;</pre><p class="note">The resolver hands over to <code>buildScreen</code>.</p></figure></section>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/server.ts#L57-L62">screens/apps/screen-service/src/server.ts</a><span>lines 57–62</span></figcaption><pre><span class="ln">  57</span>       screen: async (_: unknown, args: { id: string; params?: Record&lt;string, unknown&gt;; ctx: ClientCtx }, ctx: BaseContext) =&gt; {
+<span class="ln">  58</span>         reject(ctx);
+<span class="ln">  59</span>         try {
+<span class="ln">  60</span>           const built = await buildScreen(deps, args.id, args.params, who(ctx), args.ctx);
+<span class="ln">  61</span>           ctx.log.info({ screen: args.id, version: built.version, ms: (built.info as { ms: number }).ms }, 'screen built');
+<span class="ln">  62</span>           return built;</pre><p class="note">The resolver hands over to <code>buildScreen</code>.</p></figure></section>
 <section id="s10"><h2>10. Choosing the screen and the version</h2><p><code>buildScreen</code> checks the app profile, then tries <code>vehicles.detail~manager</code> before <code>vehicles.detail</code>. Dana's role is <code>manager</code>, so she gets the manager file.</p>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L225-L261">screens/apps/screen-service/src/build.ts</a><span>lines 225–261</span></figcaption><pre><span class="ln"> 225</span> export async function buildScreen(deps: Deps, id: string, rawParams: Record&lt;string, unknown&gt; | null | undefined, who: Who, client: ClientCtx): Promise&lt;BuiltScreen&gt; {
 <span class="ln"> 226</span>   const isOn = deps.flags.forRequest(who.principal);
@@ -588,39 +588,39 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  45</span>   year: Int! @external
 <span class="ln">  46</span>   recalls(first: Int!): [Recall!] @requires(fields: "make model year")
 <span class="ln">  47</span>   serviceRequests(first: Int!): [ServiceRequest!]</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L66-L75">domain-upkeep/graph/src/server.ts</a><span>lines 66–75</span></figcaption><pre><span class="ln">  66</span>     Vehicle: {
-<span class="ln">  67</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
-<span class="ln">  68</span>       recalls: async (v: { make: string; model: string; year: number }, a: { first: number }, ctx: Ctx) =&gt; {
-<span class="ln">  69</span>         requirePermission(ctx, 'upkeep:read');
-<span class="ln">  70</span>         const out = await ctx.call&lt;{ rows: { id: string }[]; recorded: boolean }&gt;(`/recalls${qs({ make: v.make, model: v.model, year: v.year, first: Math.min(a.first, 50) })}`);
-<span class="ln">  71</span>         return out.rows.map((r) =&gt; ({ ...r, recorded: out.recorded }));
-<span class="ln">  72</span>       },
-<span class="ln">  73</span>       serviceRequests: async (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
-<span class="ln">  74</span>         requirePermission(ctx, 'upkeep:read');
-<span class="ln">  75</span>         return (await ctx.call&lt;{ rows: unknown[] }&gt;(`/requests${qs({ vehicleId: v.id, first: Math.min(a.first, 50), requestedBy: ownOnly(ctx) ? ctx.principal.sub : undefined })}`)).rows;</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L13-L20">domain-upkeep/graph/src/server.ts</a><span>lines 13–20</span></figcaption><pre><span class="ln">  13</span> const extend = (base: BaseContext): Omit&lt;Ctx, keyof BaseContext&gt; =&gt; ({
-<span class="ln">  14</span>   async call&lt;T&gt;(path: string, init: { method?: string; body?: unknown; key?: string } = {}) {
-<span class="ln">  15</span>     const answer = await callBackend&lt;T&gt;(`${service}${path}`, { ...init, tenant: base.principal.tenant, trace: base.traceparent, headers: { 'x-garage-internal': secret, 'x-garage-sub': base.principal.sub, 'x-garage-permissions': base.principal.permissions.join(','), ...(init.key &amp;&amp; { 'idempotency-key': init.key }) } });
-<span class="ln">  16</span>     if (!answer.ok) {
-<span class="ln">  17</span>       if (answer.status === 422 &amp;&amp; answer.problems) return { problems: answer.problems } as T;
-<span class="ln">  18</span>       throw new Error(answer.message);
-<span class="ln">  19</span>     }
-<span class="ln">  20</span>     return answer.data;</pre><p class="note">The subgraph calls its own service over HTTP, passing who is asking.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/service/src/server.ts#L81-L95">domain-upkeep/service/src/server.ts</a><span>lines 81–95</span></figcaption><pre><span class="ln">  81</span> app.get('/recalls', needs('upkeep:read'), async (req, res) =&gt; {
-<span class="ln">  82</span>   const { make = '', model = '', year = '0', first = '10' } = req.query as Record&lt;string, string&gt;;
-<span class="ln">  83</span>   if (!make || !model || !Number(year)) return void res.json({ rows: [], recorded: false });
-<span class="ln">  84</span>   try {
-<span class="ln">  85</span>     const out = await recallsFor(make, model, Number(year));
-<span class="ln">  86</span>     res.json({ rows: out.rows.slice(0, Math.min(Number(first), 50)), recorded: out.recorded });
-<span class="ln">  87</span>   } catch (error) {
-<span class="ln">  88</span>     res.status(503).json({ message: error instanceof Error ? error.message : 'Unavailable' });
-<span class="ln">  89</span>   }
-<span class="ln">  90</span> });
-<span class="ln">  91</span> app.get('/requests', needs('upkeep:read'), wrap(async (req, res) =&gt; {
-<span class="ln">  92</span>   const { status = '', vehicleId = '', first = '20', after = '0' } = req.query as Record&lt;string, string&gt;;
-<span class="ln">  93</span> <span class="c">  // Someone who does not manage upkeep sees their own requests, whatever the query asks for.</span>
-<span class="ln">  94</span>   const requestedBy = ownOnly(req) ? req.header('x-garage-sub') ?? '-' : String(req.query.requestedBy ?? '');
-<span class="ln">  95</span>   res.json(await listRequests(tenant(req), { status, vehicleId, requestedBy, first: Math.max(1, Math.min(Number(first) || 20, 50)), after: Math.max(0, Number(after) || 0) }));</pre></figure></section>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L68-L77">domain-upkeep/graph/src/server.ts</a><span>lines 68–77</span></figcaption><pre><span class="ln">  68</span>     Vehicle: {
+<span class="ln">  69</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
+<span class="ln">  70</span>       recalls: async (v: { make: string; model: string; year: number }, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln">  71</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln">  72</span>         const out = await ctx.call&lt;{ rows: { id: string }[]; recorded: boolean }&gt;(`/recalls${qs({ make: v.make, model: v.model, year: v.year, first: Math.min(a.first, 50) })}`);
+<span class="ln">  73</span>         return out.rows.map((r) =&gt; ({ ...r, recorded: out.recorded }));
+<span class="ln">  74</span>       },
+<span class="ln">  75</span>       serviceRequests: async (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln">  76</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln">  77</span>         return (await ctx.call&lt;{ rows: unknown[] }&gt;(`/requests${qs({ vehicleId: v.id, first: Math.min(a.first, 50), requestedBy: ownOnly(ctx) ? ctx.principal.sub : undefined })}`)).rows;</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L15-L22">domain-upkeep/graph/src/server.ts</a><span>lines 15–22</span></figcaption><pre><span class="ln">  15</span> const extend = (base: BaseContext): Omit&lt;Ctx, keyof BaseContext&gt; =&gt; ({
+<span class="ln">  16</span>   async call&lt;T&gt;(path: string, init: { method?: string; body?: unknown; key?: string } = {}) {
+<span class="ln">  17</span>     const answer = await callBackend&lt;T&gt;(`${service}${path}`, { ...init, tenant: base.principal.tenant, trace: base.traceparent, headers: { 'x-garage-internal': secret, 'x-garage-sub': base.principal.sub, 'x-garage-permissions': base.principal.permissions.join(','), ...(init.key &amp;&amp; { 'idempotency-key': init.key }) } });
+<span class="ln">  18</span>     if (!answer.ok) {
+<span class="ln">  19</span>       if (answer.status === 422 &amp;&amp; answer.problems) return { problems: answer.problems } as T;
+<span class="ln">  20</span>       throw new Error(answer.message);
+<span class="ln">  21</span>     }
+<span class="ln">  22</span>     return answer.data;</pre><p class="note">The subgraph calls its own service over HTTP, passing who is asking.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/service/src/server.ts#L84-L98">domain-upkeep/service/src/server.ts</a><span>lines 84–98</span></figcaption><pre><span class="ln">  84</span> app.get('/recalls', needs('upkeep:read'), async (req, res) =&gt; {
+<span class="ln">  85</span>   const { make = '', model = '', year = '0', first = '10' } = req.query as Record&lt;string, string&gt;;
+<span class="ln">  86</span>   if (!make || !model || !Number(year)) return void res.json({ rows: [], recorded: false });
+<span class="ln">  87</span>   try {
+<span class="ln">  88</span>     const out = await recallsFor(make, model, Number(year));
+<span class="ln">  89</span>     res.json({ rows: out.rows.slice(0, Math.min(Number(first), 50)), recorded: out.recorded });
+<span class="ln">  90</span>   } catch (error) {
+<span class="ln">  91</span>     res.status(503).json({ message: error instanceof Error ? error.message : 'Unavailable' });
+<span class="ln">  92</span>   }
+<span class="ln">  93</span> });
+<span class="ln">  94</span> app.get('/requests', needs('upkeep:read'), wrap(async (req, res) =&gt; {
+<span class="ln">  95</span>   const { status = '', vehicleId = '', first = '20', after = '0' } = req.query as Record&lt;string, string&gt;;
+<span class="ln">  96</span> <span class="c">  // Someone who does not manage upkeep sees their own requests, whatever the query asks for.</span>
+<span class="ln">  97</span>   const requestedBy = ownOnly(req) ? req.header('x-garage-sub') ?? '-' : String(req.query.requestedBy ?? '');
+<span class="ln">  98</span>   res.json(await listRequests(tenant(req), { status, vehicleId, requestedBy, first: Math.max(1, Math.min(Number(first) || 20, 50)), after: Math.max(0, Number(after) || 0) }));</pre></figure></section>
 <section id="s16"><h2>16. Putting values into the layout</h2><p>The data goes back to the screen service. It writes each value into the layout and formats it for the person's locale. The app receives no raw data.</p>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L180-L198">screens/apps/screen-service/src/build.ts</a><span>lines 180–198</span></figcaption><pre><span class="ln"> 180</span>   const { sub, name, tenant, role, permissions } = who.principal;
 <span class="ln"> 181</span>   const finished = finishLayout(layout, { data, params, me: { sub, name, tenant, role, permissions }, problems, locale: client.locale ?? 'en-US', timeZone: client.timeZone ?? 'UTC' });

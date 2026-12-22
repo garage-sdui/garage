@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security: who may do what, and where it is checked · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html" aria-current="page">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Security: who may do what, and where it is checked</h1><p class="lede">How a person is known, how a token shrinks on its way in, where each permission is checked, and what is only a stand-in.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">The path of a token</a></li><li><a href="#s2">A permission is checked more than once</a></li><li><a href="#s3">One business never sees another&#39;s data</a></li><li><a href="#s4">Limits at the front door</a></li><li><a href="#s5">Actions that save something</a></li><li><a href="#s6">Errors say little</a></li><li><a href="#s7">What is a stand-in</a></li><li><a href="#s8">Before real data</a></li></ol>
+<section id="s1"><h2>1. The path of a token</h2><div class="flow">browser ── cookie (scripts cannot read it) ──► Next.js server
+                                                  │ the person's token
+                                                  ▼
+                                               gateway   checks signature, issuer, audience, expiry
+                                                  │ swaps it for one short token per team
+                         ┌────────────────────────┼───────────────────────┐
+                         ▼                        ▼                       ▼
+                  screen service              vehicles                 upkeep
+                  the person's own token      only "garage:vehicles"   only "garage:upkeep"</div>
+<ul>
+<li>The browser never holds the token where a script can read it. The website&#39;s server adds it.</li>
+<li>A team&#39;s subgraph gets a token that works for that team only. If upkeep leaked one, vehicles would refuse it.</li>
+<li>The screen service is the exception. It asks questions <em>as the person</em>, so it needs the person&#39;s token.</li>
+</ul>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/narrow.ts#L10-L34">graph/apps/gateway/src/narrow.ts</a><span>lines 10–34</span></figcaption><pre><span class="ln">  10</span> /** Swaps the person's token for one that only one team's subgraph accepts, kept for up to a minute. */
+<span class="ln">  11</span> export function createNarrow(identityUrl: string, secret: string) {
+<span class="ln">  12</span>   const cache = new Map&lt;string, { token: string; until: number }&gt;();
+<span class="ln">  13</span>   return async function narrowFor(authorization: string, subgraph: string): Promise&lt;string | undefined&gt; {
+<span class="ln">  14</span>     const id = `${createHash('sha256').update(authorization).digest('hex').slice(0, 24)}|${subgraph}`;
+<span class="ln">  15</span>     const hit = cache.get(id);
+<span class="ln">  16</span>     if (hit &amp;&amp; hit.until &gt; Date.now()) return hit.token;
+<span class="ln">  17</span>     try {
+<span class="ln">  18</span>       const response = await fetch(`${identityUrl}/exchange`, {
+<span class="ln">  19</span>         method: 'POST',
+<span class="ln">  20</span>         headers: { 'content-type': 'application/json', 'x-garage-exchange': secret },
+<span class="ln">  21</span>         body: JSON.stringify({ token: authorization.replace(/^Bearer /, ''), audience: `garage:${subgraph}` }),
+<span class="ln">  22</span>         signal: AbortSignal.timeout(3000),
+<span class="ln">  23</span>       });
+<span class="ln">  24</span>       if (!response.ok) return undefined;
+<span class="ln">  25</span>       const { token } = (await response.json()) as { token: string };
+<span class="ln">  26</span>       const until = keepUntil(token, 60_000);
+<span class="ln">  27</span>       if (until &gt; Date.now()) cache.set(id, { token, until });
+<span class="ln">  28</span>       if (cache.size &gt; 5000) cache.clear();
+<span class="ln">  29</span>       return token;
+<span class="ln">  30</span>     } catch {
+<span class="ln">  31</span>       return undefined;
+<span class="ln">  32</span>     }
+<span class="ln">  33</span>   };
+<span class="ln">  34</span> }</pre><p class="note">The swap. The gateway keeps each short token for at most a minute, and never past its expiry.</p></figure>
+</section>
+<section id="s2"><h2>2. A permission is checked more than once</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What it does</th>
+<th>If it were the only check</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Menu</td>
+<td>Leaves out links the person cannot use</td>
+<td>Typing the address would get in</td>
+</tr>
+<tr>
+<td>Page (<code>permission</code>)</td>
+<td>Refuses the page</td>
+<td>A query of your own would get the data</td>
+</tr>
+<tr>
+<td>Element (<code>requires</code>)</td>
+<td>Leaves one part out, on the server</td>
+<td>Same</td>
+</tr>
+<tr>
+<td>Subgraph (<code>requirePermission</code>)</td>
+<td>Refuses the field</td>
+<td>Another caller of the service would get in</td>
+</tr>
+<tr>
+<td><strong>Service (<code>needs</code>)</strong></td>
+<td>Refuses the call</td>
+<td>This is the one that counts</td>
+</tr>
+</tbody></table></div>
+<div class="key"><p>The service that owns the data decides. Everything before it is there to give a better answer sooner.</p>
+</div>
+</section>
+<section id="s3"><h2>3. One business never sees another&#39;s data</h2><p>The business (<code>tenant</code>) comes from the signed token. It is never read from an address, a form or a query.</p>
+<ul>
+<li>Every table row starts with the business, so reading a list means naming one.</li>
+<li>A record of another business answers &quot;not found&quot;, not &quot;not allowed&quot;. That it exists is not given away.</li>
+<li>The API tests sign in as Priya, from another business, and try to read Northside&#39;s records.</li>
+</ul>
+</section>
+<section id="s4"><h2>4. Limits at the front door</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Value</th>
+<th>Stops</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Body size</td>
+<td>1 MB</td>
+<td>Memory being filled</td>
+</tr>
+<tr>
+<td>Depth</td>
+<td>12 levels</td>
+<td>Queries nested to exhaust the graph</td>
+</tr>
+<tr>
+<td>Fields</td>
+<td>400</td>
+<td>One call asking for thousands</td>
+</tr>
+<tr>
+<td>Renamed copies (aliases)</td>
+<td>20</td>
+<td>The same costly field asked for many times</td>
+</tr>
+<tr>
+<td>Calls per person</td>
+<td>240 a minute</td>
+<td>One account flooding</td>
+</tr>
+<tr>
+<td>Calls per address with no token, or a bad one</td>
+<td>120 a minute</td>
+<td>Guessing without signing in</td>
+</tr>
+<tr>
+<td>Time</td>
+<td>9 s in all, 5 s for a team</td>
+<td>Slow calls piling up</td>
+</tr>
+</tbody></table></div>
+<p>The router has no published port, so nothing can go around the gateway.</p>
+</section>
+<section id="s5"><h2>5. Actions that save something</h2><ul>
+<li>The app sends the action&#39;s <strong>name</strong> and the form&#39;s values. The mutation is stored with the page on the server, so the app cannot send another one through it.</li>
+<li>Each press carries a key. Sending it twice saves once.</li>
+<li>The website accepts changes only from its own pages.</li>
+<li>A manager&#39;s layout can be used only by a manager, even if someone knows its name.</li>
+</ul>
+</section>
+<section id="s6"><h2>6. Errors say little</h2><p>A person sees &quot;Not available right now&quot; or &quot;You can&#39;t do that&quot;, and a request number. Service names, addresses and stack traces stay in the logs. Never log a token, a form value or a licence number.</p>
+</section>
+<section id="s7"><h2>7. What is a stand-in</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Here</th>
+<th>In production</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>identity-stub</code> signs in anyone as any test person, with no password</td>
+<td>Your identity provider (OpenID Connect)</td>
+</tr>
+<tr>
+<td><code>/exchange</code> on the same stub</td>
+<td>The provider&#39;s token exchange (RFC 8693), or a small internal service</td>
+</tr>
+<tr>
+<td>Roles come from <code>deploy/permissions.json</code></td>
+<td>Roles and groups in the provider</td>
+</tr>
+<tr>
+<td><code>INTERNAL_SECRET</code> between a subgraph and its service</td>
+<td>Service identity: mTLS or cloud IAM</td>
+</tr>
+<tr>
+<td>Secrets with a <code>local-</code> value in <code>deploy/compose.yml</code>. No service has one built in: without its secret it refuses to start</td>
+<td>A secret store, and rotation</td>
+</tr>
+<tr>
+<td>HTTP between containers</td>
+<td>TLS everywhere</td>
+</tr>
+</tbody></table></div>
+<div class="warn"><p><strong>Do not put this stack on the internet as it is.</strong> Anyone who can open it can sign in as the platform team.</p>
+</div>
+</section>
+<section id="s8"><h2>8. Before real data</h2><ol>
+<li>Replace the stand-ins above.</li>
+<li>Accept only registered queries: <a href="large-scale.html#s5">Large scale, section 5</a>.</li>
+<li>Have someone outside the team test it, above all the business boundary and the token swap.</li>
+<li>Run dependency, secret and image scans on every pull request.</li>
+<li>Decide how long traces and logs are kept, and who may read them.</li>
+<li>Practise: revoke a person, rotate a secret, roll back a page.</li>
+</ol>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

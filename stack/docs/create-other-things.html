@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create everything else · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html" aria-current="page">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Create everything else</h1><p class="lede">The smaller things you can add: a component, a layout for one role, a flag, a permission, a preview, an environment.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">A component</a></li><li><a href="#s2">A layout for one role</a></li><li><a href="#s3">A flag</a></li><li><a href="#s4">A permission</a></li><li><a href="#s5">A test person or business</a></li><li><a href="#s6">A preview</a></li><li><a href="#s7">An environment</a></li><li><a href="#s8">A core component, or a platform change</a></li></ol>
+<section id="s1"><h2>1. A component</h2><p>Use the core components first. <strong>Studio → Components</strong> lists them. When a page needs something they cannot draw, a team adds its own.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>File</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. The contract</td>
+<td><code>sdk/contracts/&lt;team&gt;/&lt;Name&gt;.v1.json</code></td>
+<td>Which props it takes, an example, and the fallback older apps draw</td>
+</tr>
+<tr>
+<td>2. The website&#39;s code</td>
+<td><code>web/src/domains/&lt;team&gt;/&lt;Name&gt;.tsx</code></td>
+<td>Drawn with React</td>
+</tr>
+<tr>
+<td>3. The phone&#39;s code</td>
+<td><code>mobile/src/domains/&lt;team&gt;/&lt;Name&gt;.tsx</code></td>
+<td>Drawn with React Native</td>
+</tr>
+<tr>
+<td>4. Register it</td>
+<td><code>npm run domains:index</code> in <code>web</code> and <code>mobile</code></td>
+<td>Adds it as <code>&lt;team&gt;.&lt;Name&gt;</code></td>
+</tr>
+<tr>
+<td>5. Check it</td>
+<td><code>npm run check:domains</code></td>
+<td>It imports only its own files, and stays under 20 KB</td>
+</tr>
+<tr>
+<td>6. Use it</td>
+<td><code>&quot;type&quot;: &quot;fuel.Gauge&quot;</code> in a page</td>
+<td>Older apps draw the fallback until they are updated</td>
+</tr>
+</tbody></table></div>
+<p><code>vehicles.VinCard</code> is the example to copy:</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/contracts/vehicles/VinCard.v1.json#L1-L19">sdk/contracts/vehicles/VinCard.v1.json</a><span>lines 1–19</span></figcaption><pre><span class="ln">   1</span> {
+<span class="ln">   2</span>   "id": "vehicles.VinCard.v1",
+<span class="ln">   3</span>   "description": "A card for one vehicle: its VIN set in a plate-like box, with the year, make and model.",
+<span class="ln">   4</span>   "since": "1.1.0",
+<span class="ln">   5</span>   "props": {
+<span class="ln">   6</span>     "type": "object",
+<span class="ln">   7</span>     "properties": {
+<span class="ln">   8</span>       "vin": { "type": "string" },
+<span class="ln">   9</span>       "make": { "type": "string" },
+<span class="ln">  10</span>       "model": { "type": "string" },
+<span class="ln">  11</span>       "year": { "type": "number" }
+<span class="ln">  12</span>     },
+<span class="ln">  13</span>     "required": ["vin"],
+<span class="ln">  14</span>     "additionalProperties": false
+<span class="ln">  15</span>   },
+<span class="ln">  16</span>   "example": { "vin": "1HGCM82633A004352", "make": "Honda", "model": "Accord", "year": 2003 },
+<span class="ln">  17</span>   "fallback": { "type": "Text", "props": { "text": "Update the app to see this vehicle's card.", "tone": "muted" } }
+<span class="ln">  18</span> }
+<span class="ln">  19</span> </pre><p class="note">The fallback is what someone sees until their app has the component.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/domains/vehicles/VinCard.tsx#L1-L17">web/src/domains/vehicles/VinCard.tsx</a><span>lines 1–17</span></figcaption><pre><span class="ln">   1</span> 'use client';
+<span class="ln">   2</span> import type { VehiclesVinCardV1Props } from '@garage/contracts/props';
+<span class="ln">   3</span> 
+<span class="ln">   4</span> // Owned by the vehicles team (see CODEOWNERS). Its contract is sdk/contracts/vehicles/VinCard.v1.json: the props
+<span class="ln">   5</span> // type comes from it, and an app without this component draws the fallback the contract names.
+<span class="ln">   6</span> // The website draws it with the same Tailwind tokens as every core component.
+<span class="ln">   7</span> export function VinCard({ props }: { props: VehiclesVinCardV1Props }) {
+<span class="ln">   8</span>   const vin = String(props.vin ?? '');
+<span class="ln">   9</span>   const title = [props.year, props.make, props.model].filter(Boolean).join(' ');
+<span class="ln">  10</span>   return (
+<span class="ln">  11</span>     &lt;figure className="rounded-sm border border-line bg-surface p-md" aria-label={`Vehicle ${title || vin}`}&gt;
+<span class="ln">  12</span>       &lt;figcaption className="text-sm text-muted"&gt;{title || 'Vehicle identification number'}&lt;/figcaption&gt;
+<span class="ln">  13</span>       &lt;p className="mt-1 inline-block rounded-sm border-2 border-ink bg-blush px-md py-1 font-mono text-lg tracking-widest" aria-label={`VIN ${vin.split('').join(' ')}`}&gt;{vin}&lt;/p&gt;
+<span class="ln">  14</span>     &lt;/figure&gt;
+<span class="ln">  15</span>   );
+<span class="ln">  16</span> }
+<span class="ln">  17</span> </pre><p class="note">The props type is generated from the contract.</p></figure>
+<p>Within a version you may only add optional props. Anything else is <code>&lt;Name&gt;.v2</code>, drawn beside <code>.v1</code> until no supported app lacks it. No new component was made for this guide; these are the steps <code>VinCard</code> went through.</p>
+</section>
+<section id="s2"><h2>2. A layout for one role</h2><p>Copy the page to <code>&lt;page&gt;~&lt;role&gt;.json</code> and add <code>&quot;variant&quot;</code>. The screen service tries a person&#39;s role first, then the default.</p>
+<figure class="code"><figcaption><b>screens/upkeep.history~manager.json (the lines that matter)</b></figcaption><pre>"id": "upkeep.history",
+"variant": "manager",</pre></figure>
+<p>Publish as usual. A manager gets this file and everyone else the default. The address and the menu stay the same.</p>
+<p>If only one part should differ, do not copy the page. Put <code>&quot;requires&quot;: &quot;upkeep:manage&quot;</code> on that element, and the server leaves it out for everyone else.</p>
+</section>
+<section id="s3"><h2>3. A flag</h2><p>A flag is off until someone turns it on, so a page can be live and still be seen by nobody.</p>
+<ol>
+<li>List it in <code>module.json</code>: <code>&quot;flags&quot;: [&quot;upkeep-quick-ask&quot;]</code>. The name starts with the module id.</li>
+<li>Use it: <code>&quot;flag&quot;: &quot;upkeep-quick-ask&quot;</code> on a page, on one element, or on a module in a profile.</li>
+<li>Publish, then turn it on at <a href="http://127.0.0.1:5420">http://127.0.0.1:5420</a>.</li>
+</ol>
+<p>Remove the flag from the files once everyone has the change. A flag left behind is a second version of the page that nobody tests.</p>
+</section>
+<section id="s4"><h2>4. A permission</h2><p>A permission is a word such as <code>fuel:read</code>. It is checked in three places: the page (<code>permission</code>), the graph (<code>requirePermission</code>) and the service (<code>needs</code>).</p>
+<p>Which roles hold it is in the team&#39;s folder:</p>
+<figure class="code"><figcaption><b>domain-fuel/deploy/permissions.json</b></figcaption><pre>{ "manager": ["fuel:read"], "driver": ["fuel:read"] }</pre></figure>
+<p>That file feeds the local sign-in stand-in. In production the identity provider decides, so this becomes a request to the people who run it. After changing it, run <code>up</code> again. The stand-in restarts, so everyone signs in again.</p>
+</section>
+<section id="s5"><h2>5. A test person or business</h2><p>The local people are in <code>graph/apps/identity-stub/src/people.ts</code>. Copy a line and change <code>id</code>, <code>name</code>, <code>tenant</code> and <code>role</code>. A new <code>tenant</code> is a new business. It starts with no data, because every service stores and reads by business. Then run <code>node scripts/stack.mjs build graph</code> and <code>up</code>. This was not run for this guide.</p>
+</section>
+<section id="s6"><h2>6. A preview</h2><figure class="code"><figcaption><b>in a team's folder</b></figcaption><pre>npx garage preview --space history-page</pre></figure>
+<p>Add <code>?preview=history-page</code> to any address on the website. The space holds this folder&#39;s pages, is ignored in production, and expires after seven days. To remove it now, run <code>npx garage preview --close --space history-page</code>.</p>
+</section>
+<section id="s7"><h2>7. An environment</h2><p><code>node scripts/stack.mjs up --envs</code> adds a staging and a production screen service, each with its own pages. A team&#39;s <code>garage.config.json</code> holds their addresses.</p>
+<figure class="code"><figcaption><b>in a team's folder</b></figcaption><pre>npx garage diff --from dev --to staging
+npx garage promote --from dev --to staging
+npx garage promote --from staging --to prod --percent 10
+npx garage rollout upkeep.history --env prod --percent 100
+npx garage rollback upkeep.history --env prod</pre></figure>
+<p><code>promote</code> copies the same file, checked by its hash. <code>--percent</code> needs a live version to compare with, so a page&#39;s first release goes to everyone. These commands were not run again for this guide; <code>stack/tests/environments.test.mjs</code> runs the whole round.</p>
+</section>
+<section id="s8"><h2>8. A core component, or a platform change</h2><p>These touch every team, so the platform team makes them:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Where</th>
+<th>Ships as</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A core component</td>
+<td><code>sdk/packages/components-web</code>, <code>components-native</code>, <code>sdk/contracts/core</code></td>
+<td>New package versions, then an app release</td>
+</tr>
+<tr>
+<td>A value format, such as a new date style</td>
+<td><code>sdk/packages/screen-schema</code></td>
+<td>A screen service release. No app release</td>
+</tr>
+<tr>
+<td>A limit, a timeout, a header</td>
+<td><code>graph/apps/gateway</code>, <code>graph/apps/router</code></td>
+<td>A gateway or router release</td>
+</tr>
+<tr>
+<td>A check on every page</td>
+<td><code>sdk/packages/screen-schema/src/check.ts</code></td>
+<td>The <code>garage</code> command and the screen service</td>
+</tr>
+</tbody></table></div>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

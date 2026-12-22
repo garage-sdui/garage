@@ -81,30 +81,30 @@ domain-parts        ┘                                                 ↓
 <span class="ln">  27</span>     if (!r.ok) return stop(`✗ schema: ${reason(r.json)}`);
 <span class="ln">  28</span>     lines.push(`✓ schema "${input.graph.name}" published (version ${String(r.json.version)})`);</pre></figure>
 <p>The platform’s own part publishes itself when the screen service starts, and retries until accepted.</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/server.ts#L115-L129">screens/apps/screen-service/src/server.ts</a><span>lines 115–129</span></figcaption><pre><span class="ln"> 115</span> async function registerOwnSubgraph(): Promise&lt;void&gt; {
-<span class="ln"> 116</span>   for (let attempt = 1; ; attempt += 1) {
-<span class="ln"> 117</span>     try {
-<span class="ln"> 118</span>       const token = await fetch(`${identityUrl}/service-token`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: 'team-platform', secret: process.env.TEAM_SECRET ?? 'local-team-secret' }) }).then((r) =&gt; r.json() as Promise&lt;{ token: string }&gt;);
-<span class="ln"> 119</span>       const response = await fetch(`${graphUrl}/registry/graph/platform`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token.token}` }, body: JSON.stringify({ sdl, url: process.env.SELF_URL ?? 'http://screens:5410/graphql' }), signal: AbortSignal.timeout(20_000) });
-<span class="ln"> 120</span>       if (response.ok) return void log.info('platform subgraph published');
-<span class="ln"> 121</span>       log.warn({ status: response.status, body: (await response.text()).slice(0, 300) }, 'platform subgraph not accepted yet');
-<span class="ln"> 122</span>     } catch (error) {
-<span class="ln"> 123</span>       log.warn({ attempt, error: error instanceof Error ? error.message : String(error) }, 'subgraph registry not reachable yet');
-<span class="ln"> 124</span>     }
-<span class="ln"> 125</span>     await new Promise((r) =&gt; setTimeout(r, Math.min(2000 * attempt, 10_000)));
-<span class="ln"> 126</span>   }
-<span class="ln"> 127</span> }
-<span class="ln"> 128</span> <span class="c">// Only the environment that serves the graph publishes the platform's part of it (staging and production here share that graph).</span>
-<span class="ln"> 129</span> if (process.env.REGISTER_SUBGRAPH !== 'false') void registerOwnSubgraph();</pre></figure></section>
-<section id="s4"><h2>4. The registry checks before it accepts</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/server.ts#L114-L122">graph/apps/subgraphs/src/server.ts</a><span>lines 114–122</span></figcaption><pre><span class="ln"> 114</span> registryApi.put('/graph/:name', handle(async (req) =&gt; {
-<span class="ln"> 115</span>   const name = String(req.params.name);
-<span class="ln"> 116</span>   const who = (req as Authed).who;
-<span class="ln"> 117</span>   const doc = docOf(req);
-<span class="ln"> 118</span>   await checkSubgraph(graphs, screenImpact, who, name, doc);
-<span class="ln"> 119</span>   const version = await registry.putDoc('graph', name, doc, { by: who.name, namespace: who.ns, correlationId: String(req.header('x-request-id') ?? '') });
-<span class="ln"> 120</span>   graphs.forget();
-<span class="ln"> 121</span>   log.info({ subgraph: name, version, by: who.name }, 'subgraph published');
-<span class="ln"> 122</span>   return { version };</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/server.ts#L118-L132">screens/apps/screen-service/src/server.ts</a><span>lines 118–132</span></figcaption><pre><span class="ln"> 118</span> async function registerOwnSubgraph(): Promise&lt;void&gt; {
+<span class="ln"> 119</span>   for (let attempt = 1; ; attempt += 1) {
+<span class="ln"> 120</span>     try {
+<span class="ln"> 121</span>       const token = await fetch(`${identityUrl}/service-token`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ client: 'team-platform', secret: teamSecret }) }).then((r) =&gt; r.json() as Promise&lt;{ token: string }&gt;);
+<span class="ln"> 122</span>       const response = await fetch(`${graphUrl}/registry/graph/platform`, { method: 'PUT', headers: { 'content-type': 'application/json', authorization: `Bearer ${token.token}` }, body: JSON.stringify({ sdl, url: process.env.SELF_URL ?? 'http://screens:5410/graphql' }), signal: AbortSignal.timeout(20_000) });
+<span class="ln"> 123</span>       if (response.ok) return void log.info('platform subgraph published');
+<span class="ln"> 124</span>       log.warn({ status: response.status, body: (await response.text()).slice(0, 300) }, 'platform subgraph not accepted yet');
+<span class="ln"> 125</span>     } catch (error) {
+<span class="ln"> 126</span>       log.warn({ attempt, error: error instanceof Error ? error.message : String(error) }, 'subgraph registry not reachable yet');
+<span class="ln"> 127</span>     }
+<span class="ln"> 128</span>     await new Promise((r) =&gt; setTimeout(r, Math.min(2000 * attempt, 10_000)));
+<span class="ln"> 129</span>   }
+<span class="ln"> 130</span> }
+<span class="ln"> 131</span> <span class="c">// Only the environment that serves the graph publishes the platform's part of it (staging and production here share that graph).</span>
+<span class="ln"> 132</span> if (process.env.REGISTER_SUBGRAPH !== 'false') void registerOwnSubgraph();</pre></figure></section>
+<section id="s4"><h2>4. The registry checks before it accepts</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/server.ts#L111-L119">graph/apps/subgraphs/src/server.ts</a><span>lines 111–119</span></figcaption><pre><span class="ln"> 111</span> registryApi.put('/graph/:name', handle(async (req) =&gt; {
+<span class="ln"> 112</span>   const name = String(req.params.name);
+<span class="ln"> 113</span>   const who = (req as Authed).who;
+<span class="ln"> 114</span>   const doc = docOf(req);
+<span class="ln"> 115</span>   await checkSubgraph(graphs, screenImpact, who, name, doc);
+<span class="ln"> 116</span>   const version = await registry.putDoc('graph', name, doc, { by: who.name, namespace: who.ns, correlationId: String(req.header('x-request-id') ?? '') });
+<span class="ln"> 117</span>   graphs.forget();
+<span class="ln"> 118</span>   log.info({ subgraph: name, version, by: who.name }, 'subgraph published');
+<span class="ln"> 119</span>   return { version };</pre></figure>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/checks.ts#L18-L41">graph/apps/subgraphs/src/checks.ts</a><span>lines 18–41</span></figcaption><pre><span class="ln">  18</span> export async function checkSubgraph(graphs: GraphCache, impact: ScreenImpact, who: Who, name: string, doc: { sdl: string; url: string }): Promise&lt;string&gt; {
 <span class="ln">  19</span> <span class="c">  // The screen service's own part of the graph is the platform team's; a team publishes its own subgraph only.</span>
 <span class="ln">  20</span>   if (name === 'platform') {
@@ -220,19 +220,19 @@ domain-parts        ┘                                                 ↓
   drivers(first: Int!, after: String): DriverPage! @join__field(graph: VEHICLES)
   driver(id: ID!): Driver @join__field(graph: VEHICLES)
 }</pre></figure></section>
-<section id="s7"><h2>7. From the registry to the router</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/server.ts#L51-L63">graph/apps/subgraphs/src/server.ts</a><span>lines 51–63</span></figcaption><pre><span class="ln">  51</span> <span class="c">// What the gateway and the screen service read. Open inside the network, like the screen service's own copy was.</span>
-<span class="ln">  52</span> app.get('/supergraph.graphql', async (_req, res) =&gt; {
-<span class="ln">  53</span>   const composed = await graphs.current();
-<span class="ln">  54</span>   if (!composed.supergraph) return void res.status(503).json({ message: 'The graph does not compose.', errors: composed.errors });
-<span class="ln">  55</span>   res.type('text/plain').send(composed.supergraph);
-<span class="ln">  56</span> });
-<span class="ln">  57</span> app.get('/public.graphql', async (_req, res) =&gt; {
-<span class="ln">  58</span>   const composed = await graphs.current();
-<span class="ln">  59</span>   if (!composed.publicSdl) return void res.status(503).json({ message: 'The graph does not compose.', errors: composed.errors });
-<span class="ln">  60</span>   res.type('text/plain').send(composed.publicSdl);
-<span class="ln">  61</span> });
-<span class="ln">  62</span> app.get('/graph-version', async (_req, res) =&gt; {
-<span class="ln">  63</span>   const docs = await registry.docs&lt;{ url: string }&gt;('graph');</pre></figure>
+<section id="s7"><h2>7. From the registry to the router</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/subgraphs/src/server.ts#L48-L60">graph/apps/subgraphs/src/server.ts</a><span>lines 48–60</span></figcaption><pre><span class="ln">  48</span> <span class="c">// What the gateway and the screen service read. Open inside the network, like the screen service's own copy was.</span>
+<span class="ln">  49</span> app.get('/supergraph.graphql', async (_req, res) =&gt; {
+<span class="ln">  50</span>   const composed = await graphs.current();
+<span class="ln">  51</span>   if (!composed.supergraph) return void res.status(503).json({ message: 'The graph does not compose.', errors: composed.errors });
+<span class="ln">  52</span>   res.type('text/plain').send(composed.supergraph);
+<span class="ln">  53</span> });
+<span class="ln">  54</span> app.get('/public.graphql', async (_req, res) =&gt; {
+<span class="ln">  55</span>   const composed = await graphs.current();
+<span class="ln">  56</span>   if (!composed.publicSdl) return void res.status(503).json({ message: 'The graph does not compose.', errors: composed.errors });
+<span class="ln">  57</span>   res.type('text/plain').send(composed.publicSdl);
+<span class="ln">  58</span> });
+<span class="ln">  59</span> app.get('/graph-version', async (_req, res) =&gt; {
+<span class="ln">  60</span>   const docs = await registry.docs&lt;{ url: string }&gt;('graph');</pre></figure>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/schema-file.ts#L11-L57">graph/apps/gateway/src/schema-file.ts</a><span>lines 11–57</span></figcaption><pre><span class="ln">  11</span> export function createSchemaSource({ url, file, now = Date.now }: { url: string; file: string; now?: () =&gt; number }) {
 <span class="ln">  12</span>   let current: string | undefined = existsSync(file) ? readFileSync(file, 'utf8').replace(/\n# loaded again [^\n]*\n$/, '') : undefined;
 <span class="ln">  13</span>   let reloaded = -Infinity;

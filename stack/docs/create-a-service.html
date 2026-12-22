@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create an API or a service · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html" aria-current="page">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Create an API or a service</h1><p class="lede">Two jobs: add a field to a service that exists, or make a new team&#39;s service. Start with the first if a team already owns the data.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">Which one do you need?</a></li><li><a href="#s2">Add an API to a service that exists</a></li><li><a href="#s3">Make a new service</a></li><li><a href="#s4">Node or Java?</a></li><li><a href="#s5">Rules that save trouble later</a></li></ol>
+<section id="s1"><h2>1. Which one do you need?</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>If yes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Does a team already own this data, or the rule about it?</td>
+<td>Add an API to their service (section 2)</td>
+</tr>
+<tr>
+<td>Will a different group of people own it, release it and be called when it breaks?</td>
+<td>Make a new service (section 3)</td>
+</tr>
+<tr>
+<td>Neither?</td>
+<td>Keep it in the nearest team&#39;s service</td>
+</tr>
+</tbody></table></div>
+<p>A service is not free. It has its own container, tests, schema, on-call and place in the graph. Split by who owns it, not by how big it is.</p>
+</section>
+<section id="s2"><h2>2. Add an API to a service that exists</h2><p>The example adds <code>openRequests</code> to a vehicle: how many of its service requests are not finished. The upkeep team owns that data, so the change is in <code>domain-upkeep</code> only.</p>
+<h3>Step 1: the route, in the service</h3>
+<figure class="code"><figcaption><b>service/src/server.ts, before app.post('/requests'</b></figcaption><pre>app.get('/requests/open', needs('upkeep:read'), wrap(async (req, res) =&gt; {
+  const requestedBy = ownOnly(req) ? req.header('x-garage-sub') ?? '-' : '';
+  const { rows } = await listRequests(tenant(req), { status: '', vehicleId: String(req.query.vehicleId ?? ''), requestedBy, first: 50, after: 0 });
+  res.json({ count: rows.filter((r) =&gt; ['requested', 'scheduled'].includes(r.status)).length });
+}));</pre></figure>
+<p>The business comes from <code>tenant(req)</code>, never from the address. The permission is checked here and again in the graph.</p>
+<h3>Step 2: the contract</h3>
+<p>Add the route to <code>contracts/upkeep.openapi.json</code>, next to <code>/requests/stats</code>. A test compares the two and fails if you forget:</p>
+<figure class="code"><figcaption><b>npm test, without this step</b></figcaption><pre>GET /requests/open is in the service but not in the contract</pre></figure>
+<h3>Step 3: the field, in the schema</h3>
+<figure class="code"><figcaption><b>graph/schema.graphql, inside type Vehicle</b></figcaption><pre>  "Requests on this vehicle that are not finished yet, up to 50."
+  openRequests: Int</pre></figure>
+<p>It has no <code>!</code>. If upkeep is down, this field is empty and the rest of the page still shows.</p>
+<h3>Step 4: the resolver</h3>
+<figure class="code"><figcaption><b>graph/src/server.ts, inside Vehicle</b></figcaption><pre>openRequests: async (v: { id: string }, _: unknown, ctx: Ctx) =&gt; {
+  requirePermission(ctx, 'upkeep:read');
+  return (await ctx.call&lt;{ count: number }&gt;(`/requests/open${qs({ vehicleId: v.id })}`)).count;
+},</pre></figure>
+<p><code>v.id</code> is all upkeep needs: the router passes the vehicle&#39;s key. See <a href="federation.html">Federation</a>.</p>
+<h3>Step 5: check, then replace only this team&#39;s containers</h3>
+<figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>npm run check
+npm test
+npx garage check --remote</pre></figure>
+<figure class="code"><figcaption><b>in garage/stack</b></figcaption><pre>node scripts/stack.mjs refresh domain-upkeep</pre></figure>
+<p><code>refresh</code> rebuilds the image, restarts upkeep and publishes its schema. The gateway picks up the new graph within about ten seconds.</p>
+<h3>Step 6: ask for it</h3>
+<p>In the playground, as Dana:</p>
+<figure class="code"><figcaption><b>question and answer</b></figcaption><pre>{ vehicle(id: "v1") { name openRequests } }
+
+{ "data": { "vehicle": { "name": "2013 Ford F-150", "openRequests": 0 } } }</pre></figure>
+<p><code>name</code> came from the vehicles team and <code>openRequests</code> from upkeep. Vehicles changed nothing.</p>
+<h3>In the Java service</h3>
+<p><code>domain-vehicles</code> has no separate graph layer. Steps 1, 2 and 4 become a rule in <code>VehicleService.java</code> and a method in <code>VehicleGraph.java</code>. The schema file is the same. This path was not run for this guide.</p>
+<h3>An API that saves something</h3>
+<p>Add a <code>Mutation</code> field with an <code>input</code> type, and return <code>problems: [Problem!]!</code> beside the result, as <code>requestService</code> does. A mistake a person can fix is a <code>problem</code>, not an error. Pass on <code>ctx.idempotencyKey</code>, so a double press saves once.</p>
+</section>
+<section id="s3"><h2>3. Make a new service</h2><p>The example is <code>fuel</code>: fill-ups for a vehicle, owned by a new team.</p>
+<h3>Step 1: make the folder</h3>
+<p>With the stack running, so the local package registry answers:</p>
+<figure class="code"><figcaption><b>in garage</b></figcaption><pre>npm create garage-domain@latest fuel --registry=http://localhost:4873</pre></figure>
+<p>Add <code>-- --spring</code> for a Java service that is its own subgraph. You get:</p>
+<div class="flow">domain-fuel/
+  service/src/server.ts      the data and the rules (REST, private to the team)
+  graph/schema.graphql       what the team adds to the graph
+  graph/src/server.ts        the resolvers
+  contracts/                 the service's OpenAPI file, checked by the tests
+  screens/fuel.home.json     a first page
+  module.json                its pages and menu links
+  deploy/compose.yml         how it runs; the stack finds it by itself
+  deploy/permissions.json    who gets fuel:read</div>
+<div class="warn"><p><strong>Do not leave out <code>--registry</code>.</strong> The scaffolder is not on the public npm registry. Without it the command answers <code>404 Not Found</code>.</p>
+</div>
+<h3>Step 2: put your own data in the schema</h3>
+<p>The folder starts with a made-up type, <code>FuelItem</code>, and a query, <code>fuelItems</code>. Both carry the service&#39;s name, so they join the graph as they are, and you can publish first and change them later.</p>
+<p>Keep that habit for your own types and queries. A name in the graph belongs to one team, and a second team that uses it is refused:</p>
+<figure class="code"><figcaption><b>npm run check:remote, when another team has the name</b></figcaption><pre>✗ schema "fuel": This schema does not join the other teams' schemas.
+  - Non-shareable field "Query.items" is resolved from multiple subgraphs …</pre></figure>
+<p>This is the whole schema of the example:</p>
+<figure class="code"><figcaption><b>graph/schema.graphql</b></figcaption><pre>extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key"])
+
+type FuelLog {
+  id: ID!
+  vehicleId: ID!
+  filledOn: String!
+  gallons: Float!
+  cost: Float!
+}
+
+type FuelLogPage {
+  rows: [FuelLog!]!
+  next: String
+}
+
+"Another team's type: we add the fuel bought for a vehicle."
+type Vehicle @key(fields: "id") {
+  id: ID!
+  fuelLogs(first: Int!): [FuelLog!]
+}
+
+type Query {
+  fuelLogs(first: Int!, after: String): FuelLogPage!
+}</pre></figure>
+<h3>Step 3: answer the fields</h3>
+<figure class="code"><figcaption><b>graph/src/server.ts, the resolvers</b></figcaption><pre>Query: {
+  fuelLogs: async (_: unknown, a: { first: number; after?: string }, ctx: BaseContext) =&gt; {
+    requirePermission(ctx, 'fuel:read');
+    return ask(ctx, '/logs', { first: Math.min(Math.max(a.first, 1), 50), after: a.after });
+  },
+},
+Vehicle: {
+  __resolveReference: (ref: { id: string }) =&gt; ref,
+  fuelLogs: async (v: { id: string }, a: { first: number }, ctx: BaseContext) =&gt; {
+    requirePermission(ctx, 'fuel:read');
+    return (await ask&lt;{ rows: unknown[] }&gt;(ctx, '/logs', { vehicleId: v.id, first: Math.min(Math.max(a.first, 1), 50) })).rows;
+  },
+},</pre></figure>
+<p>Then change <code>/items</code> to <code>/logs</code> in <code>service/src/server.ts</code>, in its test and in its contract, describe the new row in the contract, and point <code>screens/fuel.home.json</code> at <code>fuelLogs</code>. The starter keeps its rows in the source file; replace them with your own store.</p>
+<h3>Step 4: build it, then start it</h3>
+<figure class="code"><figcaption><b>in garage</b></figcaption><pre>(cd domain-fuel &amp;&amp; npm install &amp;&amp; npm run check &amp;&amp; npm test)
+cd stack
+node scripts/stack.mjs build domain-fuel
+node scripts/stack.mjs up</pre></figure>
+<p><code>up</code> works on a stack that is already running: it starts what is new and keeps your data. A new team brings new permissions, so the sign-in stand-in restarts too, and anyone who was signed in signs in again.</p>
+<h3>Step 5: show it in an app</h3>
+<p>The page is published, but no app lists the module yet. Add <code>fuel</code> to a profile: <a href="create-an-app-profile.html#s3">An app profile, section 3</a>.</p>
+<h3>What you have now</h3>
+<p>One question, three teams, and no code changed in any other folder:</p>
+<figure class="code"><figcaption><b>question and answer, as Dana</b></figcaption><pre>{ vehicle(id: "v1") { name openRequests fuelLogs(first: 5) { filledOn gallons cost } } }
+
+{ "data": { "vehicle": {
+  "name": "2013 Ford F-150",
+  "openRequests": 0,
+  "fuelLogs": [
+    { "filledOn": "2026-12-02", "gallons": 18.4, "cost": 61.2 },
+    { "filledOn": "2026-12-14", "gallons": 17.1, "cost": 57.6 } ] } } }</pre></figure>
+<p>Priya, from another business, asks the same service and gets only her business&#39;s rows.</p>
+</section>
+<section id="s4"><h2>4. Node or Java?</h2><div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Node subgraph and service</th>
+<th>Spring Boot</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Containers</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Best when</td>
+<td>The backend exists already, or is not yours</td>
+<td>The team writes Java and owns the service</td>
+</tr>
+<tr>
+<td>Federation support</td>
+<td>Apollo&#39;s own library</td>
+<td>Written by hand here, and covers <code>@key</code>. For <code>@requires</code>, use Netflix DGS or <code>federation-jvm</code></td>
+</tr>
+<tr>
+<td>Example</td>
+<td><code>domain-upkeep</code>, <code>domain-parts</code></td>
+<td><code>domain-vehicles</code></td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s5"><h2>5. Rules that save trouble later</h2><ul>
+<li><strong>Only add.</strong> The registry refuses a schema that removes or renames a field. Mark it <code>@deprecated</code>, and remove it when nothing uses it.</li>
+<li><strong>Leave <code>!</code> off a field that can fail.</strong> When a required field fails, everything around it is emptied too.</li>
+<li><strong>Give every list a limit</strong> (<code>first</code>), and cap it in the service.</li>
+<li><strong>Never call another team&#39;s service.</strong> Ask the graph.</li>
+<li><strong>To run without Docker</strong>, a Node service that keeps its data in DynamoDB also needs an in-memory store. <code>domain-upkeep</code> shows how (<code>UPKEEP_STORE=memory</code>).</li>
+</ul>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

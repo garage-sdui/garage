@@ -1,6 +1,42 @@
 # Garage: documents
 
-Start with **getting started**, then **create a new layout**.
+Start with **getting started**, then **create something new**.
+
+## Creating things
+
+Open these in a browser.
+
+| Read | When |
+| --- | --- |
+| [Create something new](create.html) | You are not sure what you need: a page, a field, a service, a module or a profile |
+| [A new page](create-a-page.html) | From data that exists, or when a field or service has to be added first |
+| [An API or a service](create-a-service.html) | A new field on a team's service, or a whole new team |
+| [A module](create-a-module.html) | A group of pages with its own menu links |
+| [An app profile](create-an-app-profile.html) | An app or a customer that sees a different set of pages |
+| [Everything else](create-other-things.html) | A component, a role's layout, a flag, a permission, a preview, an environment |
+
+## Understanding it
+
+| Read | When |
+| --- | --- |
+| [Federation](federation.html) | Subgraphs, the supergraph, the directives, and how one query is answered |
+| [Decisions, with pros and cons](decisions.html) | Why it is built this way, and when to choose otherwise |
+| [Taking it to large scale](large-scale.html) | What to keep, replace and add, and in what order |
+| [Security](security.html) | Tokens, permissions, limits, and what is only a stand-in |
+| [Testing](testing.html) | What to run for each kind of change |
+| [Glossary](glossary.html) | A word you do not know |
+
+## Presenting it to a team
+
+PowerPoint files, with speaker notes on every slide. The shapes, tables and the chart can be edited.
+
+| Deck | For |
+| --- | --- |
+| [How Garage works](slides/1-how-garage-works.pptx) | Everyone. One request from end to end, federation, releases, failure |
+| [Creating new things](slides/2-creating-new-things.pptx) | Developers. A page, a field, a service, a module, a profile, and an exercise |
+| [Decisions and going large](slides/3-decisions-and-going-large.pptx) | People who decide. Pros and cons, what to replace, and the order to do it in |
+
+## Everything else
 
 | Read | When |
 | --- | --- |

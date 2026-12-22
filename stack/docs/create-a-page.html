@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create a new page · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html" aria-current="page">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Create a new page</h1><p class="lede">A page is one JSON file in a team&#39;s folder. This guide makes one from data that already exists, then says what to do when the data does not.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">First: does the data exist?</a></li><li><a href="#s2">Make the page</a></li><li><a href="#s3">Read what it wrote</a></li><li><a href="#s4">Check it, look at it, publish it</a></li><li><a href="#s5">A page that saves something</a></li><li><a href="#s6">When the data does not exist</a></li><li><a href="#s7">When it does not show</a></li></ol>
+<section id="s1"><h2>1. First: does the data exist?</h2><p>Open the playground at <a href="http://127.0.0.1:5460">http://127.0.0.1:5460</a> and press <strong>What each subgraph exposes</strong>, or open <strong>Studio → Graph</strong> as Sam.</p>
+<div class="flow">Is the field you need in the graph?
+  ├ yes, from your team         → section 2
+  ├ yes, from another team      → section 2. Ask for it in your query; never call their service
+  └ no                          → section 6: add it to the service that owns the data</div>
+</section>
+<section id="s2"><h2>2. Make the page</h2><p>This adds a <strong>History</strong> page to the upkeep team. The generator writes the file and lists it in the module.</p>
+<figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>npm run page:new -- upkeep.history --kind list --field serviceRequests --columns title,status --permission upkeep:read --nav History</pre></figure>
+<figure class="code"><figcaption><b>what you see</b></figcaption><pre>Wrote screens/upkeep.history.json and listed it in module.json. Next: npm run check, then npm run publish:local.</pre></figure>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>upkeep.history</code></td>
+<td>The page&#39;s id: module, dot, name. Its address is <code>/upkeep/history</code></td>
+</tr>
+<tr>
+<td><code>--kind</code></td>
+<td><code>static</code> (text), <code>list</code> (a table), <code>detail</code> (one record), <code>form</code> (saves something)</td>
+</tr>
+<tr>
+<td><code>--field</code></td>
+<td>The field of <code>Query</code> to read</td>
+</tr>
+<tr>
+<td><code>--columns</code></td>
+<td>The fields to show</td>
+</tr>
+<tr>
+<td><code>--permission</code></td>
+<td>Who may open it</td>
+</tr>
+<tr>
+<td><code>--nav</code></td>
+<td>The menu label. Leave it out for a page people reach from another page</td>
+</tr>
+</tbody></table></div>
+<p>You can also write the file by hand. <a href="screens-write-publish.html">Write and publish a screen</a> goes through every key.</p>
+</section>
+<section id="s3"><h2>3. Read what it wrote</h2><figure class="code"><figcaption><b>screens/upkeep.history.json (shortened)</b></figcaption><pre>{
+  "id": "upkeep.history",
+  "title": "History",
+  "permission": "upkeep:read",
+  "params": { "after": { "type": "text" } },
+  "query": "query ($after: String) { serviceRequests(first: 20, after: $after) { rows { id title status } next } }",
+  "layout": {
+    "root": "page",
+    "elements": {
+      "page":  { "type": "Stack", "props": { "gap": "lg" }, "children": ["head", "table", "pager"] },
+      "head":  { "type": "Heading", "props": { "text": "History" } },
+      "table": { "type": "DataTable", "props": {
+        "rows": { "$state": "/serviceRequests/rows" },
+        "columns": [ { "field": "title", "label": "Title" }, { "field": "status", "label": "Status" } ] } }
+    }
+  }
+}</pre></figure>
+<ul>
+<li><code>query</code> is one GraphQL query for the whole page. The app never sees it.</li>
+<li><code>{ &quot;$state&quot;: &quot;/serviceRequests/rows&quot; }</code> points into the query&#39;s answer. The server fills it in before the app gets the page.</li>
+<li><code>layout.elements</code> is a flat list. <code>children</code> says what goes inside what.</li>
+</ul>
+<p><strong>To use another team&#39;s data</strong>, ask for their field. Here a page asks vehicles for the name and upkeep for the recalls:</p>
+<figure class="code"><figcaption><b>a query across two teams</b></figcaption><pre>query ($id: ID!) { vehicle(id: $id) { name recalls(first: 5) { title } } }</pre></figure>
+</section>
+<section id="s4"><h2>4. Check it, look at it, publish it</h2><figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>npm run check
+npm run publish:local</pre></figure>
+<figure class="code"><figcaption><b>what you see</b></figcaption><pre>✓ 5 screens and 1 module file pass.
+✓ schema "upkeep" published (version 1)
+✓ module upkeep published
+· screens/upkeep.booking.json: unchanged (version 1)
+✓ screens/upkeep.history.json: live as version 1</pre></figure>
+<p>Open <a href="http://127.0.0.1:5200/upkeep/history">http://127.0.0.1:5200/upkeep/history</a> as Dana. <strong>History</strong> is in the menu. Nothing was rebuilt or restarted.</p>
+<p>To look at it before it is live, put it in a preview space instead:</p>
+<figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>npx garage preview --space history-page</pre></figure>
+<p>Then open <a href="http://127.0.0.1:5200/upkeep/history?preview=history-page">http://127.0.0.1:5200/upkeep/history?preview=history-page</a>. Only that address shows it.</p>
+<p>To undo a later version, run <code>npx garage rollback upkeep.history --env dev</code>. A page with one version has nothing to go back to.</p>
+</section>
+<section id="s5"><h2>5. A page that saves something</h2><p>A form needs a mutation that is already in the graph.</p>
+<figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>npm run page:new -- upkeep.ask --kind form --title "Ask for service" --mutation requestService --input ServiceRequestInput --fields vehicleId,title,notes --permission upkeep:request</pre></figure>
+<p>The page gets an <code>actions</code> block. The button sends the action&#39;s name and the typed values, never a mutation:</p>
+<figure class="code"><figcaption><b>the action it writes</b></figcaption><pre>"actions": {
+  "save": {
+    "mutation": "mutation ($input: ServiceRequestInput!) { requestService(input: $input) { problems { field message } } }",
+    "permission": "upkeep:request",
+    "then": { "message": "Saved" }
+  }
+}</pre></figure>
+<p>A problem the service returns, such as <code>{ &quot;field&quot;: &quot;title&quot;, &quot;message&quot;: &quot;Say what needs doing, in a few words.&quot; }</code>, shows under that field. Pressing twice saves once.</p>
+</section>
+<section id="s6"><h2>6. When the data does not exist</h2><p>The page is then the last step, not the first.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>What is missing</th>
+<th>Do this first</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A field your team could answer</td>
+<td><a href="create-a-service.html#s2">Add it to your service</a>, then come back to section 2</td>
+</tr>
+<tr>
+<td>A field another team owns</td>
+<td>Ask that team. If it only puts a few of their fields together, it is still theirs to add</td>
+</tr>
+<tr>
+<td>A whole area nobody owns</td>
+<td><a href="create-a-service.html#s3">Make a new service</a></td>
+</tr>
+</tbody></table></div>
+<p>You can add the field and the page together. <code>npx garage check --remote</code> checks the page against the graph as your new schema would make it.</p>
+</section>
+<section id="s7"><h2>7. When it does not show</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>You see</th>
+<th>Because</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The page works but is not in the menu</td>
+<td>It is not in <code>nav</code>, or you lack the permission named there</td>
+</tr>
+<tr>
+<td>&quot;There is no screen&quot;</td>
+<td>It was not published, its module is not in this app&#39;s profile, or a flag is off</td>
+</tr>
+<tr>
+<td>&quot;You can&#39;t open this page&quot;</td>
+<td>You lack the page&#39;s <code>permission</code></td>
+</tr>
+<tr>
+<td>&quot;Not available right now&quot; in one part</td>
+<td>That team&#39;s service did not answer. The rest of the page is fine</td>
+</tr>
+<tr>
+<td><code>check</code> says a path is not in the query</td>
+<td>The <code>$state</code> path and the query do not match</td>
+</tr>
+</tbody></table></div>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>
