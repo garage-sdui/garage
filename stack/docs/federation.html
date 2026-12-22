@@ -51,7 +51,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 @media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
 </head>
 <body>
-<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html" aria-current="page">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Federation: many schemas, one graph</h1><p class="lede">Each team publishes its own GraphQL schema. Federation joins them, so an app asks one question and never learns which team answered which field.</p></div></header>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html" aria-current="page">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Federation: many schemas, one graph</h1><p class="lede">Each team publishes its own GraphQL schema. Federation joins them, so an app asks one question and never learns which team answered which field.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">The words</a></li><li><a href="#s2">One type, two teams</a></li><li><a href="#s3">The directives</a></li><li><a href="#s4">What composition produces</a></li><li><a href="#s5">How one query is answered</a></li><li><a href="#s6">What a subgraph must answer</a></li><li><a href="#s7">Publishing a schema safely</a></li><li><a href="#s8">Mistakes and what they look like</a></li><li><a href="#s9">More</a></li></ol>
 <section id="s1"><h2>1. The words</h2><div class="tw"><table>
@@ -218,18 +218,18 @@ platform schema ─┘    (refuses a
 
 { "representations": [ { "__typename": "Vehicle", "id": "v1", "make": "Ford", "model": "F-150", "year": 2013 } ] }</pre></figure>
 <p><code>__resolveReference</code> turns each of those into the object your resolvers get:</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L68-L79">domain-upkeep/graph/src/server.ts</a><span>lines 68–79</span></figcaption><pre><span class="ln">  68</span>     Vehicle: {
-<span class="ln">  69</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
-<span class="ln">  70</span>       recalls: async (v: { make: string; model: string; year: number }, a: { first: number }, ctx: Ctx) =&gt; {
-<span class="ln">  71</span>         requirePermission(ctx, 'upkeep:read');
-<span class="ln">  72</span>         const out = await ctx.call&lt;{ rows: { id: string }[]; recorded: boolean }&gt;(`/recalls${qs({ make: v.make, model: v.model, year: v.year, first: Math.min(a.first, 50) })}`);
-<span class="ln">  73</span>         return out.rows.map((r) =&gt; ({ ...r, recorded: out.recorded }));
-<span class="ln">  74</span>       },
-<span class="ln">  75</span>       serviceRequests: async (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
-<span class="ln">  76</span>         requirePermission(ctx, 'upkeep:read');
-<span class="ln">  77</span>         return (await ctx.call&lt;{ rows: unknown[] }&gt;(`/requests${qs({ vehicleId: v.id, first: Math.min(a.first, 50), requestedBy: ownOnly(ctx) ? ctx.principal.sub : undefined })}`)).rows;
-<span class="ln">  78</span>       },
-<span class="ln">  79</span>     },</pre><p class="note"><code>v</code> holds the key, and the fields named in <code>@requires</code>.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L71-L82">domain-upkeep/graph/src/server.ts</a><span>lines 71–82</span></figcaption><pre><span class="ln">  71</span>     Vehicle: {
+<span class="ln">  72</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
+<span class="ln">  73</span>       // One call for all the vehicles in a list, not one each. The service decides whose requests this person may see.
+<span class="ln">  74</span>       recalls: (v: Car, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln">  75</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln">  76</span>         return ctx.batches.recallsOf(v, Math.min(a.first, 50));
+<span class="ln">  77</span>       },
+<span class="ln">  78</span>       serviceRequests: (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln">  79</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln">  80</span>         return ctx.batches.requestsOf(v.id, Math.min(a.first, 50));
+<span class="ln">  81</span>       },
+<span class="ln">  82</span>     },</pre><p class="note"><code>v</code> holds the key, and the fields named in <code>@requires</code>. <code>ctx.batches</code> asks the service once for the whole list.</p></figure>
 <p>In Node, <code>@garage/subgraph-kit</code> adds both fields. In Java they are written by hand, in <code>Federation.java</code>.</p>
 </section>
 <section id="s7"><h2>7. Publishing a schema safely</h2><p>A team&#39;s publish is refused unless all four are true:</p>
@@ -288,7 +288,7 @@ platform schema ─┘    (refuses a
 <td>A type nobody owns. Keep an entity small, and let teams add fields</td>
 </tr>
 </tbody></table></div>
-<p><code>upkeep</code> has the third one today: <code>Vehicle.recalls</code> and <code>Vehicle.serviceRequests</code> make one call per vehicle. With small lists it does not show.</p>
+<p><code>upkeep</code> shows the answer to the third one: <a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/batches.ts"><code>graph/src/batches.ts</code></a> gathers the vehicles of one request and makes one call for their recalls and one for their service requests, for up to 50 at a time.</p>
 </section>
 <section id="s9"><h2>9. More</h2><p><a href="supergraph.html">How the supergraph is built</a> goes through the code that composes it. <a href="decisions.html#s2">Decisions</a> has the pros and cons of federation. <a href="learning-links.md">Learning links</a> lists courses and talks.</p>
 </section>

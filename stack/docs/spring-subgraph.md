@@ -28,7 +28,7 @@ trace of the request that called it, so a page's trace in Jaeger includes the `v
 | Containers per domain | 2 | 1 |
 | Hops per data request | gateway → router → graph → service | gateway → router → service |
 | Models to keep in step | REST DTOs and GraphQL types | one set |
-| Batching close to the data | one REST call per entity | one query per batch (`@BatchMapping`) |
+| Batching close to the data | one REST call for up to 50 entities, grouped by hand (`batches.ts`) | one query per batch (`@BatchMapping`) |
 | Language the team needs | Node and Java | Java |
 | Where it fits best | wrapping a backend you do not own | a team that owns the service |
 

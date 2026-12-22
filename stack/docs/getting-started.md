@@ -3,10 +3,8 @@
 You need Docker, Node 24 or newer and Git. Java is only needed to build the vehicles service outside Docker.
 
 ```
-mkdir garage && cd garage
-git clone https://github.com/garage-sdui/stack.git
-cd stack
-node scripts/clone-all.mjs      # the other repos, next to this one
+git clone https://github.com/garage-sdui/garage.git
+cd garage/stack
 node scripts/stack.mjs build    # packages and images; several minutes the first time
 node scripts/stack.mjs up       # everything, and waits until it is ready
 ```

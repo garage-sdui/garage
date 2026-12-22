@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Show it to a team: a ten-minute demo · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html" aria-current="page">Demo</a></nav><h1>Show it to a team: a ten-minute demo</h1><p class="lede">What to open, click and say. Every step was run on the Docker stack before it was written down.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">Fifteen minutes before</a></li><li><a href="#s2">Two people, one address (2 minutes)</a></li><li><a href="#s3">One page, two teams (2 minutes)</a></li><li><a href="#s4">Change a page without a release (3 minutes)</a></li><li><a href="#s5">Switch a team off (2 minutes)</a></li><li><a href="#s6">Finish (1 minute)</a></li><li><a href="#s7">Afterwards</a></li><li><a href="#s8">If something goes wrong</a></li></ol>
+<section id="s1"><h2>1. Fifteen minutes before</h2><ol>
+<li>Start the stack, from <code>garage/stack</code>, and wait until it says the containers are ready:</li>
+</ol>
+<figure class="code"><figcaption><b>in garage/stack</b></figcaption><pre>node scripts/stack.mjs up
+node scripts/stack.mjs install domain-upkeep</pre></figure>
+<p>The second line is needed once on each computer. The demo publishes a page from that folder.</p>
+<ol start="2">
+<li>Open these tabs, and sign in as Dana in the first one:</li>
+</ol>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>Address</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Website</td>
+<td><a href="http://127.0.0.1:5200">http://127.0.0.1:5200</a></td>
+</tr>
+<tr>
+<td>The same website in a private window, for a second person</td>
+<td><a href="http://127.0.0.1:5200">http://127.0.0.1:5200</a></td>
+</tr>
+<tr>
+<td>GraphQL playground</td>
+<td><a href="http://127.0.0.1:5460">http://127.0.0.1:5460</a></td>
+</tr>
+<tr>
+<td>Traces</td>
+<td><a href="http://127.0.0.1:16686">http://127.0.0.1:16686</a></td>
+</tr>
+</tbody></table></div>
+<ol start="3">
+<li>Open a terminal in <code>garage/domain-upkeep</code>, and <code>domain-upkeep/screens/upkeep.list.json</code> in an editor.</li>
+<li><strong>Click through every page once.</strong> The first visit after a start is much slower than the next ones.</li>
+</ol>
+<div class="warn"><p>Use <code>127.0.0.1</code>, not <code>localhost</code>. If the network blocks the public vehicle service, start with <code>NHTSA_OFFLINE=1 node scripts/stack.mjs up</code>: recalls then come from recorded answers.</p>
+</div>
+</section>
+<section id="s2"><h2>2. Two people, one address (2 minutes)</h2><p><strong>Do:</strong> as Dana, open <strong>Vehicles</strong>, then the <strong>2013 Ford F-150</strong>. In the private window, sign in as Lee and open the same vehicle.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Dana, a manager</th>
+<th>Lee, a driver</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Vehicles in the list</td>
+<td>3</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Driver</td>
+<td>Lee Carter</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td>Assign a driver, Take the driver out, Retire this vehicle</td>
+<td>Only &quot;Ask for service&quot;</td>
+</tr>
+<tr>
+<td><strong>Drivers</strong> in the menu</td>
+<td>Yes</td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<p><strong>Say:</strong> &quot;Same address, same app. The server decided what each person gets. What Lee may not see was never sent to his browser.&quot;</p>
+<p>Point at the small line at the bottom of the page. It names the page version, and says &quot;the manager variant&quot; for Dana.</p>
+</section>
+<section id="s3"><h2>3. One page, two teams (2 minutes)</h2><p><strong>Do:</strong> in the playground, as Dana, run:</p>
+<figure class="code"><figcaption><b>question</b></figcaption><pre>{ vehicle(id: "v1") { name odometer recalls(first: 2) { title } serviceRequests(first: 2) { title status } } }</pre></figure>
+<p><strong>Say:</strong> &quot;Name and odometer come from the vehicles team, a Java service. Recalls and requests come from the upkeep team, a Node service. The app asked one question and knows nothing about either.&quot;</p>
+<p><strong>Do:</strong> press <strong>What each subgraph exposes</strong>, and show that both teams write <code>Vehicle</code>.</p>
+<p>If someone asks how it gets there, open the traces, choose the service <code>upkeep-graph</code>, press <strong>Find Traces</strong> and open the newest one: every hop, with its time.</p>
+</section>
+<section id="s4"><h2>4. Change a page without a release (3 minutes)</h2><p><strong>Do:</strong> in <code>upkeep.list.json</code>, change the subtitle <code>Service requests for your vehicles.</code> to something the audience suggests. Then:</p>
+<figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>npm run check
+npm run publish:local</pre></figure>
+<p>It says <code>upkeep.list.json: live as version 2</code> (or the next number). Reload <strong>Upkeep</strong> in the website: the new text is there.</p>
+<p><strong>Say:</strong> &quot;Nothing was built and nothing was deployed. The page is a file. It was checked, stored as a new version, and the next visitor got it.&quot;</p>
+<p><strong>Do:</strong> now undo it:</p>
+<figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>npx garage rollback upkeep.list --env dev</pre></figure>
+<p>Reload: the old text is back, in about three seconds. <strong>Say:</strong> &quot;Version 2 still exists. We only changed which one is live.&quot;</p>
+<div class="key"><p>A good moment to show a refusal. In the file, change <code>serviceRequests</code> in the query to <code>serviceRequest</code> and run <code>npm run check</code>. It says the layout uses <code>/serviceRequests/rows</code>, which the query no longer returns, and ends with &quot;Nothing was published.&quot; Change it back before you go on.</p>
+</div>
+</section>
+<section id="s5"><h2>5. Switch a team off (2 minutes)</h2><p><strong>Do:</strong> stop the upkeep team&#39;s subgraph, and reload the Ford as Dana:</p>
+<figure class="code"><figcaption><b>any terminal</b></figcaption><pre>docker stop garage-upkeep-graph-1</pre></figure>
+<p><strong>This takes about five seconds.</strong> That is the time limit for a team that does not answer, so talk through it: &quot;We are waiting for a team that is down. We do not wait forever.&quot;</p>
+<p>The page comes back with the vehicle, the driver and the buttons. <strong>Safety recalls</strong> and <strong>Service requests</strong> each say &quot;Not available right now.&quot;</p>
+<p><strong>Do:</strong> open <strong>Upkeep</strong> in the menu. That page belongs to the team that is down, so it says it could not be loaded. Then switch the team on again:</p>
+<figure class="code"><figcaption><b>any terminal</b></figcaption><pre>docker start garage-upkeep-graph-1</pre></figure>
+<p>It is back within a few seconds.</p>
+</section>
+<section id="s6"><h2>6. Finish (1 minute)</h2><p>Three sentences:</p>
+<ol>
+<li>A page is data, so it changes in seconds, and going back is as quick.</li>
+<li>Each team owns its data and its part of the graph, and apps still ask one question.</li>
+<li>This is a proof of concept. Sign-in has no password, and it has not been load tested. <a href="large-scale.html">Taking it to large scale</a> says what comes next.</li>
+</ol>
+<p>Then the <a href="README.md#presenting-it-to-a-team">decks</a> for detail, or <a href="questions.html">common questions</a> for what people ask.</p>
+</section>
+<section id="s7"><h2>7. Afterwards</h2><p>Put the file back, so the change is not published again the next time the stack starts:</p>
+<figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>git checkout screens/upkeep.list.json</pre></figure>
+</section>
+<section id="s8"><h2>8. If something goes wrong</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A page is slow, or times out once</td>
+<td>Reload. Services warm up after a start</td>
+</tr>
+<tr>
+<td><code>garage</code> is not found</td>
+<td><code>node scripts/stack.mjs install domain-upkeep</code>, in <code>garage/stack</code></td>
+</tr>
+<tr>
+<td>&quot;Sign in first&quot;</td>
+<td>Sign in again. Sign-ins end when the stack restarts</td>
+</tr>
+<tr>
+<td>The text did not change</td>
+<td>Did the publish say <code>live</code>? If it said <code>unchanged</code>, the file was not saved</td>
+</tr>
+<tr>
+<td>Recalls stay unavailable after the last step</td>
+<td><code>docker ps</code> should show <code>garage-upkeep-graph-1</code> as healthy. If not, run <code>up</code> again</td>
+</tr>
+</tbody></table></div>
+<p>Without Docker, everything works except switching a team off and the traces.</p>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

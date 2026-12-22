@@ -189,3 +189,29 @@ Found by looking at what a new computer would do, and fixed:
 The first build on a company Mac stopped with `SELF_SIGNED_CERT_IN_CHAIN`. Reproduced here with a small proxy that re-signs HTTPS for the three places the builds download from, then fixed. From nothing through that proxy (fresh clone, empty npm registry, no build cache, only `NODE_EXTRA_CA_CERTS` set): build passed, 24 containers ready, API tests 112 of 112. The start-up check refused without the certificate and passed with it.
 
 **Not checked here:** the export from a Mac's System keychain (tested with a stand-in), Apple silicon, a proxy that needs `HTTP_PROXY` settings.
+
+# Part 7 (22 December 2026): sign-in, secrets, starter names, and fewer calls in upkeep
+
+Checked on the same Windows computer, on a copy of the repository running under Docker with data from before the change. Each test was written first and seen failing.
+
+| Fixed or changed | How it was checked |
+|---|---|
+| **After a restart of sign-in, new sign-ins were refused for up to 20 minutes.** Each signing key now has its own name, and the subgraph registry asks for a new token when its old one is refused | Unit tests; sign-in restarted on a running stack, and a new sign-in was accepted at once. People who were signed in sign in again |
+| **A new service could not be published** until its starter type was renamed, because parts has `Item`. The scaffolder now names it after the service (`FuelItem`) | Scaffolder tests; a new Node service added to a running stack was published the first time; a new Java service built, and its tests passed |
+| **Services fell back to secrets written in this public repository.** They now stop at startup when one is missing | A test in each service. The `garage` command and `screens/scripts/seed.mjs` still try the local team password when none is set |
+| **A high-severity advisory** in `@graphql-tools/utils`, used by the tools that run without Docker | `npm audit`: none high, 21 moderate. The fixed version is set by an override, because Apollo Server asks for an older one to support Node 20 |
+| **Upkeep read every request of a business to show one vehicle's.** The table has an index by vehicle. It is added at the next start, and the database fills it | A test counts what is read: 2 requests, where it was 30. A table made before the index, with data in it, was upgraded in a test and on the running stack |
+| **Upkeep's subgraph called its service twice for every vehicle in a list.** It now makes two calls for the whole list, up to 50 vehicles | Unit tests; counted in the service's log for a list of 3 vehicles: 2 calls, where it was 6, with the same answers |
+
+| Where | Result |
+|---|---|
+| `domain-upkeep` | 24 service tests on DynamoDB Local; 30 with the store in memory, graph tests included |
+| `stack` API, architecture, gateway, version and checksum tests | 76 passed |
+| `stack` browser tests | 29 of 33 passed, in Edge. 3 need Storybook, which was not built. The last one lists live pages that nobody opened, and named three practice pages of that copy. The test that opens every page as Dana needed a longer limit than its 60 s |
+
+**Known:**
+- The index follows the table by a moment on real DynamoDB. A request made just now can be missing from a vehicle's page once.
+- The Upkeep page and its counts still read every request of the business, because they show all of them.
+- On a large table, the first start after this change waits until the index is filled.
+
+**Not checked:** a Mac; the stack without Docker from start to finish (its own 23 tests passed); the environment tests (`up --envs`); the vehicles team's Java tests, whose code did not change.

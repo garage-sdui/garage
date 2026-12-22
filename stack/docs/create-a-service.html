@@ -51,7 +51,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 @media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
 </head>
 <body>
-<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html" aria-current="page">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a></nav><h1>Create an API or a service</h1><p class="lede">Two jobs: add a field to a service that exists, or make a new team&#39;s service. Start with the first if a team already owns the data.</p></div></header>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html" aria-current="page">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Create an API or a service</h1><p class="lede">Two jobs: add a field to a service that exists, or make a new team&#39;s service. Start with the first if a team already owns the data.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">Which one do you need?</a></li><li><a href="#s2">Add an API to a service that exists</a></li><li><a href="#s3">Make a new service</a></li><li><a href="#s4">Node or Java?</a></li><li><a href="#s5">Rules that save trouble later</a></li></ol>
 <section id="s1"><h2>1. Which one do you need?</h2><div class="tw"><table>
@@ -97,6 +97,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
   return (await ctx.call&lt;{ count: number }&gt;(`/requests/open${qs({ vehicleId: v.id })}`)).count;
 },</pre></figure>
 <p><code>v.id</code> is all upkeep needs: the router passes the vehicle&#39;s key. See <a href="federation.html">Federation</a>.</p>
+<p>This makes one call for each vehicle, which is fine on a page about one. If lists will ask for the field, group the calls as <code>graph/src/batches.ts</code> does for <code>recalls</code> and <code>serviceRequests</code>.</p>
 <h3>Step 5: check, then replace only this team&#39;s containers</h3>
 <figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>npm run check
 npm test

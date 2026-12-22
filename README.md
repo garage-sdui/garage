@@ -213,4 +213,14 @@ The certificate goes into the images and the local npm registry; nothing is comm
 
 ## More
 
-Open `stack/docs/how-it-works.html` in a browser for an illustrated tour. All documents are listed in [stack/docs/README.md](stack/docs/README.md).
+All documents are listed in [stack/docs/README.md](stack/docs/README.md). Open the `.html` ones in a browser. Good places to start:
+
+| To | Open |
+| --- | --- |
+| Understand it in four minutes | The video [One page, end to end](stack/docs/videos/1-one-page.mp4), one of five |
+| Get answers to common questions | `stack/docs/questions.html` |
+| Add a page, an API, a service, a module or an app | `stack/docs/create.html` |
+| Understand the graph | `stack/docs/federation.html` |
+| See why it is built this way, and what large scale needs | `stack/docs/decisions.html`, `stack/docs/large-scale.html` |
+| Show it to a team | `stack/docs/demo.html` and the three [slide decks](stack/docs/slides) |
+| Learn the ideas from courses and talks | [Learning links](stack/docs/learning-links.md) |

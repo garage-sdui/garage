@@ -498,8 +498,8 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
                                 router: fetch
                                           upkeep-graph: POST /graphql
                                   router: subgraph
-                                            upkeep-graph: GET /recalls
-                                            upkeep-graph: GET /requests</pre></figure></section>
+                                            upkeep-graph: POST /recalls/by-car
+                                            upkeep-graph: GET /requests/by-vehicle</pre></figure></section>
 <section id="s14"><h2>14. Vehicles: the Spring Boot subgraph</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/src/main/java/dev/garage/vehicles/SecurityConfig.java#L32-L48">domain-vehicles/src/main/java/dev/garage/vehicles/SecurityConfig.java</a><span>lines 32–48</span></figcaption><pre><span class="ln">  32</span>   SecurityFilterChain filters(HttpSecurity http) throws Exception {
 <span class="ln">  33</span>     return http
 <span class="ln">  34</span>         .csrf(AbstractHttpConfigurer::disable)
@@ -588,39 +588,61 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  45</span>   year: Int! @external
 <span class="ln">  46</span>   recalls(first: Int!): [Recall!] @requires(fields: "make model year")
 <span class="ln">  47</span>   serviceRequests(first: Int!): [ServiceRequest!]</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L68-L77">domain-upkeep/graph/src/server.ts</a><span>lines 68–77</span></figcaption><pre><span class="ln">  68</span>     Vehicle: {
-<span class="ln">  69</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
-<span class="ln">  70</span>       recalls: async (v: { make: string; model: string; year: number }, a: { first: number }, ctx: Ctx) =&gt; {
-<span class="ln">  71</span>         requirePermission(ctx, 'upkeep:read');
-<span class="ln">  72</span>         const out = await ctx.call&lt;{ rows: { id: string }[]; recorded: boolean }&gt;(`/recalls${qs({ make: v.make, model: v.model, year: v.year, first: Math.min(a.first, 50) })}`);
-<span class="ln">  73</span>         return out.rows.map((r) =&gt; ({ ...r, recorded: out.recorded }));
-<span class="ln">  74</span>       },
-<span class="ln">  75</span>       serviceRequests: async (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
-<span class="ln">  76</span>         requirePermission(ctx, 'upkeep:read');
-<span class="ln">  77</span>         return (await ctx.call&lt;{ rows: unknown[] }&gt;(`/requests${qs({ vehicleId: v.id, first: Math.min(a.first, 50), requestedBy: ownOnly(ctx) ? ctx.principal.sub : undefined })}`)).rows;</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L15-L22">domain-upkeep/graph/src/server.ts</a><span>lines 15–22</span></figcaption><pre><span class="ln">  15</span> const extend = (base: BaseContext): Omit&lt;Ctx, keyof BaseContext&gt; =&gt; ({
-<span class="ln">  16</span>   async call&lt;T&gt;(path: string, init: { method?: string; body?: unknown; key?: string } = {}) {
-<span class="ln">  17</span>     const answer = await callBackend&lt;T&gt;(`${service}${path}`, { ...init, tenant: base.principal.tenant, trace: base.traceparent, headers: { 'x-garage-internal': secret, 'x-garage-sub': base.principal.sub, 'x-garage-permissions': base.principal.permissions.join(','), ...(init.key &amp;&amp; { 'idempotency-key': init.key }) } });
-<span class="ln">  18</span>     if (!answer.ok) {
-<span class="ln">  19</span>       if (answer.status === 422 &amp;&amp; answer.problems) return { problems: answer.problems } as T;
-<span class="ln">  20</span>       throw new Error(answer.message);
-<span class="ln">  21</span>     }
-<span class="ln">  22</span>     return answer.data;</pre><p class="note">The subgraph calls its own service over HTTP, passing who is asking.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/service/src/server.ts#L84-L98">domain-upkeep/service/src/server.ts</a><span>lines 84–98</span></figcaption><pre><span class="ln">  84</span> app.get('/recalls', needs('upkeep:read'), async (req, res) =&gt; {
-<span class="ln">  85</span>   const { make = '', model = '', year = '0', first = '10' } = req.query as Record&lt;string, string&gt;;
-<span class="ln">  86</span>   if (!make || !model || !Number(year)) return void res.json({ rows: [], recorded: false });
-<span class="ln">  87</span>   try {
-<span class="ln">  88</span>     const out = await recallsFor(make, model, Number(year));
-<span class="ln">  89</span>     res.json({ rows: out.rows.slice(0, Math.min(Number(first), 50)), recorded: out.recorded });
-<span class="ln">  90</span>   } catch (error) {
-<span class="ln">  91</span>     res.status(503).json({ message: error instanceof Error ? error.message : 'Unavailable' });
-<span class="ln">  92</span>   }
-<span class="ln">  93</span> });
-<span class="ln">  94</span> app.get('/requests', needs('upkeep:read'), wrap(async (req, res) =&gt; {
-<span class="ln">  95</span>   const { status = '', vehicleId = '', first = '20', after = '0' } = req.query as Record&lt;string, string&gt;;
-<span class="ln">  96</span> <span class="c">  // Someone who does not manage upkeep sees their own requests, whatever the query asks for.</span>
-<span class="ln">  97</span>   const requestedBy = ownOnly(req) ? req.header('x-garage-sub') ?? '-' : String(req.query.requestedBy ?? '');
-<span class="ln">  98</span>   res.json(await listRequests(tenant(req), { status, vehicleId, requestedBy, first: Math.max(1, Math.min(Number(first) || 20, 50)), after: Math.max(0, Number(after) || 0) }));</pre></figure></section>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L71-L82">domain-upkeep/graph/src/server.ts</a><span>lines 71–82</span></figcaption><pre><span class="ln">  71</span>     Vehicle: {
+<span class="ln">  72</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
+<span class="ln">  73</span> <span class="c">      // One call for all the vehicles in a list, not one each. The service decides whose requests this person may see.</span>
+<span class="ln">  74</span>       recalls: (v: Car, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln">  75</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln">  76</span>         return ctx.batches.recallsOf(v, Math.min(a.first, 50));
+<span class="ln">  77</span>       },
+<span class="ln">  78</span>       serviceRequests: (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln">  79</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln">  80</span>         return ctx.batches.requestsOf(v.id, Math.min(a.first, 50));
+<span class="ln">  81</span>       },
+<span class="ln">  82</span>     },</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/batches.ts#L10-L20">domain-upkeep/graph/src/batches.ts</a><span>lines 10–20</span></figcaption><pre><span class="ln">  10</span> <span class="c">/**</span>
+<span class="ln">  11</span> <span class="c"> * GraphQL asks for the recalls and requests of each vehicle on its own. These gather everything one GraphQL request</span>
+<span class="ln">  12</span> <span class="c"> * asks for and make one call to the service instead of one per vehicle. Make them anew for every request: what they</span>
+<span class="ln">  13</span> <span class="c"> * remember belongs to one person.</span>
+<span class="ln">  14</span> <span class="c"> */</span>
+<span class="ln">  15</span> export function createBatches(call: Call) {
+<span class="ln">  16</span>   const requests = perSize((first) =&gt; new DataLoader&lt;string, Row[]&gt;(async (ids) =&gt; {
+<span class="ln">  17</span>     const { vehicles } = await call&lt;{ vehicles: { vehicleId: string; rows: Row[] }[] }&gt;(`/requests/by-vehicle?ids=${ids.map(encodeURIComponent).join(',')}&amp;first=${first}`);
+<span class="ln">  18</span>     const found = new Map(vehicles.map((v) =&gt; [v.vehicleId, v.rows]));
+<span class="ln">  19</span>     return ids.map((id) =&gt; found.get(id) ?? []);
+<span class="ln">  20</span>   }, { maxBatchSize: MANY }));</pre><p class="note">A list of vehicles becomes one call to the service. Recalls work the same way.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L17-L27">domain-upkeep/graph/src/server.ts</a><span>lines 17–27</span></figcaption><pre><span class="ln">  17</span> const extend = (base: BaseContext): Omit&lt;Ctx, keyof BaseContext&gt; =&gt; {
+<span class="ln">  18</span>   const call: Ctx['call'] = async &lt;T&gt;(path: string, init: { method?: string; body?: unknown; key?: string } = {}) =&gt; {
+<span class="ln">  19</span>     const answer = await callBackend&lt;T&gt;(`${service}${path}`, { ...init, tenant: base.principal.tenant, trace: base.traceparent, headers: { 'x-garage-internal': secret, 'x-garage-sub': base.principal.sub, 'x-garage-permissions': base.principal.permissions.join(','), ...(init.key &amp;&amp; { 'idempotency-key': init.key }) } });
+<span class="ln">  20</span>     if (!answer.ok) {
+<span class="ln">  21</span>       if (answer.status === 422 &amp;&amp; answer.problems) return { problems: answer.problems } as T;
+<span class="ln">  22</span>       throw new Error(answer.message);
+<span class="ln">  23</span>     }
+<span class="ln">  24</span>     return answer.data;
+<span class="ln">  25</span>   };
+<span class="ln">  26</span>   return { call, batches: createBatches(call) };
+<span class="ln">  27</span> };</pre><p class="note">The subgraph calls its own service over HTTP, passing who is asking.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/service/src/server.ts#L99-L112">domain-upkeep/service/src/server.ts</a><span>lines 99–112</span></figcaption><pre><span class="ln">  99</span> <span class="c">/** The recalls of several cars, in the order asked. A car that cannot be answered says why; the others are not lost. */</span>
+<span class="ln"> 100</span> app.post('/recalls/by-car', needs('upkeep:read'), wrap(async (req, res) =&gt; {
+<span class="ln"> 101</span>   const { cars, first = 10 } = (req.body ?? {}) as { cars?: { make?: string; model?: string; year?: number }[]; first?: number };
+<span class="ln"> 102</span>   if (!Array.isArray(cars) || cars.length &gt; MANY) return void res.status(400).json({ message: `Send a list of at most ${MANY} cars.` });
+<span class="ln"> 103</span>   res.json({ cars: await Promise.all(cars.map(async (car) =&gt; {
+<span class="ln"> 104</span>     if (!car?.make || !car.model || !Number(car.year)) return { rows: [], recorded: false };
+<span class="ln"> 105</span>     try {
+<span class="ln"> 106</span>       const out = await recallsFor(String(car.make), String(car.model), Number(car.year));
+<span class="ln"> 107</span>       return { rows: out.rows.slice(0, Math.min(Number(first), 50)), recorded: out.recorded };
+<span class="ln"> 108</span>     } catch (error) {
+<span class="ln"> 109</span>       return { rows: [], recorded: false, message: error instanceof Error ? error.message : 'Unavailable' };
+<span class="ln"> 110</span>     }
+<span class="ln"> 111</span>   })) });
+<span class="ln"> 112</span> }));</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/service/src/server.ts#L117-L123">domain-upkeep/service/src/server.ts</a><span>lines 117–123</span></figcaption><pre><span class="ln"> 117</span> <span class="c">/** The requests of several vehicles, in the order asked. */</span>
+<span class="ln"> 118</span> app.get('/requests/by-vehicle', needs('upkeep:read'), wrap(async (req, res) =&gt; {
+<span class="ln"> 119</span>   const { ids = '', first = '20' } = req.query as Record&lt;string, string&gt;;
+<span class="ln"> 120</span>   const vehicles = ids.split(',').filter(Boolean);
+<span class="ln"> 121</span>   if (vehicles.length &gt; MANY) return void res.status(400).json({ message: `Ask for at most ${MANY} vehicles.` });
+<span class="ln"> 122</span>   res.json({ vehicles: await Promise.all(vehicles.map(async (vehicleId) =&gt; ({ vehicleId, rows: (await listRequests(tenant(req), { status: '', vehicleId, requestedBy: whose(req), first: pageSize(first), after: 0 })).rows }))) });
+<span class="ln"> 123</span> }));</pre><p class="note">The database has an index by vehicle, so only those vehicles’ requests are read.</p></figure></section>
 <section id="s16"><h2>16. Putting values into the layout</h2><p>The data goes back to the screen service. It writes each value into the layout and formats it for the person's locale. The app receives no raw data.</p>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L180-L198">screens/apps/screen-service/src/build.ts</a><span>lines 180–198</span></figcaption><pre><span class="ln"> 180</span>   const { sub, name, tenant, role, permissions } = who.principal;
 <span class="ln"> 181</span>   const finished = finishLayout(layout, { data, params, me: { sub, name, tenant, role, permissions }, problems, locale: client.locale ?? 'en-US', timeZone: client.timeZone ?? 'UTC' });

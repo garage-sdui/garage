@@ -24,11 +24,12 @@ Open these in a browser.
 | [Taking it to large scale](large-scale.html) | What to keep, replace and add, and in what order |
 | [Security](security.html) | Tokens, permissions, limits, and what is only a stand-in |
 | [Testing](testing.html) | What to run for each kind of change |
+| [Common questions](questions.html) | Gateway or router? Must fields be unique? What people ask first |
 | [Glossary](glossary.html) | A word you do not know |
 
 ## Presenting it to a team
 
-PowerPoint files, with speaker notes on every slide. The shapes, tables and the chart can be edited.
+[A ten-minute demo](demo.html) says what to open, click and say. The decks are PowerPoint files, with speaker notes on every slide. The shapes, tables and the chart can be edited.
 
 | Deck | For |
 | --- | --- |
