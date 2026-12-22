@@ -36,6 +36,20 @@ PowerPoint files, with speaker notes on every slide. The shapes, tables and the 
 | [Creating new things](slides/2-creating-new-things.pptx) | Developers. A page, a field, a service, a module, a profile, and an exercise |
 | [Decisions and going large](slides/3-decisions-and-going-large.pptx) | People who decide. Pros and cons, what to replace, and the order to do it in |
 
+## Videos
+
+Short, narrated by a computer voice, with the words on screen. If the browser does not play one, download it.
+
+| Video | Length | About |
+| --- | --- | --- |
+| [One page, end to end](videos/1-one-page.mp4) | 4:24 | One request, from the click through every service and back |
+| [Federation, explained](videos/2-federation.mp4) | 4:22 | Subgraphs, the supergraph and the directives |
+| [The life of a page](videos/3-life-of-a-page.mp4) | 3:01 | Check, publish, roll out, roll back |
+| [Creating something new](videos/4-create.mp4) | 3:34 | A page, a field, a service, a module, an app profile |
+| [Decisions, and going large](videos/5-decisions-and-scale.mp4) | 3:46 | Pros and cons, and what to change for many teams |
+
+The fuel, reports, History and garage-shop examples in the videos, guides and decks are not in this repo: they show what you would make.
+
 ## Everything else
 
 | Read | When |
