@@ -1,0 +1,137 @@
+extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])
+
+enum FuelGrade {
+  regular
+  midgrade
+  premium
+  diesel
+}
+
+type FuelStation {
+  "OpenStreetMap's own id, such as node/358532219."
+  id: ID!
+  name: String!
+  address: String
+  lat: Float!
+  lng: Float!
+  "Miles from the place asked about, in a straight line."
+  miles: Float!
+}
+
+type FuelStationSearch {
+  "Nearest first, at most 60."
+  rows: [FuelStation!]!
+  "True when OpenStreetMap could not be reached and recorded real stations were used."
+  recorded: Boolean!
+}
+
+type FuelLog {
+  id: ID!
+  vehicleId: ID!
+  "The vehicle itself, from the vehicles team."
+  vehicle: Vehicle
+  stationName: String!
+  lat: Float
+  lng: Float
+  "The day, as 2026-12-21."
+  filledOn: String!
+  odometer: Int!
+  gallons: Float!
+  pricePerGallon: Float!
+  total: Float!
+  grade: FuelGrade!
+  full: Boolean!
+}
+
+type FuelLogPage {
+  rows: [FuelLog!]!
+  next: String
+}
+
+type FuelSummary {
+  fills: Int!
+  gallons: Float!
+  spent: Float!
+  "From one full tank to a later one. Empty until there are two."
+  milesPerGallon: Float
+  lastOdometer: Int
+}
+
+"A fill-up someone began and has not sent. Everything is as it was typed, so it may be wrong or missing."
+type FuelDraft {
+  step: Int
+  vehicleId: ID
+  stationId: ID
+  stationName: String
+  lat: Float
+  lng: Float
+  filledOn: String
+  odometer: String
+  gallons: String
+  pricePerGallon: String
+  grade: FuelGrade
+  full: Boolean
+}
+
+type Problem @shareable {
+  field: String!
+  message: String!
+}
+
+type FuelLogResult {
+  log: FuelLog
+  problems: [Problem!]!
+}
+
+"Another team's type: we add the fuel bought for a vehicle."
+type Vehicle @key(fields: "id") {
+  id: ID!
+  fuelLogs(first: Int!): [FuelLog!]
+  "For whoever manages fuel only. Empty for everyone else."
+  fuelSummary: FuelSummary
+}
+
+"Leaving something out is answered with a problem for that field, not with an error."
+input FuelLogInput {
+  vehicleId: ID
+  stationId: ID
+  stationName: String
+  lat: Float
+  lng: Float
+  filledOn: String
+  odometer: Int
+  gallons: Float
+  pricePerGallon: Float
+  grade: FuelGrade
+  full: Boolean
+}
+
+input FuelDraftInput {
+  step: Int
+  vehicleId: ID
+  stationId: ID
+  stationName: String
+  lat: Float
+  lng: Float
+  filledOn: String
+  odometer: String
+  gallons: String
+  pricePerGallon: String
+  grade: FuelGrade
+  full: Boolean
+}
+
+type Query {
+  "Stations within some miles (1 to 10) of a place, from OpenStreetMap."
+  fuelStations(lat: Float!, lng: Float!, miles: Int): FuelStationSearch
+  fuelLogs(vehicleId: ID, first: Int!, after: String): FuelLogPage!
+  "What this person began and has not sent, or nothing."
+  fuelDraft: FuelDraft
+}
+
+type Mutation {
+  "Saves a fill-up, and removes the person's draft."
+  logFuel(input: FuelLogInput!): FuelLogResult!
+  saveFuelDraft(input: FuelDraftInput!): FuelDraft
+  discardFuelDraft: Boolean!
+}

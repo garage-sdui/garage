@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create a native page · Garage</title>
+<style>:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#e8e9f2);--mute:light-dark(#5b6270,#a3a8ba);--line:light-dark(#d5d9e2,#2c3045);--panel:light-dark(#f3f5f9,#161a2b);--acc:light-dark(#1d2bd8,#8d98ff);--accbg:light-dark(#e8eaff,#1c2150)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:28px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin-bottom:18px}
+nav a{text-decoration:none;font-weight:500}
+nav a[aria-current]{font-weight:700;color:var(--ink)}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(30px,4.5vw,44px);margin:0 0 .4em}
+h2{font-size:clamp(23px,3vw,30px);margin:2em 0 .5em;padding-top:.6em;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:1.6em 0 .4em}
+p,ul,ol{margin:0 0 1em}
+a{color:var(--acc)}
+code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.lede{font-size:19px;max-width:760px;margin:0}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1px solid var(--line)}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.code figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:7px 12px;background:var(--panel);font:600 13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.code figcaption span{font-weight:400;color:var(--mute)}
+.code pre{margin:0;padding:12px;overflow:auto;background:#14162a;color:#eef0ff;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.code .ln{color:#6b7199;user-select:none}
+.code .c{color:#9aa3c7}
+.code .note{margin:0;padding:9px 12px;font-size:15px;border-top:1px solid var(--line)}
+.key{border-left:3px solid var(--acc);padding:2px 0 2px 16px;margin:18px 0;font-size:17px}
+.key p:last-child{margin:0}
+.flow{white-space:pre;background:var(--panel);border-radius:8px;padding:14px 16px;overflow-x:auto;font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;margin:14px 0}
+.toc{columns:2;column-gap:32px;padding-left:22px}
+.toc li{break-inside:avoid}
+footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:700px){.toc{columns:1}}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0}
+.pc>div{border-top:3px solid var(--line);padding-top:8px}
+.pc>div:first-child{border-color:light-dark(#2f7d4f,#5fc08a)}
+.pc>div:last-child{border-color:light-dark(#b4532a,#e39a6b)}
+.pc h3{margin:0 0 .4em;font-size:16px}
+.pc ul{padding-left:20px;margin:0 0 .6em}
+.pc li{margin:0 0 .35em}
+.warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
+.warn p:last-child{margin:0}
+@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-native-page.html" aria-current="page">A native page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Create a native page</h1><p class="lede">A native page is written by hand in an app, for something a page file cannot say. It still uses the same gateway, router and services.</p></div></header>
+<main class="wrap">
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">Do you need one?</a></li><li><a href="#s2">The example: Log fuel</a></li><li><a href="#s3">How it connects</a></li><li><a href="#s4">Make one</a></li><li><a href="#s5">Lessons from the example</a></li><li><a href="#s6">What to test</a></li><li><a href="#s7">On the phone</a></li></ol>
+<section id="s1"><h2>1. Do you need one?</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>The page is</th>
+<th>Make</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A list, a record, a dashboard, a simple form</td>
+<td><a href="create-a-page.html">A server-driven page</a>. Most pages are this</td>
+</tr>
+<tr>
+<td>Mostly ordinary, with one special part, such as a gauge or a map to look at</td>
+<td>A server-driven page with <a href="create-other-things.html#s1">your own component</a> in it</td>
+</tr>
+<tr>
+<td>Special all through: steps that depend on each other, a map that fills in a form</td>
+<td>A native page</td>
+</tr>
+</tbody></table></div>
+<div class="pc"><div><h3>Pros</h3><ul>
+<li>Anything the browser or phone can do: maps, steps, drawing, dragging.</li>
+<li>Ordinary code: types, tests, a debugger.</li>
+<li>The backend does not change. The graph answers it like any other page.</li>
+</ul>
+</div><div><h3>Cons</h3><ul>
+<li><strong>A change needs a deploy of the app.</strong> On the phone, that means a store release.</li>
+<li>Each app writes its own.</li>
+<li>Rollout, rollback and previews of a page do not apply to it.</li>
+<li>The check at publishing does not know its queries. <a href="#s6">Section 6</a> says what does.</li>
+</ul>
+</div></div>
+</section>
+<section id="s2"><h2>2. The example: Log fuel</h2><p>Sign in as Dana at <a href="http://127.0.0.1:5200">http://127.0.0.1:5200</a> and open <strong>Log fuel</strong> in the menu.</p>
+<div class="flow">1 Vehicle  →  2 Station  →  3 Fill-up  →  4 Check  →  saved
+              a map and      the receipt   change any   the new miles
+              a list, from                 step         per gallon
+              OpenStreetMap</div>
+<div class="warn"><p><strong>No Fuel in the menu?</strong> Your stack kept the app profiles it had before fuel was added. With the stack running, run <code>node scripts/add-module.mjs fuel</code> in <code>garage/stack</code>. A stack with no data yet needs nothing.</p>
+</div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The page: who may open it, and its first data</td>
+<td><code>web/app/fuel/log/page.tsx</code></td>
+</tr>
+<tr>
+<td>Every query it sends</td>
+<td><code>web/app/fuel/log/queries.ts</code></td>
+</tr>
+<tr>
+<td>The steps and their rules, with no React</td>
+<td><code>web/app/fuel/log/wizard.ts</code>, tested in <code>wizard.test.ts</code></td>
+</tr>
+<tr>
+<td>The steps on the screen</td>
+<td><code>web/app/fuel/log/FuelWizard.tsx</code>, <code>StationStep.tsx</code></td>
+</tr>
+<tr>
+<td>The map (Leaflet)</td>
+<td><code>web/app/fuel/log/StationMap.tsx</code></td>
+</tr>
+<tr>
+<td>The same page for the phone, server-driven</td>
+<td><code>domain-fuel/screens/fuel.log.json</code></td>
+</tr>
+<tr>
+<td>The rules, the database, the call to OpenStreetMap</td>
+<td><code>domain-fuel/service</code></td>
+</tr>
+</tbody></table></div>
+</section>
+<section id="s3"><h2>3. How it connects</h2><div class="flow">Browser   /fuel/log
+  │  the web app draws the page on its server, with the first data in it
+  │  then the page asks for stations, keeps drafts and saves
+  ▼
+Web app   /api/graphql          adds the person's token
+  ▼
+Gateway → Router                the same ones every page uses
+  ├─ vehicles   names, odometer
+  └─ fuel       stations, drafts, fill-ups, totals
+        └─ fuel service
+              ├─ its own database (DynamoDB)     fill-ups, drafts, stations already found
+              └─ OpenStreetMap (Overpass)        stations near a place</div>
+<p>The browser never calls the fuel service or the station search itself. It does fetch the map&#39;s pictures straight from OpenStreetMap.</p>
+</section>
+<section id="s4"><h2>4. Make one</h2><h3>Step 1: publish an ordinary page with the same name</h3>
+<p>Make <code>fuel.log</code> as a <a href="create-a-page.html">server-driven page</a>, with a plain form, and publish it. It does four jobs:</p>
+<ul>
+<li><strong>The menu link.</strong> The menu lists published pages only.</li>
+<li><strong>Links from other pages.</strong> <code>&quot;screen&quot;: &quot;fuel.log&quot;</code> works from any page. A link to a page nobody published is refused.</li>
+<li><strong>Every other app.</strong> The phone app draws the plain form.</li>
+<li><strong>The on and off switch.</strong> See step 2.</li>
+</ul>
+<h3>Step 2: put a page at the same address in the web app</h3>
+<p><code>fuel.log</code> lives at <code>/fuel/log</code>, so the file is <code>web/app/fuel/log/page.tsx</code>. Next.js picks it before the page that draws server-driven screens.</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/fuel/log/page.tsx#L22-L24">web/app/fuel/log/page.tsx</a><span>lines 22–24</span></figcaption><pre><span class="ln">  22</span>     // The screen decides who may open this and whether it is on: permission, app profile, flag, unpublished. So the
+<span class="ln">  23</span>     // Studio can turn a native page off with no deploy. The data comes from the graph, like any page's.
+<span class="ln">  24</span>     const [, start] = await Promise.all([fetchScreen('fuel.log', wanted ? { vehicleId: wanted } : {}), ask&lt;Start&gt;(START, {})]);</pre><p class="note"><code>fetchScreen</code> asks for the ordinary page and throws its layout away. If the person may not open it, or the module, its flag or the page itself is off, this fails, and the native page is not shown.</p></figure>
+<p>So <strong>Studio → Profiles</strong> turns a native page off with no deploy. Leave this call out and the page is open to anyone who is signed in, although the services would still refuse them data they may not see.</p>
+<h3>Step 3: ask the graph</h3>
+<p>On the server use <code>ask()</code> from <code>web/src/gateway.ts</code>. In the browser use <code>callGateway()</code>:</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/callGateway.ts#L12-L23">web/src/callGateway.ts</a><span>lines 12–23</span></figcaption><pre><span class="ln">  12</span> export async function callGateway&lt;T&gt;(query: string, variables: Record&lt;string, unknown&gt; = {}, idempotencyKey?: string): Promise&lt;Answer&lt;T&gt;&gt; {
+<span class="ln">  13</span>   try {
+<span class="ln">  14</span>     const { status, body } = await sendPersisted&lt;Body&lt;T&gt;&gt;(query, variables, async (payload) =&gt; {
+<span class="ln">  15</span>       const response = await fetch('/api/graphql', { method: 'POST', headers: { 'content-type': 'application/json', ...(idempotencyKey &amp;&amp; { 'idempotency-key': idempotencyKey }) }, body: JSON.stringify(payload) });
+<span class="ln">  16</span>       return { status: response.status, body: (await response.json()) as Body&lt;T&gt; };
+<span class="ln">  17</span>     });
+<span class="ln">  18</span>     if (status === 401 || body.errors?.some((e) =&gt; e.extensions?.code === 'SIGN_IN_REQUIRED')) window.location.href = `/sign-in?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+<span class="ln">  19</span>     return { ...(body.data &amp;&amp; { data: body.data }), errors: (body.errors ?? []).map((e) =&gt; e.message) };
+<span class="ln">  20</span>   } catch {
+<span class="ln">  21</span>     return { errors: ['No answer. Check your connection.'] };
+<span class="ln">  22</span>   }
+<span class="ln">  23</span> }</pre><p class="note">It never throws. <code>data</code> can come together with <code>errors</code>, when one team&#39;s part failed and the rest arrived.</p></figure>
+<p>One query can ask several teams. Keep them all in a file called <code>queries.ts</code>, one to a line, so the check in section 6 finds them.</p>
+<h3>Step 4: say who owns it</h3>
+<p>Add the folder to <code>web/.github/CODEOWNERS</code>, so the page&#39;s team reviews it: <code>/app/fuel/ @garage-sdui/fuel</code>.</p>
+<h3>Step 5: build and look</h3>
+<figure class="code"><figcaption><b>in garage/stack</b></figcaption><pre>node scripts/stack.mjs refresh web</pre></figure>
+</section>
+<section id="s5"><h2>5. Lessons from the example</h2><p><strong>Let the service decide.</strong> The page checks what it can, to save a trip. The service checks everything again, and knows things the page does not: that an odometer cannot go backwards, for one. Its answer names a field, and the wizard opens that step:</p>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/fuel/log/wizard.ts#L64-L68">web/app/fuel/log/wizard.ts</a><span>lines 64–68</span></figcaption><pre><span class="ln">  64</span>     // The service said no: go to the first step that has something to correct.
+<span class="ln">  65</span>     case 'refused': {
+<span class="ln">  66</span>       const problems = Object.fromEntries(action.problems.map((p) =&gt; [p.field, p.message]));
+<span class="ln">  67</span>       return { ...state, problems, step: Math.min(...action.problems.map((p) =&gt; stepOf(p.field)), LAST) };
+<span class="ln">  68</span>     }</pre><p class="note">A <code>problem</code> is a mistake the person can correct. An error is something they cannot.</p></figure>
+<p><strong>Save once.</strong> Each fill-up is sent with a key. Pressing twice, or again after no answer, saves it once.</p>
+<p><strong>Keep what was typed.</strong> Each step saves a draft through the graph, for that person only. They can finish it on another computer.</p>
+<p><strong>Expect the outside service to fail.</strong> The free station search is often full or slow: it never answered in time while this was tested on a running stack. The fuel service waits three seconds, then uses real stations recorded earlier and says so. An answer that comes later is kept, so <strong>Try again</strong> may find it. The page also takes a name typed by hand.</p>
+<p><strong>Send little outside.</strong> The station search gets a place, and nothing about the person. The map&#39;s pictures come to the browser from OpenStreetMap, so it sees the person&#39;s internet address and the area they look at.</p>
+<p><strong>A map needs a second way.</strong> The pins cannot be reached with a keyboard. The list beside the map holds the same stations.</p>
+<div class="warn"><p><strong>Before real use, change the map and search providers.</strong> OpenStreetMap&#39;s free tiles and the free Overpass search are for light use only. Set <code>MAP_TILES_URL</code> on the web app and <code>OVERPASS_URL</code> on the fuel service to ones you have an agreement with.</p>
+</div>
+</section>
+<section id="s6"><h2>6. What to test</h2><div class="tw"><table>
+<thead>
+<tr>
+<th>What</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The steps and rules</td>
+<td><code>npm test</code> in <code>web</code></td>
+</tr>
+<tr>
+<td>The queries still fit the graph</td>
+<td><code>node --test tests/native-pages.test.mjs</code> in <code>stack</code>, with the stack running</td>
+</tr>
+<tr>
+<td>The page in a browser, and with an accessibility checker</td>
+<td><code>npx playwright test native.spec.mjs</code> in <code>stack/tests</code></td>
+</tr>
+</tbody></table></div>
+<div class="warn"><p><strong>This is weaker than what a server-driven page gets.</strong> A team that removes a field a published page uses is refused at once. For a native page nothing stops them: the test above fails the next time someone runs it. Run it in the pipeline of every team that publishes a schema. Fields that the ordinary page with the same name also uses are protected as usual.</p>
+</div>
+</section>
+<section id="s7"><h2>7. On the phone</h2><p>The phone app has no native page yet. To add one, give <code>mobile/src/App.tsx</code> a short list, such as <code>{ &#39;fuel.log&#39;: FuelLogScreen }</code>, and look there before it draws a screen. Load the ordinary page first, as the web app does, so the switch in step 2 works there too. This was not built.</p>
+</section>
+<footer>Part of the <a href="README.md">Garage documents</a>. Where a source file is named, its link goes to the same lines on GitHub, as of the day this page was written.</footer>
+</main>
+</body>
+</html>

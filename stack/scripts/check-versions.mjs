@@ -39,7 +39,7 @@ const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'));
 const packagesIn = (dir) => (existsSync(dir) ? readdirSync(dir).map((d) => join(dir, d, 'package.json')).filter(existsSync) : []);
 
 export function current(root = workspace) {
-  return Object.fromEntries(packagesIn(join(root, 'sdk', 'packages')).map(readJson).map((j) => [j.name, j.version]));
+  return Object.fromEntries(packagesIn(join(root, 'platform-sdk', 'packages')).map(readJson).map((j) => [j.name, j.version]));
 }
 
 /** The repos that install the platform's packages, with their package files. */

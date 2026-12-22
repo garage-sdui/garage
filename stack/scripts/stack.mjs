@@ -40,7 +40,7 @@ const shellFor = (command) => win && ['npm', 'npx'].includes(command);
 const project = 'garage';
 
 /** The order matters for build: packages first, then what installs them. */
-const platformRepos = ['sdk', 'graph', 'screens', 'web', 'mobile'];
+const platformRepos = ['platform-sdk', 'graph', 'screens', 'web', 'mobile'];
 const repoNames = () => {
   const domains = readdirSync(workspace).filter((d) => d.startsWith('domain-') && existsSync(join(workspace, d, 'package.json'))).sort();
   return [...platformRepos, ...domains].filter((name) => existsSync(join(workspace, name)));
@@ -143,9 +143,9 @@ async function build(only) {
   const names = repoNames().filter((n) => only.length === 0 || only.includes(n));
   infra();
   // Packages first: every repo after the sdk installs from the registry.
-  if (names.includes('sdk')) {
-    run('npx', ['-y', 'pnpm@12.26.0', 'install'], { cwd: join(workspace, 'sdk') });
-    run('npx', ['-y', 'pnpm@12.26.0', 'run', 'release'], { cwd: join(workspace, 'sdk') });
+  if (names.includes('platform-sdk')) {
+    run('npx', ['-y', 'pnpm@12.26.0', 'install'], { cwd: join(workspace, 'platform-sdk') });
+    run('npx', ['-y', 'pnpm@12.26.0', 'run', 'release'], { cwd: join(workspace, 'platform-sdk') });
   }
   // A pin the sdk no longer publishes would install only on the computer that made it: say so before building.
   const stale = checkVersions(workspace);
@@ -155,11 +155,11 @@ async function build(only) {
     process.exit(1);
   }
   // The platform packages were built here: point the lockfiles at them for the build, and put the files back.
-  const restore = await useLocalChecksums(workspace, names.filter((n) => n !== 'sdk'), fromRegistry('http://localhost:4873'));
+  const restore = await useLocalChecksums(workspace, names.filter((n) => n !== 'platform-sdk'), fromRegistry('http://localhost:4873'));
   process.on('exit', restore);
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, () => process.exit(130));
   for (const name of names) {
-    if (name === 'sdk') continue;
+    if (name === 'platform-sdk') continue;
     const manifest = JSON.parse(readFileSync(join(workspace, name, 'package.json'), 'utf8'));
     if (!manifest.scripts?.image) continue;
     console.log(`\n== image: ${name}`);

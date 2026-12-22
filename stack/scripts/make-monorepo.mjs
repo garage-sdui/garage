@@ -10,6 +10,8 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// The separate repos as they were: their stack still calls the packages' folder sdk. This repository calls it
+// platform-sdk, and has domain-fuel, which was never a repo of its own.
 export const REPOS = ['sdk', 'graph', 'screens', 'web', 'mobile', 'domain-vehicles', 'domain-upkeep', 'domain-parts', 'stack'];
 
 const git = (args, cwd) => {

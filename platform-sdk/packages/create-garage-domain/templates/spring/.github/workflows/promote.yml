@@ -1,0 +1,54 @@
+# Copies what is live in one environment to the next: the same screens by hash, nothing rebuilt. Start it by
+# hand from the Actions tab. The GitHub environment named after the target holds its approvals: set "required
+# reviewers" on staging and production there, and the team approves each promotion.
+name: Promote
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: Promote from
+        type: choice
+        options: [dev, staging]
+        default: dev
+      to:
+        description: Promote to
+        type: choice
+        options: [staging, prod]
+        default: staging
+      percent:
+        description: Roll out to this share of people first (1 to 99), or leave empty to go live for everyone
+        required: false
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: promote-${{ inputs.to }}
+  cancel-in-progress: false
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ inputs.to }}
+    env:
+      GARAGE_ENV_DEV_URL: ${{ vars.GARAGE_ENV_DEV_URL }}
+      GARAGE_ENV_STAGING_URL: ${{ vars.GARAGE_ENV_STAGING_URL }}
+      GARAGE_ENV_PROD_URL: ${{ vars.GARAGE_ENV_PROD_URL }}
+      GARAGE_ENV_DEV_IDENTITY_URL: ${{ vars.GARAGE_ENV_DEV_IDENTITY_URL }}
+      GARAGE_ENV_STAGING_IDENTITY_URL: ${{ vars.GARAGE_ENV_STAGING_IDENTITY_URL }}
+      GARAGE_ENV_PROD_IDENTITY_URL: ${{ vars.GARAGE_ENV_PROD_IDENTITY_URL }}
+      GARAGE_TEAM_SECRET: ${{ secrets.GARAGE_TEAM_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Point @garage packages at the company registry
+        env: { NPM_REGISTRY_URL: "${{ vars.NPM_REGISTRY_URL }}", NPM_TOKEN: "${{ secrets.NPM_TOKEN }}" }
+        run: |
+          host="${NPM_REGISTRY_URL#*://}"
+          printf '@garage:registry=%s\n//%s:_authToken=%s\nreplace-registry-host=always\n' \
+            "$NPM_REGISTRY_URL" "$host" "$NPM_TOKEN" > .npmrc
+      - run: npm ci --no-audit --no-fund
+      - name: What will change
+        run: npx garage diff --from "${{ inputs.from }}" --to "${{ inputs.to }}"
+      - name: Promote
+        run: npx garage promote --from "${{ inputs.from }}" --to "${{ inputs.to }}" ${{ inputs.percent != '' && format('--percent {0}', inputs.percent) || '' }}

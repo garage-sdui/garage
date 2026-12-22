@@ -87,7 +87,7 @@
   <table>
     <thead><tr><th>Repo</th><th>What it is</th><th>Ships as</th></tr></thead>
     <tbody>
-      <tr><td><code>sdk</code></td><td>Page schema, renderer, components, tokens, the subgraph kit, the registry library, the <code>garage</code> command, the scaffolder</td><td>npm packages, versioned with changesets</td></tr>
+      <tr><td><code>platform-sdk</code></td><td>Page schema, renderer, components, tokens, the subgraph kit, the registry library, the <code>garage</code> command, the scaffolder</td><td>npm packages, versioned with changesets</td></tr>
       <tr><td><code>graph</code></td><td>Gateway, Apollo Router, subgraph registry, identity stand-in, feature flags</td><td>Docker images</td></tr>
       <tr><td><code>screens</code></td><td>Screen service and the Studio</td><td>Docker image</td></tr>
       <tr><td><code>web</code></td><td>The Next.js app</td><td>Vercel project</td></tr>
@@ -95,6 +95,7 @@
       <tr><td><code>domain-vehicles</code></td><td>A Spring Boot service that is itself the subgraph</td><td>Docker image; its own components live in the web and phone apps</td></tr>
       <tr><td><code>domain-upkeep</code></td><td>A Node subgraph in front of a Node service</td><td>Docker image</td></tr>
       <tr><td><code>domain-parts</code></td><td>Made with <code>npm create garage-domain parts</code></td><td>Docker image</td></tr>
+      <tr><td><code>domain-fuel</code></td><td>A Node subgraph and service with its own database, and stations from OpenStreetMap</td><td>Docker image; its page with a map lives in the web app</td></tr>
       <tr><td><code>stack</code></td><td>Runs everything locally; tests across repos; these docs</td><td>Not shipped</td></tr>
     </tbody>
   </table>
@@ -102,7 +103,7 @@
 
   <h2 id="folders">What each folder does</h2>
   <p>In the single repository each repo below is a top-level folder. Each still behaves as its own repo.</p>
-  <h3><code>sdk</code></h3>
+  <h3><code>platform-sdk</code></h3>
   <p>The shared packages. Everything else installs them from the npm registry.</p>
   <div class="scroll">
   <table>
@@ -199,7 +200,7 @@
   </table>
   </div>
 
-  <h3><code>domain-upkeep and domain-parts</code></h3>
+  <h3><code>domain-upkeep, domain-parts and domain-fuel</code></h3>
   <p>Node teams. <code>parts</code> was made with the scaffolder.</p>
   <div class="scroll">
   <table>
@@ -236,7 +237,7 @@
   <table>
     <thead><tr><th>From</th><th>To</th><th>By</th><th>When</th></tr></thead>
     <tbody>
-      <tr><td>every Node folder</td><td><code>sdk</code></td><td>npm packages from the registry</td><td>Build</td></tr>
+      <tr><td>every Node folder</td><td><code>platform-sdk</code></td><td>npm packages from the registry</td><td>Build</td></tr>
       <tr><td><code>web</code>, <code>mobile</code></td><td><code>graph</code> gateway</td><td>GraphQL over HTTP</td><td>Every page</td></tr>
       <tr><td><code>web</code>, <code>mobile</code>, Studio</td><td><code>graph</code> sign-in</td><td>HTTP, for a token</td><td>Sign-in</td></tr>
       <tr><td>gateway</td><td>router</td><td>GraphQL</td><td>Every request</td></tr>
@@ -262,7 +263,7 @@
       <tr><td>A team folder’s <code>graph/</code>, <code>service/</code></td><td>Its own files; <code>@garage/subgraph-kit</code>, <code>screen-schema</code>, <code>design-tokens</code>, <code>cli</code>; other npm packages</td><td>Anything outside the folder; other <code>@garage</code> packages; <code>graph</code> and <code>service</code> from each other; one <code>modules/&lt;name&gt;</code> from another</td><td><code>garage lint</code> (<code>npm run check</code>)</td></tr>
       <tr><td><code>web</code> or <code>mobile</code> <code>src/domains/&lt;team&gt;/</code></td><td>React, React Native, Next; <code>@garage/*</code>; its own files (stories may use Storybook)</td><td>The app’s code; another team’s folder; <code>@garage/cli</code></td><td><code>npm run check:domains</code></td></tr>
       <tr><td><code>web</code>, <code>mobile</code> app code</td><td>Packages and its own files; team components through <code>src/domains/index.ts</code></td><td>Services’ or team folders’ code</td><td>Nothing: it is the convention</td></tr>
-      <tr><td><code>sdk</code> packages</td><td>Each other, as below</td><td>Any app or team folder</td><td>Written rule (<code>sdk/README.md</code>)</td></tr>
+      <tr><td><code>platform-sdk</code> packages</td><td>Each other, as below</td><td>Any app or team folder</td><td>Written rule (<code>platform-sdk/README.md</code>)</td></tr>
       <tr><td><code>graph</code>, <code>screens</code> apps</td><td>Packages and their own files</td><td>Each other: they talk over HTTP</td><td>Nothing: it is the convention</td></tr>
     </tbody>
   </table>
@@ -285,7 +286,7 @@
       <tr><td>gateway</td><td><code>subgraph-kit</code></td></tr>
       <tr><td>subgraph registry</td><td><code>registry</code>, <code>screen-schema</code>, <code>subgraph-kit</code></td></tr>
       <tr><td>flags</td><td><code>design-tokens</code></td></tr>
-      <tr><td><code>domain-upkeep</code>, <code>domain-parts</code></td><td><code>subgraph-kit</code>, <code>screen-schema</code>, <code>cli</code></td></tr>
+      <tr><td><code>domain-upkeep</code>, <code>domain-parts</code>, <code>domain-fuel</code></td><td><code>subgraph-kit</code>, <code>screen-schema</code>, <code>cli</code></td></tr>
       <tr><td><code>domain-vehicles</code></td><td><code>cli</code>, <code>screen-schema</code> (tooling only; the service is Java)</td></tr>
     </tbody>
   </table>
@@ -335,6 +336,9 @@
       <tr><td><code>parts-graph</code></td><td><code>garage/parts</code></td><td>5700</td><td>The parts subgraph</td></tr>
       <tr><td><code>parts-service</code></td><td><code>garage/parts</code></td><td>5710</td><td>The parts stock</td></tr>
       <tr><td><code>parts-publish</code></td><td><code>garage/parts</code></td><td>none</td><td>Runs once: publishes parts’ schema, module and screens</td></tr>
+      <tr><td><code>fuel-graph</code></td><td><code>garage/fuel</code></td><td>5800</td><td>The fuel subgraph</td></tr>
+      <tr><td><code>fuel-service</code></td><td><code>garage/fuel</code></td><td>5810</td><td>Fill-ups, drafts and totals, and stations from OpenStreetMap</td></tr>
+      <tr><td><code>fuel-publish</code></td><td><code>garage/fuel</code></td><td>none</td><td>Runs once: publishes fuel’s schema, module and screens</td></tr>
     </tbody>
   </table>
   </div>
@@ -347,6 +351,7 @@
       <tr><td><code>dynamodb</code></td><td><code>amazon/dynamodb-local</code></td><td>5440</td><td>The platform’s data: published screens, modules, profiles and schemas</td></tr>
       <tr><td><code>vehicles-db</code></td><td><code>amazon/dynamodb-local</code></td><td>5520</td><td>Vehicles and drivers</td></tr>
       <tr><td><code>upkeep-db</code></td><td><code>amazon/dynamodb-local</code></td><td>5620</td><td>Service requests and bookings</td></tr>
+      <tr><td><code>fuel-db</code></td><td><code>amazon/dynamodb-local</code></td><td>5820</td><td>Fill-ups, drafts and stations already found</td></tr>
       <tr><td><code>playground</code></td><td><code>node</code> (runs <code>stack/local/playground.mjs</code>)</td><td>5460</td><td>A page for reading the schema (also by subgraph) and trying queries as a chosen person</td></tr>
       <tr><td><code>jaeger</code></td><td><code>jaegertracing/jaeger</code></td><td>16686</td><td>Traces: shows one request across the services</td></tr>
       <tr><td><code>npm-registry</code></td><td><code>verdaccio/verdaccio</code></td><td>4873</td><td>Stands in for the company’s npm registry (<code>@garage</code> packages)</td></tr>

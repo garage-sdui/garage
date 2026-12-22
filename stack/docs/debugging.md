@@ -30,7 +30,7 @@ one runs its built image in `dev` too.
 
 | You change | What happens | About |
 | --- | --- | --- |
-| TypeScript in graph, screens, domain-upkeep, domain-parts | compiled in the container (`tsc --watch`), the service restarts (`node --watch`) | 3 s |
+| TypeScript in graph, screens, domain-upkeep, domain-parts, domain-fuel | compiled in the container (`tsc --watch`), the service restarts (`node --watch`) | 3 s |
 | a page or component in web or the Studio | `next dev` redraws it | 3 s |
 | a team's `screens/`, module file or `graph/schema.graphql` | the team's publish job runs again | 5 s |
 | Java, `pom.xml` or the schema in domain-vehicles | the image is built again, tests included, and replaced | 1–2 min |
@@ -71,6 +71,7 @@ The stack prints the list when it is ready.
 | subgraphs | 9405 | | upkeep-service | 9610 |
 | screens | 9410 | | parts-graph | 9700 |
 | flags | 9420 | | parts-service | 9710 |
+| fuel-graph | 9800 | | fuel-service | 9810 |
 
 The Apollo Router is Apollo's program, not ours, and has no debugger port.
 

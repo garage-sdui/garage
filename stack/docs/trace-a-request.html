@@ -54,7 +54,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
                       └ Router :4000
                           ├ Vehicles :5500 (Spring Boot)  → its DynamoDB
                           └ Upkeep :5600 (Node)           → upkeep service :5610</div>
-<div class="tw"><table><thead><tr><th>Step</th><th>File</th><th>What happens</th></tr></thead><tbody><tr><td>2</td><td><code>web/proxy.ts</code></td><td>Handles <code>?preview=</code> only</td></tr><tr><td>3</td><td><code>web/app/layout.tsx</code></td><td>Header and menu (its own GraphQL call)</td></tr><tr><td>4</td><td><code>web/app/[...path]/page.tsx</code></td><td>URL to screen id</td></tr><tr><td>5</td><td><code>web/src/gateway.ts</code></td><td>Calls <code>/graphql</code></td></tr><tr><td>6–8</td><td><code>graph/apps/gateway</code>, <code>graph/apps/router</code></td><td>Checks, then routes to the screen service</td></tr><tr><td>9–12</td><td><code>screens/apps/screen-service</code>, <code>sdk/packages/registry</code></td><td>Which screen, which version</td></tr><tr><td>13–15</td><td><code>domain-vehicles</code>, <code>domain-upkeep</code></td><td>The data</td></tr><tr><td>16</td><td><code>sdk/packages/screen-schema</code></td><td>Values put into the layout</td></tr><tr><td>17–18</td><td><code>web/src/ScreenClient.tsx</code>, <code>sdk/packages/components-web</code></td><td>Drawn</td></tr></tbody></table></div></section>
+<div class="tw"><table><thead><tr><th>Step</th><th>File</th><th>What happens</th></tr></thead><tbody><tr><td>2</td><td><code>web/proxy.ts</code></td><td>Handles <code>?preview=</code> only</td></tr><tr><td>3</td><td><code>web/app/layout.tsx</code></td><td>Header and menu (its own GraphQL call)</td></tr><tr><td>4</td><td><code>web/app/[...path]/page.tsx</code></td><td>URL to screen id</td></tr><tr><td>5</td><td><code>web/src/gateway.ts</code></td><td>Calls <code>/graphql</code></td></tr><tr><td>6–8</td><td><code>graph/apps/gateway</code>, <code>graph/apps/router</code></td><td>Checks, then routes to the screen service</td></tr><tr><td>9–12</td><td><code>screens/apps/screen-service</code>, <code>platform-sdk/packages/registry</code></td><td>Which screen, which version</td></tr><tr><td>13–15</td><td><code>domain-vehicles</code>, <code>domain-upkeep</code></td><td>The data</td></tr><tr><td>16</td><td><code>platform-sdk/packages/screen-schema</code></td><td>Values put into the layout</td></tr><tr><td>17–18</td><td><code>web/src/ScreenClient.tsx</code>, <code>platform-sdk/packages/components-web</code></td><td>Drawn</td></tr></tbody></table></div></section>
 <section id="s2"><h2>2. Next.js: before the page runs</h2><p>Signing in put the token in an httpOnly cookie, so the page's JavaScript cannot read it.</p>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/api/auth/sign-in/route.ts#L5-L13">web/app/api/auth/sign-in/route.ts</a><span>lines 5–13</span></figcaption><pre><span class="ln">   5</span> export async function POST(request: Request) {
 <span class="ln">   6</span> <span class="c">  // A form from another site must not sign anyone in.</span>
@@ -94,33 +94,27 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  23</span>   }
 <span class="ln">  24</span>   return (</pre></figure></section>
 <section id="s4"><h2>4. The catch-all route: [...path]/page.tsx</h2><p>There is no <code>vehicles/detail</code> folder in the web app. One catch-all route serves every screen, so a new screen needs no web release. <code>path</code> is <code>['vehicles','detail']</code> and <code>searchParams</code> is <code>{ id: 'v1' }</code>.</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/%5B...path%5D/page.tsx#L13-L21">web/app/[...path]/page.tsx</a><span>lines 13–21</span></figcaption><pre><span class="ln">  13</span> const first = (v: string | string[] | undefined) =&gt; (Array.isArray(v) ? v[0] : v);
-<span class="ln">  14</span> 
-<span class="ln">  15</span> async function load(props: Props) {
-<span class="ln">  16</span>   const id = screenOfPath((await props.params).path);
-<span class="ln">  17</span>   if (!id) notFound();
-<span class="ln">  18</span>   const query = Object.fromEntries(
-<span class="ln">  19</span>     Object.entries(await props.searchParams).flatMap(([k, v]) =&gt; (typeof first(v) === 'string' &amp;&amp; first(v)!.length &lt;= 200 ? [[k, first(v)!]] : [])),
-<span class="ln">  20</span>   );
-<span class="ln">  21</span>   return { id, query };</pre></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/%5B...path%5D/page.tsx#L14-L22">web/app/[...path]/page.tsx</a><span>lines 14–22</span></figcaption><pre><span class="ln">  14</span> const first = (v: string | string[] | undefined) =&gt; (Array.isArray(v) ? v[0] : v);
+<span class="ln">  15</span> 
+<span class="ln">  16</span> async function load(props: Props) {
+<span class="ln">  17</span>   const id = screenOfPath((await props.params).path);
+<span class="ln">  18</span>   if (!id) notFound();
+<span class="ln">  19</span>   const query = Object.fromEntries(
+<span class="ln">  20</span>     Object.entries(await props.searchParams).flatMap(([k, v]) =&gt; (typeof first(v) === 'string' &amp;&amp; first(v)!.length &lt;= 200 ? [[k, first(v)!]] : [])),
+<span class="ln">  21</span>   );
+<span class="ln">  22</span>   return { id, query };</pre></figure>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/gateway.ts#L61-L63">web/src/gateway.ts</a><span>lines 61–63</span></figcaption><pre><span class="ln">  61</span> <span class="c">/** /orders/detail is the screen orders.detail. */</span>
 <span class="ln">  62</span> export const screenOfPath = (segments: string[]) =&gt; (segments.length &gt;= 2 &amp;&amp; segments.every((s) =&gt; /^[a-z0-9-]+$/.test(s)) ? `${segments[0]}.${segments.slice(1).join('-')}` : undefined);
 <span class="ln">  63</span> export const pathOfScreen = (screen: string) =&gt; `/${screen.replace('.', '/')}`;</pre><p class="note">So the screen id is <code>vehicles.detail</code>.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/%5B...path%5D/page.tsx#L36-L50">web/app/[...path]/page.tsx</a><span>lines 36–50</span></figcaption><pre><span class="ln">  36</span> export default async function Page(props: Props) {
-<span class="ln">  37</span>   const { id, query } = await load(props);
-<span class="ln">  38</span>   try {
-<span class="ln">  39</span>     const [screen, ctx] = await Promise.all([fetchScreen(id, query), clientContext()]);
-<span class="ln">  40</span>     return &lt;ScreenClient initial={screen} locale={ctx.locale} timeZone={ctx.timeZone} preview={ctx.preview} /&gt;;
-<span class="ln">  41</span>   } catch (error) {
-<span class="ln">  42</span>     if (!(error instanceof GatewayError)) throw error;
-<span class="ln">  43</span>     if (error.code === 'SIGN_IN_REQUIRED') redirect(`/sign-in?next=${encodeURIComponent(`/${(await props.params).path.join('/')}`)}`);
-<span class="ln">  44</span>     if (error.code === 'NOT_FOUND') notFound();
-<span class="ln">  45</span>     if (error.code === 'FORBIDDEN') return &lt;Problem title="You can't open this page"&gt;Ask someone with access, such as a manager, if you need it.&lt;/Problem&gt;;
-<span class="ln">  46</span>     if (error.code === 'UPDATE_REQUIRED') return &lt;Problem title="Update the app"&gt;This page needs a newer version of the app.&lt;/Problem&gt;;
-<span class="ln">  47</span>     if (error.code === 'BAD_PARAMS') return &lt;Problem title="That link is not complete"&gt;{error.message}&lt;/Problem&gt;;
-<span class="ln">  48</span>     return &lt;Problem title="This page could not be loaded"&gt;Try again in a moment. If it keeps happening, tell your platform team.&lt;/Problem&gt;;
-<span class="ln">  49</span>   }
-<span class="ln">  50</span> }</pre><p class="note">One call gets the whole page. Each error code from the server has its own message here.</p></figure></section>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/%5B...path%5D/page.tsx#L30-L38">web/app/[...path]/page.tsx</a><span>lines 30–38</span></figcaption><pre><span class="ln">  30</span> export default async function Page(props: Props) {
+<span class="ln">  31</span>   const { id, query } = await load(props);
+<span class="ln">  32</span>   try {
+<span class="ln">  33</span>     const [screen, ctx] = await Promise.all([fetchScreen(id, query), clientContext()]);
+<span class="ln">  34</span>     return &lt;ScreenClient initial={screen} locale={ctx.locale} timeZone={ctx.timeZone} preview={ctx.preview} /&gt;;
+<span class="ln">  35</span>   } catch (error) {
+<span class="ln">  36</span>     return screenProblem(error, `/${(await props.params).path.join('/')}`);
+<span class="ln">  37</span>   }
+<span class="ln">  38</span> }</pre><p class="note">One call gets the whole page. Each error code from the server has its own message, in <code>web/src/ScreenProblem.tsx</code>.</p></figure></section>
 <section id="s5"><h2>5. Calling /graphql</h2><p>The app tells the server what it is and which components it has, so the server never sends something it cannot draw.</p>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/gateway.ts#L13-L15">web/src/gateway.ts</a><span>lines 13–15</span></figcaption><pre><span class="ln">  13</span> export const SCREEN = 'query Screen($id: ID!, $params: JSON, $ctx: ClientContext!) { screen(id: $id, params: $params, ctx: $ctx) { id version variant title params layout maxAgeSec info } }';
 <span class="ln">  14</span> export const NAV = 'query Nav($ctx: ClientContext!) { navigation(ctx: $ctx) { start items { label screen } } me { sub name tenant role permissions } }';
@@ -304,7 +298,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  14</span>     });
 <span class="ln">  15</span> }</pre></figure></section>
 <section id="s9"><h2>9. The screen service receives the query</h2><p>Every Node subgraph starts through the same kit, which checks the token before any resolver runs.</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/subgraph-kit/src/index.ts#L129-L140">sdk/packages/subgraph-kit/src/index.ts</a><span>lines 129–140</span></figcaption><pre><span class="ln"> 129</span>       context: async ({ req }) =&gt; {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/subgraph-kit/src/index.ts#L129-L140">platform-sdk/packages/subgraph-kit/src/index.ts</a><span>lines 129–140</span></figcaption><pre><span class="ln"> 129</span>       context: async ({ req }) =&gt; {
 <span class="ln"> 130</span>         const header = req.header('authorization') ?? '';
 <span class="ln"> 131</span>         const token = header.startsWith('Bearer ') ? header.slice(7) : '';
 <span class="ln"> 132</span>         if (!token) throw notSignedIn();
@@ -366,7 +360,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln"> 259</span>   return fillScreen(deps, record, who, client, rawParams, isOn, { rollout: picked.viaRollout, status: record.status });
 <span class="ln"> 260</span> }
 <span class="ln"> 261</span> export { checkScreenFile };</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/registry/src/pick.ts#L27-L48">sdk/packages/registry/src/pick.ts</a><span>lines 27–48</span></figcaption><pre><span class="ln">  27</span> export async function pickVersion(registry: Registry, key: string, viewer: Viewer): Promise&lt;Picked&gt; {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/pick.ts#L27-L48">platform-sdk/packages/registry/src/pick.ts</a><span>lines 27–48</span></figcaption><pre><span class="ln">  27</span> export async function pickVersion(registry: Registry, key: string, viewer: Viewer): Promise&lt;Picked&gt; {
 <span class="ln">  28</span>   const meta = await registry.meta(key);
 <span class="ln">  29</span>   if (!meta || (meta.liveVersion === 0 &amp;&amp; !meta.rolling)) return undefined;
 <span class="ln">  30</span>   const renderer = viewer.renderer &amp;&amp; isSemver(viewer.renderer) ? viewer.renderer : RENDERER_VERSION;
@@ -389,7 +383,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  47</span>   return older ? { version: older, viaRollout: false } : 'update_required';
 <span class="ln">  48</span> }</pre><p class="note">Live version, or a rollout share of it, and never one the app is too old to draw.</p></figure></section>
 <section id="s11"><h2>11. Where the screen is stored</h2><p>The screen service does <b>not</b> read your JSON file from disk. It reads the published copy from DynamoDB, on every request, so a publish is live at once.</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/registry/src/registry.ts#L106-L118">sdk/packages/registry/src/registry.ts</a><span>lines 106–118</span></figcaption><pre><span class="ln"> 106</span>   async meta(key: string): Promise&lt;ScreenMeta | undefined&gt; {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/registry.ts#L106-L118">platform-sdk/packages/registry/src/registry.ts</a><span>lines 106–118</span></figcaption><pre><span class="ln"> 106</span>   async meta(key: string): Promise&lt;ScreenMeta | undefined&gt; {
 <span class="ln"> 107</span>     const item = await this.backend.get(this.pk(key), 'META');
 <span class="ln"> 108</span>     return item as unknown as ScreenMeta | undefined;
 <span class="ln"> 109</span>   }
@@ -402,7 +396,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln"> 116</span>   }
 <span class="ln"> 117</span>   async version(key: string, version: number): Promise&lt;ScreenVersion | undefined&gt; {
 <span class="ln"> 118</span>     return (await this.backend.get(this.pk(key), `V#${pad(version)}`)) as unknown as ScreenVersion | undefined;</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/registry/src/backend.ts#L94-L144">sdk/packages/registry/src/backend.ts</a><span>lines 94–94, 143–144</span></figcaption><pre><span class="ln">  94</span> export class DynamoBackend implements Backend {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/backend.ts#L94-L144">platform-sdk/packages/registry/src/backend.ts</a><span>lines 94–94, 143–144</span></figcaption><pre><span class="ln">  94</span> export class DynamoBackend implements Backend {
 <span class="c">     …</span>
 <span class="ln"> 143</span>     const out = await this.doc.send(new GetCommand({ TableName: this.options.table, Key: { pk, sk }, ConsistentRead: true }));
 <span class="ln"> 144</span>     return out.Item as Item | undefined;</pre></figure></section>
@@ -663,7 +657,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln"> 196</span>     problems,
 <span class="ln"> 197</span>     maxAgeSec: 0,
 <span class="ln"> 198</span>     info: { offlineActions: Object.entries(file.actions ?? {}).filter(([, a]) =&gt; a.offline).map(([n]) =&gt; n), hash: record.hash, minRenderer: record.minRenderer, ms: Date.now() - started, queryMs: ms, requestId: who.requestId, ...extraInfo },</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/screen-schema/src/finish.ts#L54-L68">sdk/packages/screen-schema/src/finish.ts</a><span>lines 54–68</span></figcaption><pre><span class="ln">  54</span>   const state: Row = {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/screen-schema/src/finish.ts#L54-L68">platform-sdk/packages/screen-schema/src/finish.ts</a><span>lines 54–68</span></figcaption><pre><span class="ln">  54</span>   const state: Row = {
 <span class="ln">  55</span>     ...layout.state,
 <span class="ln">  56</span>     ...input.data,
 <span class="ln">  57</span>     params: input.params,
@@ -678,7 +672,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  66</span>   };
 <span class="ln">  67</span>   findBound(layout.elements);
 <span class="ln">  68</span>   const isTyped = (path: string) =&gt; typed.has(steps(path)[0]!);</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/screen-schema/src/finish.ts#L71-L77">sdk/packages/screen-schema/src/finish.ts</a><span>lines 71–77</span></figcaption><pre><span class="ln">  71</span>   const fill = (value: unknown): unknown =&gt; {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/screen-schema/src/finish.ts#L71-L77">platform-sdk/packages/screen-schema/src/finish.ts</a><span>lines 71–77</span></figcaption><pre><span class="ln">  71</span>   const fill = (value: unknown): unknown =&gt; {
 <span class="ln">  72</span>     if (isStateRef(value)) return isTyped(value.$state) ? value : readState(state, value.$state);
 <span class="ln">  73</span>     if (isBindRef(value)) return value;
 <span class="ln">  74</span>     if (Array.isArray(value)) return value.map(fill);
@@ -782,7 +776,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln"> 111</span>         ) : null}
 <span class="ln"> 112</span>       &lt;/div&gt;
 <span class="ln"> 113</span>     &lt;/&gt;</pre><p class="note">What the app does for each action, then the screen itself.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/components-web/src/view.tsx#L64-L82">sdk/packages/components-web/src/view.tsx</a><span>lines 64–82</span></figcaption><pre><span class="ln">  64</span>   const render = (id: string): ReactNode =&gt; {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/components-web/src/view.tsx#L64-L82">platform-sdk/packages/components-web/src/view.tsx</a><span>lines 64–82</span></figcaption><pre><span class="ln">  64</span>   const render = (id: string): ReactNode =&gt; {
 <span class="ln">  65</span>     const element = safe.elements[id];
 <span class="ln">  66</span>     if (!element || !isVisible(element.visible, state)) return null;
 <span class="ln">  67</span>     const Component = componentFor(element.type);
@@ -801,7 +795,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  80</span>   };
 <span class="ln">  81</span> 
 <span class="ln">  82</span>   if (safe.root === undefined) return &lt;p role="status"&gt;There is nothing to show on this page.&lt;/p&gt;;</pre><p class="note">Walks the elements from <code>root</code>, looking up a React component for each <code>type</code>.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/components-web/src/registry.tsx#L31-L45">sdk/packages/components-web/src/registry.tsx</a><span>lines 31–45</span></figcaption><pre><span class="ln">  31</span> <span class="c">/** Every component a screen can name. One file each, in components/ (forms in components/forms/). */</span>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/components-web/src/registry.tsx#L31-L45">platform-sdk/packages/components-web/src/registry.tsx</a><span>lines 31–45</span></figcaption><pre><span class="ln">  31</span> <span class="c">/** Every component a screen can name. One file each, in components/ (forms in components/forms/). */</span>
 <span class="ln">  32</span> export const registry: Record&lt;string, (p: P) =&gt; ReactNode&gt; = {
 <span class="ln">  33</span>   Stack, Grid, Card, Details, Heading, Text, Button, Link, Alert, Badge, Stat, Divider, EmptyState, DataList, DataTable, Pager, Chart, Form, TextField, TextArea, NumberField, DateField, Checkbox, Select,
 <span class="ln">  34</span> };
@@ -819,7 +813,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/domains/index.ts#L6-L8">web/src/domains/index.ts</a><span>lines 6–8</span></figcaption><pre><span class="ln">   6</span> export function registerDomains(): void {
 <span class="ln">   7</span>   registerComponent('vehicles.VinCard', vehiclesVinCard as never);
 <span class="ln">   8</span> }</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/components-web/src/components/Stat.tsx#L6-L17">sdk/packages/components-web/src/components/Stat.tsx</a><span>lines 6–17</span></figcaption><pre><span class="ln">   6</span> export function Stat({ props, unavailable }: P) {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/components-web/src/components/Stat.tsx#L6-L17">platform-sdk/packages/components-web/src/components/Stat.tsx</a><span>lines 6–17</span></figcaption><pre><span class="ln">   6</span> export function Stat({ props, unavailable }: P) {
 <span class="ln">   7</span>   const env = useEnv();
 <span class="ln">   8</span>   return (
 <span class="ln">   9</span>     &lt;div className="min-w-0 rounded-sm border border-line bg-surface p-md shadow-sm transition-shadow hover:shadow-md"&gt;

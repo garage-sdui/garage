@@ -33,6 +33,8 @@ const urlOf = (name) => (ssh ? `git@github.com:${org}/${name}.git` : `https://gi
 
 // The platform repos, then every domain-* repo the organisation has (needs the GitHub CLI; without it, the known ones).
 const platform = ['sdk', 'graph', 'screens', 'web', 'mobile'];
+/** A repo whose folder has another name than the repo. */
+const FOLDER = { sdk: 'platform-sdk' };
 const known = ['domain-vehicles', 'domain-upkeep', 'domain-parts'];
 function domainRepos() {
   const r = spawnSync('gh', ['repo', 'list', org, '--limit', '200', '--json', 'name', '--jq', '.[].name'], { encoding: 'utf8' });
@@ -42,7 +44,8 @@ function domainRepos() {
 
 let failed = 0;
 for (const name of [...platform, ...domainRepos()]) {
-  const dir = join(workspace, name);
+  const folder = FOLDER[name] ?? name;
+  const dir = join(workspace, folder);
   if (existsSync(dir)) {
     if (!pull) {
       console.log(`· ${name} is already there`);
@@ -53,7 +56,7 @@ for (const name of [...platform, ...domainRepos()]) {
     if (r.status !== 0) failed++;
     continue;
   }
-  const r = git(['clone', urlOf(name), name]);
+  const r = git(['clone', urlOf(name), folder]);
   console.log(r.status === 0 ? `✓ ${name} cloned` : `✗ ${name}: ${r.stderr.trim().split('\n').pop()}`);
   if (r.status !== 0) failed++;
 }

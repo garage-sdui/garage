@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { VinCard } from './VinCard';
 
-// The props are the contract's example (sdk/contracts/vehicles/VinCard.v1.json), so what is shown is what a screen sends.
+// The props are the contract's example (platform-sdk/contracts/vehicles/VinCard.v1.json), so what is shown is what a screen sends.
 const meta = { title: 'vehicles/VinCard', component: VinCard } satisfies Meta<typeof VinCard>;
 export default meta;
 type Story = StoryObj<typeof meta>;

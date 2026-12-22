@@ -51,7 +51,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 @media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
 </head>
 <body>
-<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html" aria-current="page">Questions</a><a href="demo.html">Demo</a></nav><h1>Common questions</h1><p class="lede">Short answers to what people ask first, with links to read more.</p></div></header>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-native-page.html">A native page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html" aria-current="page">Questions</a><a href="demo.html">Demo</a></nav><h1>Common questions</h1><p class="lede">Short answers to what people ask first, with links to read more.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">The parts</a></li><li><a href="#s2">The graph</a></li><li><a href="#s3">Pages and apps</a></li><li><a href="#s4">Running it</a></li></ol>
 <section id="s1"><h2>1. The parts</h2><h3>What is the difference between the gateway and the router?</h3>
@@ -118,6 +118,8 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 </section>
 <section id="s3"><h2>3. Pages and apps</h2><h3>Does a new page need an app release?</h3>
 <p>No, if it uses components the app already has. A page is a file that is checked and published. A new <em>component</em> is code, so it needs a release. Until people update, older apps draw its fallback.</p>
+<h3>Can a page be written by hand instead?</h3>
+<p>Yes. Write it in the app, at the address a published page has, and it takes that page&#39;s place there. It uses the same gateway and graph. <strong>Log fuel</strong> on the website is one, with a map and four steps. It needs an app release to change, so keep it for pages a page file cannot say. <a href="create-a-native-page.html">Create a native page</a>.</p>
 <h3>Is a new app profile a new app?</h3>
 <p>It is a new set of pages, a menu and a start page. Any build of the website or phone app can use it: the profile&#39;s name is set in one line of each. An app of its own in an app store also needs its own build and store entry. See <a href="create-an-app-profile.html">An app profile</a>.</p>
 <h3>Can a page have its own layout for managers?</h3>

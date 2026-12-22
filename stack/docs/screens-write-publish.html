@@ -52,7 +52,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
   → next request      pickVersion reads it; nothing is restarted or rebuilt</div>
 <div class="key"><p>The file in the repo is the source. The copy in DynamoDB is what people see. Publishing moves one to the other.</p></div></section>
 <section id="s2"><h2>2. What is in a screen file</h2><div class="tw"><table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>module.name</code>. The web address is <code>/module/name</code></td></tr><tr><td><code>title</code></td><td>The page title</td></tr><tr><td><code>permission</code></td><td>Who may open it</td></tr><tr><td><code>params</code></td><td>What the address may carry, such as <code>?id=v1</code></td></tr><tr><td><code>query</code></td><td>One GraphQL query for the whole page</td></tr><tr><td><code>actions</code></td><td>Named mutations that buttons and forms run</td></tr><tr><td><code>layout.root</code></td><td>The first element to draw</td></tr><tr><td><code>layout.elements</code></td><td>A flat map: id → <code>type</code>, <code>props</code>, <code>children</code></td></tr><tr><td><code>{"$state": "/…"}</code></td><td>A value taken from the query’s answer, params or <code>me</code></td></tr></tbody></table></div>
-<p>Extra keys on an element: <code>requires</code> (a permission), <code>flag</code>, <code>visible</code>, <code>essential</code>. The components and their props are in <code>sdk/contracts/</code>.</p></section>
+<p>Extra keys on an element: <code>requires</code> (a permission), <code>flag</code>, <code>visible</code>, <code>essential</code>. The components and their props are in <code>platform-sdk/contracts/</code>.</p></section>
 <section id="s3"><h2>3. Add a screen by hand</h2><p>These steps were run exactly as written before this page was made. The new page is <code>/vehicles/odometers</code>.</p>
 <h3>Step 1: once, install the team's tooling</h3>
 <figure class="code"><figcaption><b>in garage/stack (after build and up)</b></figcaption><pre>node scripts/stack.mjs install domain-vehicles</pre></figure>
@@ -116,7 +116,7 @@ npm run publish:local</pre></figure>
 <span class="ln">  11</span>     "url": "http://vehicles:5500/graphql"
 <span class="ln">  12</span>   },
 <span class="ln">  13</span>   "environments": {</pre><p class="note">This tells the <code>garage</code> command where this team’s files are.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/cli/src/cli.ts#L115-L137">sdk/packages/cli/src/cli.ts</a><span>lines 115–137</span></figcaption><pre><span class="ln"> 115</span> function checkLocal(): string[] {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/cli/src/cli.ts#L115-L137">platform-sdk/packages/cli/src/cli.ts</a><span>lines 115–137</span></figcaption><pre><span class="ln"> 115</span> function checkLocal(): string[] {
 <span class="ln"> 116</span>   const { modules, screens } = load();
 <span class="ln"> 117</span>   const problems: string[] = [];
 <span class="ln"> 118</span>   const parsedModules = new Map&lt;string, ModuleFile&gt;();
@@ -139,7 +139,7 @@ npm run publish:local</pre></figure>
 <span class="ln"> 135</span>   }
 <span class="ln"> 136</span>   for (const module of parsedModules.values()) for (const screen of module.screens) if (!screens.some((s) =&gt; (s.body as { id?: string; variant?: string }).id === screen &amp;&amp; !(s.body as { variant?: string }).variant)) problems.push(`module ${module.id}: screen "${screen}" has no file`);
 <span class="ln"> 137</span>   return problems;</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/screen-schema/src/check.ts#L67-L102">sdk/packages/screen-schema/src/check.ts</a><span>lines 67–102</span></figcaption><pre><span class="ln">  67</span> export function checkScreenFile(input: unknown, ctx: CheckContext = {}): string[] {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/screen-schema/src/check.ts#L67-L102">platform-sdk/packages/screen-schema/src/check.ts</a><span>lines 67–102</span></figcaption><pre><span class="ln">  67</span> export function checkScreenFile(input: unknown, ctx: CheckContext = {}): string[] {
 <span class="ln">  68</span>   const parsed = ScreenFile.safeParse(input);
 <span class="ln">  69</span>   if (!parsed.success) return parsed.error.issues.map((issue) =&gt; `${issue.path.join('.') || 'file'}: ${issue.message}`);
 <span class="ln">  70</span>   const file: ScreenFileT = parsed.data;
@@ -175,7 +175,7 @@ npm run publish:local</pre></figure>
 <span class="ln"> 100</span>     if (element.flag &amp;&amp; ctx.module &amp;&amp; !ctx.module.flags.includes(element.flag)) say(`layout.elements.${id}.flag`, `"${element.flag}" is not listed in this module's module.json`);
 <span class="ln"> 101</span>   }
 <span class="ln"> 102</span>   const seen = new Set&lt;string&gt;();</pre><p class="note">The same function runs on your machine and again on the server.</p></figure></section>
-<section id="s5"><h2>5. Publishing</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/cli/src/cli.ts#L181-L204">sdk/packages/cli/src/cli.ts</a><span>lines 181–204</span></figcaption><pre><span class="ln"> 181</span>   if (command === 'publish') {
+<section id="s5"><h2>5. Publishing</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/cli/src/cli.ts#L181-L204">platform-sdk/packages/cli/src/cli.ts</a><span>lines 181–204</span></figcaption><pre><span class="ln"> 181</span>   if (command === 'publish') {
 <span class="ln"> 182</span>     const problems = checkLocal();
 <span class="ln"> 183</span>     if (problems.length &gt; 0) {
 <span class="ln"> 184</span>       for (const p of problems) console.error(`✗ ${p}`);
@@ -199,7 +199,7 @@ npm run publish:local</pre></figure>
 <span class="ln"> 202</span>     for (const line of out.lines) say(line);
 <span class="ln"> 203</span>     for (const error of out.errors) console.error(error);
 <span class="ln"> 204</span>     return out.failed ? fail('Not everything was published.') : undefined;</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/cli/src/publish.ts#L20-L42">sdk/packages/cli/src/publish.ts</a><span>lines 20–42</span></figcaption><pre><span class="ln">  20</span> export async function publishAll(input: PublishInput): Promise&lt;{ lines: string[]; errors: string[]; failed: boolean }&gt; {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/cli/src/publish.ts#L20-L42">platform-sdk/packages/cli/src/publish.ts</a><span>lines 20–42</span></figcaption><pre><span class="ln">  20</span> export async function publishAll(input: PublishInput): Promise&lt;{ lines: string[]; errors: string[]; failed: boolean }&gt; {
 <span class="ln">  21</span>   const lines: string[] = [];
 <span class="ln">  22</span>   const errors: string[] = [];
 <span class="ln">  23</span>   const stop = (error: string) =&gt; ({ lines, errors: [...errors, error], failed: true });
@@ -231,7 +231,7 @@ npm run publish:local</pre></figure>
 <span class="ln">  52</span>   const { result, version } = await registry.release(input.file, actor, { ...(input.hash &amp;&amp; { hash: input.hash }), ...(input.provenance &amp;&amp; { provenance: input.provenance }), ...(input.promotedFrom &amp;&amp; { promotedFrom: input.promotedFrom }) }, input.percent ? { percent: input.percent } : undefined);
 <span class="ln">  53</span>   return { result, key: version.key, version: version.version, hash: version.hash };</pre></figure></section>
 <section id="s6"><h2>6. Versions and storage</h2><p>The same content is never stored twice: the file is hashed. Old content made live again is a rollback to that version.</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/registry/src/registry.ts#L316-L353">sdk/packages/registry/src/registry.ts</a><span>lines 316–353</span></figcaption><pre><span class="ln"> 316</span>   async release(file: unknown, actor: Actor, from: Origin &amp; { hash?: string | undefined } = {}, rollout?: { percent: number }): Promise&lt;{ result: 'created' | 'live' | 'same'; version: ScreenVersion }&gt; {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/registry.ts#L316-L353">platform-sdk/packages/registry/src/registry.ts</a><span>lines 316–353</span></figcaption><pre><span class="ln"> 316</span>   async release(file: unknown, actor: Actor, from: Origin &amp; { hash?: string | undefined } = {}, rollout?: { percent: number }): Promise&lt;{ result: 'created' | 'live' | 'same'; version: ScreenVersion }&gt; {
 <span class="ln"> 317</span>     const { file: checked } = await this.validate(file, actor);
 <span class="ln"> 318</span>     const hash = hashOf(checked);
 <span class="ln"> 319</span>     if (from.hash !== undefined &amp;&amp; from.hash !== hash) throw new RegistryError('INVALID', 'The file is not the one that was meant to be released: its hash differs.', [`expected ${from.hash}, got ${hash}`]);
@@ -269,7 +269,7 @@ npm run publish:local</pre></figure>
 <span class="ln"> 351</span> <span class="c">  // ---- documents: modules, profiles, graphs ----------------------------------</span>
 <span class="ln"> 352</span> 
 <span class="ln"> 353</span>   private dpk = (kind: DocKind, id: string) =&gt; `${kind.toUpperCase()}#${id}`;</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/registry/src/registry.ts#L128-L138">sdk/packages/registry/src/registry.ts</a><span>lines 128–138</span></figcaption><pre><span class="ln"> 128</span>   private async validate(file: unknown, actor: Actor): Promise&lt;{ file: ScreenFileT; table: ReturnType&lt;typeof componentTable&gt; }&gt; {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/registry.ts#L128-L138">platform-sdk/packages/registry/src/registry.ts</a><span>lines 128–138</span></figcaption><pre><span class="ln"> 128</span>   private async validate(file: unknown, actor: Actor): Promise&lt;{ file: ScreenFileT; table: ReturnType&lt;typeof componentTable&gt; }&gt; {
 <span class="ln"> 129</span>     const parsed = ScreenFile.safeParse(file);
 <span class="ln"> 130</span>     if (!parsed.success) throw new RegistryError('INVALID', 'The screen is not valid.', parsed.error.issues.map((i) =&gt; `${i.path.join('.') || 'file'}: ${i.message}`));
 <span class="ln"> 131</span>     const ctx = await this.context();
@@ -280,7 +280,7 @@ npm run publish:local</pre></figure>
 <span class="ln"> 136</span>       throw new RegistryError('FORBIDDEN', `You may publish "${actor.namespace}.*" screens only.`);
 <span class="ln"> 137</span>     }
 <span class="ln"> 138</span>     return { file: parsed.data, table: componentTable() };</pre><p class="note">Checked against the live graph: a query for a field that does not exist is refused here.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/registry/src/registry.ts#L248-L256">sdk/packages/registry/src/registry.ts</a><span>lines 248–256</span></figcaption><pre><span class="ln"> 248</span>     const rollback = version &lt; meta.liveVersion;
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/registry.ts#L248-L256">platform-sdk/packages/registry/src/registry.ts</a><span>lines 248–256</span></figcaption><pre><span class="ln"> 248</span>     const rollback = version &lt; meta.liveVersion;
 <span class="ln"> 249</span>     const previous = record.previous ?? (meta.liveVersion &amp;&amp; meta.liveVersion !== version ? meta.liveVersion : undefined);
 <span class="ln"> 250</span>     const next: ScreenMeta = { ...meta, liveVersion: version, rolling: undefined, updatedAt: this.stamp(meta.updatedAt), updatedBy: actor.by };
 <span class="ln"> 251</span>     await this.commit([
@@ -311,14 +311,16 @@ npm run publish:local</pre></figure>
 <span class="ln">  99</span>       const live = meta.liveVersion &gt; 0 ? await deps.registry.version(nav.screen, meta.liveVersion) : undefined;
 <span class="ln"> 100</span>       if (live?.file.flag &amp;&amp; !(await isOn(live.file.flag))) continue;
 <span class="ln"> 101</span>       items.push({ label: nav.label, screen: nav.screen });</pre><p class="note">A menu entry shows when the app’s profile has the module on, the person has the permission and the screen has a live version.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/profiles/garage-web.json#L2-L9">screens/profiles/garage-web.json</a><span>lines 2–9</span></figcaption><pre><span class="ln">   2</span>   "app": "garage-web",
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/profiles/garage-web.json#L1-L10">screens/profiles/garage-web.json</a><span>lines 1–10</span></figcaption><pre><span class="ln">   1</span> {
+<span class="ln">   2</span>   "app": "garage-web",
 <span class="ln">   3</span>   "start": "vehicles.list",
 <span class="ln">   4</span>   "modules": [
 <span class="ln">   5</span>     { "id": "vehicles", "enabled": true },
 <span class="ln">   6</span>     { "id": "drivers", "enabled": true },
-<span class="ln">   7</span>     { "id": "upkeep", "enabled": true }
-<span class="ln">   8</span>   ]
-<span class="ln">   9</span> }</pre></figure>
+<span class="ln">   7</span>     { "id": "upkeep", "enabled": true },
+<span class="ln">   8</span>     { "id": "fuel", "enabled": true }
+<span class="ln">   9</span>   ]
+<span class="ln">  10</span> }</pre></figure>
 <h3>The page</h3>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L241-L253">screens/apps/screen-service/src/build.ts</a><span>lines 241–253</span></figcaption><pre><span class="ln"> 241</span> <span class="c">  // This person's variant first (named for their role), then the default layout.</span>
 <span class="ln"> 242</span>   let picked: { version: ScreenVersion; viaRollout: boolean } | undefined;
@@ -333,7 +335,7 @@ npm run publish:local</pre></figure>
 <span class="ln"> 251</span>   }
 <span class="ln"> 252</span>   if (!picked) throw tooOld ? code('Update the app to see this page.', 'UPDATE_REQUIRED') : code(`There is no screen "${id}".`, 'NOT_FOUND');
 <span class="ln"> 253</span>   const record = picked.version;</pre></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/registry/src/pick.ts#L42-L47">sdk/packages/registry/src/pick.ts</a><span>lines 42–47</span></figcaption><pre><span class="ln">  42</span>   if (meta.liveVersion === 0) return undefined;
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/pick.ts#L42-L47">platform-sdk/packages/registry/src/pick.ts</a><span>lines 42–47</span></figcaption><pre><span class="ln">  42</span>   if (meta.liveVersion === 0) return undefined;
 <span class="ln">  43</span>   const live = await registry.version(key, meta.liveVersion);
 <span class="ln">  44</span>   if (!live) return undefined;
 <span class="ln">  45</span>   if (can(live)) return { version: live, viaRollout: false };

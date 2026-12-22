@@ -1,0 +1,4 @@
+{
+  "manager": ["fuel:read", "fuel:log", "fuel:manage"],
+  "driver": ["fuel:read", "fuel:log"]
+}

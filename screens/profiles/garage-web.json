@@ -4,6 +4,7 @@
   "modules": [
     { "id": "vehicles", "enabled": true },
     { "id": "drivers", "enabled": true },
-    { "id": "upkeep", "enabled": true }
+    { "id": "upkeep", "enabled": true },
+    { "id": "fuel", "enabled": true }
   ]
 }

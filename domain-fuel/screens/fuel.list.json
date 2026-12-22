@@ -1,0 +1,119 @@
+{
+  "id": "fuel.list",
+  "title": "Fuel",
+  "permission": "fuel:read",
+  "params": {
+    "after": {
+      "type": "text"
+    }
+  },
+  "query": "query ($after: String) { fuelLogs(first: 20, after: $after) { rows { id vehicleId stationName filledOn odometer gallons total } next } }",
+  "layout": {
+    "root": "page",
+    "elements": {
+      "page": {
+        "type": "Stack",
+        "props": {
+          "gap": "lg"
+        },
+        "children": [
+          "head",
+          "empty",
+          "table",
+          "pager"
+        ]
+      },
+      "head": {
+        "type": "Stack",
+        "props": {
+          "direction": "horizontal",
+          "gap": "md"
+        },
+        "children": [
+          "title",
+          "log"
+        ]
+      },
+      "title": {
+        "type": "Heading",
+        "props": {
+          "text": "Fuel",
+          "subtitle": "Every fill-up, newest first. Open one to see its vehicle."
+        }
+      },
+      "log": {
+        "type": "Link",
+        "props": {
+          "label": "Log fuel",
+          "screen": "fuel.log"
+        },
+        "requires": "fuel:log"
+      },
+      "empty": {
+        "type": "EmptyState",
+        "props": {
+          "title": "No fill-ups yet",
+          "message": "Log the next one when you fill up."
+        },
+        "visible": {
+          "$state": "/fuelLogs/rows",
+          "empty": true
+        }
+      },
+      "table": {
+        "type": "DataTable",
+        "props": {
+          "rows": {
+            "$state": "/fuelLogs/rows"
+          },
+          "columns": [
+            {
+              "field": "stationName",
+              "label": "Station"
+            },
+            {
+              "field": "filledOn",
+              "label": "Day",
+              "format": "date"
+            },
+            {
+              "field": "odometer",
+              "label": "Odometer",
+              "format": "distance"
+            },
+            {
+              "field": "gallons",
+              "label": "Gallons",
+              "format": "number"
+            },
+            {
+              "field": "total",
+              "label": "Cost",
+              "format": "money"
+            }
+          ],
+          "open": {
+            "screen": "vehicles.detail",
+            "idField": "vehicleId",
+            "param": "id"
+          }
+        },
+        "visible": {
+          "$state": "/fuelLogs/rows",
+          "empty": false
+        }
+      },
+      "pager": {
+        "type": "Pager",
+        "props": {
+          "next": {
+            "$state": "/fuelLogs/next"
+          }
+        },
+        "visible": {
+          "$state": "/fuelLogs/next"
+        }
+      }
+    }
+  }
+}

@@ -6,23 +6,23 @@ mostly self-service. These are the steps, and the two that are not.
 ## 1. Make the repo (self-service)
 
 ```
-npm create garage-domain@latest fuel --registry=http://localhost:4873             # a Node subgraph and service
-npm create garage-domain@latest fuel --registry=http://localhost:4873 -- --spring  # a Java service that is itself the subgraph
+npm create garage-domain@latest tolls --registry=http://localhost:4873             # a Node subgraph and service
+npm create garage-domain@latest tolls --registry=http://localhost:4873 -- --spring  # a Java service that is itself the subgraph
 ```
 
 Run it from the folder that holds the other `domain-` folders, with the stack running. The scaffolder is in the stack's
 own package registry, not on the public one, so without `--registry` the answer is `404 Not Found`.
 
-You get `domain-fuel/` with one module, one screen (`fuel.home`), a schema, a service with tests, a
+You get `domain-tolls/` with one module, one screen (`tolls.home`), a schema, a service with tests, a
 Dockerfile, a `deploy/compose.yml`, a CI file and an `AGENTS.md` that says how to work in it. The name is
 filled in everywhere, and the ports are the next free ones next to the other domain repos.
 
-The graph gets a made-up type and query named after the team, `FuelItem` and `fuelItems`. Replace them with what the team
+The graph gets a made-up type and query named after the team, `TollsItem` and `tollsItems`. Replace them with what the team
 owns, and keep starting names with the team's: a name in the graph belongs to one team, and a second one that uses it is
 refused. [Create an API or a service](create-a-service.html#s3) goes through a whole example.
 
 ```
-cd domain-fuel
+cd domain-tolls
 npm install
 npm run check        # types, the screen, the module file, who imports whom
 npm test             # the service, and its contract
@@ -33,25 +33,25 @@ npm test             # the service, and its contract
 Put the folder next to the other repos, then, from `stack`:
 
 ```
-node scripts/stack.mjs build domain-fuel
+node scripts/stack.mjs build domain-tolls
 node scripts/stack.mjs up
 ```
 
 This works on a stack that is already running, and keeps your data. The new team's permissions restart the sign-in
 stand-in, so anyone who was signed in signs in again.
 
-Nothing in any other repo changes. The stack finds `deploy/compose.yml`, and the `fuel-publish` job sends:
+Nothing in any other repo changes. The stack finds `deploy/compose.yml`, and the `tolls-publish` job sends:
 
 - the schema to the **subgraph registry**, which checks that it joins the graph, only adds, and breaks no screen that can still be shown;
 - the module file, the components list and the screens to the **screen service**.
 
-From then on `node scripts/stack.mjs refresh domain-fuel` rebuilds and replaces just this team's containers.
+From then on `node scripts/stack.mjs refresh domain-tolls` rebuilds and replaces just this team's containers.
 
 ## 3. What a team cannot do alone
 
 | Step | Who | Why | How |
 |---|---|---|---|
-| Say what people may do in the team's area (`fuel:read`) | Identity | A real identity provider decides this. Locally the stack passes `deploy/permissions.json` to the stand-in, so it needs no one | In production: ask the identity team to add the permission to a role |
+| Say what people may do in the team's area (`tolls:read`) | Identity | A real identity provider decides this. Locally the stack passes `deploy/permissions.json` to the stand-in, so it needs no one | In production: ask the identity team to add the permission to a role |
 | Turn the module on in an app (web, phone) | Platform | An app profile lists the modules the app has. A team cannot put itself in an app | The platform team adds the module to the app's profile and publishes it ([how](create-an-app-profile.html#s3)). After that the Studio's **Profiles** page can switch it on or off. No deploy |
 | Draw something the apps do not have yet (a custom component) | The team | The component is code that runs in the app | The team adds a contract in the sdk and the code under `src/domains/<team>/` in the apps, which it owns there (see below) |
 

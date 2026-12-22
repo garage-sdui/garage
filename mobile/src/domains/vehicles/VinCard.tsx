@@ -2,7 +2,7 @@ import { COLORS, RADIUS, SPACE } from '@garage/design-tokens/native';
 import type { VehiclesVinCardV1Props } from '@garage/contracts/props';
 import { Text, View } from 'react-native';
 
-// Owned by the vehicles team (see CODEOWNERS). Its contract is sdk/contracts/vehicles/VinCard.v1.json: the props
+// Owned by the vehicles team (see CODEOWNERS). Its contract is platform-sdk/contracts/vehicles/VinCard.v1.json: the props
 // type comes from it, and an app without this component draws the fallback the contract names.
 // The phone draws it from the same tokens as the website.
 export function VinCard({ props }: { props: VehiclesVinCardV1Props }) {

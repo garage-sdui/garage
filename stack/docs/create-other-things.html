@@ -51,7 +51,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 @media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
 </head>
 <body>
-<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html" aria-current="page">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Create everything else</h1><p class="lede">The smaller things you can add: a component, a layout for one role, a flag, a permission, a preview, an environment.</p></div></header>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-native-page.html">A native page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html" aria-current="page">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Create everything else</h1><p class="lede">The smaller things you can add: a component, a layout for one role, a flag, a permission, a preview, an environment.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">A component</a></li><li><a href="#s2">A layout for one role</a></li><li><a href="#s3">A flag</a></li><li><a href="#s4">A permission</a></li><li><a href="#s5">A test person or business</a></li><li><a href="#s6">A preview</a></li><li><a href="#s7">An environment</a></li><li><a href="#s8">A core component, or a platform change</a></li></ol>
 <section id="s1"><h2>1. A component</h2><p>Use the core components first. <strong>Studio → Components</strong> lists them. When a page needs something they cannot draw, a team adds its own.</p>
@@ -65,7 +65,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 </thead>
 <tbody><tr>
 <td>1. The contract</td>
-<td><code>sdk/contracts/&lt;team&gt;/&lt;Name&gt;.v1.json</code></td>
+<td><code>platform-sdk/contracts/&lt;team&gt;/&lt;Name&gt;.v1.json</code></td>
 <td>Which props it takes, an example, and the fallback older apps draw</td>
 </tr>
 <tr>
@@ -95,7 +95,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 </tr>
 </tbody></table></div>
 <p><code>vehicles.VinCard</code> is the example to copy:</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/contracts/vehicles/VinCard.v1.json#L1-L19">sdk/contracts/vehicles/VinCard.v1.json</a><span>lines 1–19</span></figcaption><pre><span class="ln">   1</span> {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/contracts/vehicles/VinCard.v1.json#L1-L19">platform-sdk/contracts/vehicles/VinCard.v1.json</a><span>lines 1–19</span></figcaption><pre><span class="ln">   1</span> {
 <span class="ln">   2</span>   "id": "vehicles.VinCard.v1",
 <span class="ln">   3</span>   "description": "A card for one vehicle: its VIN set in a plate-like box, with the year, make and model.",
 <span class="ln">   4</span>   "since": "1.1.0",
@@ -117,7 +117,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/domains/vehicles/VinCard.tsx#L1-L17">web/src/domains/vehicles/VinCard.tsx</a><span>lines 1–17</span></figcaption><pre><span class="ln">   1</span> 'use client';
 <span class="ln">   2</span> import type { VehiclesVinCardV1Props } from '@garage/contracts/props';
 <span class="ln">   3</span> 
-<span class="ln">   4</span> // Owned by the vehicles team (see CODEOWNERS). Its contract is sdk/contracts/vehicles/VinCard.v1.json: the props
+<span class="ln">   4</span> // Owned by the vehicles team (see CODEOWNERS). Its contract is platform-sdk/contracts/vehicles/VinCard.v1.json: the props
 <span class="ln">   5</span> // type comes from it, and an app without this component draws the fallback the contract names.
 <span class="ln">   6</span> // The website draws it with the same Tailwind tokens as every core component.
 <span class="ln">   7</span> export function VinCard({ props }: { props: VehiclesVinCardV1Props }) {
@@ -149,7 +149,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 </section>
 <section id="s4"><h2>4. A permission</h2><p>A permission is a word such as <code>fuel:read</code>. It is checked in three places: the page (<code>permission</code>), the graph (<code>requirePermission</code>) and the service (<code>needs</code>).</p>
 <p>Which roles hold it is in the team&#39;s folder:</p>
-<figure class="code"><figcaption><b>domain-fuel/deploy/permissions.json</b></figcaption><pre>{ "manager": ["fuel:read"], "driver": ["fuel:read"] }</pre></figure>
+<figure class="code"><figcaption><b>domain-fuel/deploy/permissions.json</b></figcaption><pre>{
+  "manager": ["fuel:read", "fuel:log", "fuel:manage"],
+  "driver": ["fuel:read", "fuel:log"]
+}</pre></figure>
 <p>That file feeds the local sign-in stand-in. In production the identity provider decides, so this becomes a request to the people who run it. After changing it, run <code>up</code> again. The stand-in restarts, so everyone signs in again.</p>
 </section>
 <section id="s5"><h2>5. A test person or business</h2><p>The local people are in <code>graph/apps/identity-stub/src/people.ts</code>. Copy a line and change <code>id</code>, <code>name</code>, <code>tenant</code> and <code>role</code>. A new <code>tenant</code> is a new business. It starts with no data, because every service stores and reads by business. Then run <code>node scripts/stack.mjs build graph</code> and <code>up</code>. This was not run for this guide.</p>
@@ -176,12 +179,12 @@ npx garage rollback upkeep.history --env prod</pre></figure>
 </thead>
 <tbody><tr>
 <td>A core component</td>
-<td><code>sdk/packages/components-web</code>, <code>components-native</code>, <code>sdk/contracts/core</code></td>
+<td><code>platform-sdk/packages/components-web</code>, <code>components-native</code>, <code>platform-sdk/contracts/core</code></td>
 <td>New package versions, then an app release</td>
 </tr>
 <tr>
 <td>A value format, such as a new date style</td>
-<td><code>sdk/packages/screen-schema</code></td>
+<td><code>platform-sdk/packages/screen-schema</code></td>
 <td>A screen service release. No app release</td>
 </tr>
 <tr>
@@ -191,7 +194,7 @@ npx garage rollback upkeep.history --env prod</pre></figure>
 </tr>
 <tr>
 <td>A check on every page</td>
-<td><code>sdk/packages/screen-schema/src/check.ts</code></td>
+<td><code>platform-sdk/packages/screen-schema/src/check.ts</code></td>
 <td>The <code>garage</code> command and the screen service</td>
 </tr>
 </tbody></table></div>

@@ -10,6 +10,7 @@ Open these in a browser.
 | --- | --- |
 | [Create something new](create.html) | You are not sure what you need: a page, a field, a service, a module or a profile |
 | [A new page](create-a-page.html) | From data that exists, or when a field or service has to be added first |
+| [A native page](create-a-native-page.html) | Written by hand in the app, for what a page file cannot say. The example has a map and a four-step form |
 | [An API or a service](create-a-service.html) | A new field on a team's service, or a whole new team |
 | [A module](create-a-module.html) | A group of pages with its own menu links |
 | [An app profile](create-an-app-profile.html) | An app or a customer that sees a different set of pages |
@@ -49,7 +50,9 @@ Short, narrated by a computer voice, with the words on screen. If the browser do
 | [Creating something new](videos/4-create.mp4) | 3:34 | A page, a field, a service, a module, an app profile |
 | [Decisions, and going large](videos/5-decisions-and-scale.mp4) | 3:46 | Pros and cons, and what to change for many teams |
 
-The fuel, reports, History and garage-shop examples in the videos, guides and decks are not in this repo: they show what you would make.
+The reports, History and garage-shop examples in the videos, guides and decks are not in this repo: they show what you would make.
+
+**Fuel is different.** The deck and the video about creating things make a small practice service called `fuel`. This repo now has a real, larger one in `domain-fuel`. To follow along, use another name, such as `tolls`, as the guide does.
 
 ## Everything else
 

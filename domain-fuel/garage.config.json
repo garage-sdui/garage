@@ -1,0 +1,17 @@
+{
+  "team": "team-fuel",
+  "modules": [
+    "module.json"
+  ],
+  "screens": "screens",
+  "graph": {
+    "name": "fuel",
+    "schema": "graph/schema.graphql",
+    "url": "http://fuel-graph:5800/graphql"
+  },
+  "environments": {
+    "dev": "http://127.0.0.1:5410",
+    "staging": "http://127.0.0.1:5411",
+    "prod": "http://127.0.0.1:5412"
+  }
+}

@@ -43,7 +43,7 @@ describe('the certificate the builds are given', () => {
 // Every build that downloads must take the certificate, in the repos here and in the ones the scaffolder makes.
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const folders = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name !== 'node_modules').map((e) => join(dir, e.name)) : []);
-const places = [...folders(root), ...folders(join(root, 'sdk', 'packages', 'create-garage-domain', 'templates'))];
+const places = [...folders(root), ...folders(join(root, 'platform-sdk', 'packages', 'create-garage-domain', 'templates'))];
 const downloads = /\b(npm ci|npm install|pnpm install|apk add|mvn )/;
 
 describe('every image that downloads', () => {

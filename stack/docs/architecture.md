@@ -8,7 +8,7 @@ owner and its own way of shipping, and nothing shared except published packages 
 
 | Repo | What it is | Owner | Ships as |
 |---|---|---|---|
-| `sdk` | The shared packages: page schema, renderer, web and phone components, design tokens, the kit for writing a subgraph, the registry library, the `garage` command, the domain scaffolder | Platform SDK team | npm packages (versioned with changesets) |
+| `platform-sdk` | The shared packages: page schema, renderer, web and phone components, design tokens, the kit for writing a subgraph, the registry library, the `garage` command, the domain scaffolder | Platform SDK team | npm packages (versioned with changesets) |
 | `graph` | Our gateway, Apollo Router, the **subgraph registry**, the identity stand-in, feature flags | Platform / API team | Docker images (`graph`, `router`) |
 | `screens` | The screen service (a subgraph named `platform`), the screen registry, the Studio | Platform services team | Docker image (`screens`) |
 | `web` | The Next.js app | Experience team | Vercel project (Docker image for local use) |
@@ -16,11 +16,12 @@ owner and its own way of shipping, and nothing shared except published packages 
 | `domain-vehicles` | Vehicles and drivers: a **Spring Boot service that is itself the subgraph**, its screens | Vehicles team | Docker images (`vehicles`, `vehicles-publish`) |
 | `domain-upkeep` | Upkeep: a **Node subgraph** in front of a Node service (the adapter pattern) | Upkeep team | Docker image (`upkeep`) |
 | `domain-parts` | Made with `npm create garage-domain parts`, to show a team joining | Parts team | Docker image (`parts`) |
+| `domain-fuel` | Fuel: a Node subgraph and service with its own database and an outside service (OpenStreetMap). Its page `fuel.log` is server-driven on the phone and [written by hand](create-a-native-page.html) on the website | Fuel team | Docker image (`fuel`) |
 | `stack` | Runs all of it on one computer from the images; the cross-repo tests; these docs. No product code | Everyone | Not shipped |
 
 No repo imports another. They meet in three places only:
 
-1. **npm packages** from `sdk`, installed from the registry.
+1. **npm packages** from `platform-sdk`, installed from the registry.
 2. **The graph**: every subgraph is published to the subgraph registry; the gateway reads the combined graph.
 3. **HTTP calls with tokens**: apps call the gateway; the gateway calls the Router; the Router calls subgraphs.
 
@@ -39,7 +40,8 @@ No repo imports another. They meet in three places only:
           ├────────────────►│
           ├──► vehicles   (Spring Boot, Java: the subgraph and the service are one)  ──► its own DynamoDB
           ├──► upkeep-graph (Node) ──► upkeep-service (Node) ──► its own DynamoDB
-          └──► parts-graph  (Node) ──► parts-service (Node)
+          ├──► parts-graph  (Node) ──► parts-service (Node)
+          └──► fuel-graph   (Node) ──► fuel-service (Node) ──► its own DynamoDB, and OpenStreetMap
 ```
 
 One page is two trips through the gateway: first the screen (which holds the page's stored query), then the

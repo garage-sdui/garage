@@ -1,0 +1,38 @@
+{
+  "name": "domain-fuel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit && garage lint && garage check",
+    "test": "vitest run",
+    "publish:local": "garage publish",
+    "page:new": "node scripts/page-new.mjs",
+    "start:service": "node dist/service/src/server.js",
+    "start:graph": "node dist/graph/src/server.js",
+    "image": "node scripts/image.mjs",
+    "graph:check": "garage check --remote",
+    "docker:dev": "node ../stack/scripts/stack.mjs dev domain-fuel",
+    "docker:debug": "node ../stack/scripts/stack.mjs debug domain-fuel"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1191.0",
+    "@aws-sdk/lib-dynamodb": "^3.1191.0",
+    "@garage/cli": "^0.9.0",
+    "@garage/screen-schema": "^0.6.0",
+    "@garage/subgraph-kit": "^0.1.2",
+    "dataloader": "^2.2.3",
+    "express": "^5.1.0",
+    "graphql": "^17.0.0",
+    "pino": "^9.9.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "ajv": "^8.20.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.0"
+  }
+}

@@ -16,6 +16,8 @@ flowchart LR
   router --> vehicles["Vehicles<br/>Spring Boot"]
   router --> upkeep["Upkeep<br/>Node"]
   router --> parts["Parts<br/>Node"]
+  router --> fuel["Fuel<br/>Node"]
+  fuel -. "stations" .-> osm["OpenStreetMap"]
   screens -. "the screen's own query" .-> gw
   screens --> reg[("Screen registry<br/>DynamoDB")]
   gw -. "joined schema" .-> sub["Subgraph registry :5405"]
@@ -44,7 +46,7 @@ flowchart LR
 
 | Folder | What it holds |
 | --- | --- |
-| `sdk` | Shared packages: screen schema, contracts, renderer, components, registry, the `garage` command, the team scaffolder |
+| `platform-sdk` | Shared packages: screen schema, contracts, renderer, components, registry, the `garage` command, the team scaffolder |
 | `graph` | Gateway, Apollo Router, subgraph registry, sign-in stand-in, feature flags |
 | `screens` | Screen service and Studio |
 | `web` | Next.js app |
@@ -52,6 +54,7 @@ flowchart LR
 | `domain-vehicles` | Vehicles team: a Spring Boot service that is itself the subgraph, and its screens |
 | `domain-upkeep` | Upkeep team: Node subgraph and service, screens |
 | `domain-parts` | A team made with the scaffolder |
+| `domain-fuel` | Fuel team: fill-ups with their own database, stations from OpenStreetMap, and a page written by hand in `web` with a map and steps |
 | `stack` | Runs everything on one computer, tests across folders, documents |
 
 ## Run it

@@ -27,12 +27,12 @@ Apollo's courses may ask for a free Apollo account for some steps. Garage itself
 | --- | --- |
 | [GraphQL basics](#graphql-basics) | the public schema, [`stack/local/playground.mjs`](../local/playground.mjs) |
 | [Federated GraphQL](#federated-graphql) | [`graph/apps/subgraphs`](../../graph/apps/subgraphs), [`graph/apps/router`](../../graph/apps/router), each `domain-*/graph/schema.graphql` |
-| [Server-driven UI](#server-driven-ui) | screens in [`screens/`](../../screens), the renderer in [`sdk/packages/renderer`](../../sdk/packages/renderer) |
+| [Server-driven UI](#server-driven-ui) | screens in [`screens/`](../../screens), the renderer in [`platform-sdk/packages/renderer`](../../platform-sdk/packages/renderer) |
 | [Backend for frontend](#backend-for-frontend) | the screen service, [`graph/apps/gateway`](../../graph/apps/gateway) |
 | [Web and phone apps](#web-and-phone-apps) | [`web/`](../../web), [`mobile/`](../../mobile), [`screens/apps/studio`](../../screens/apps/studio) |
-| [Monorepos and packages](#monorepos-and-packages) | [`sdk/`](../../sdk), `pnpm-workspace.yaml`, the package registry on port 4873 |
+| [Monorepos and packages](#monorepos-and-packages) | [`platform-sdk/`](../../platform-sdk), `pnpm-workspace.yaml`, the package registry on port 4873 |
 | [Docker Compose](#docker-compose) | [`stack/compose`](../compose), [`stack/scripts/stack.mjs`](../scripts/stack.mjs) |
-| [DynamoDB](#dynamodb) | [`sdk/packages/registry`](../../sdk/packages/registry), [`domain-upkeep/service`](../../domain-upkeep/service) |
+| [DynamoDB](#dynamodb) | [`platform-sdk/packages/registry`](../../platform-sdk/packages/registry), [`domain-upkeep/service`](../../domain-upkeep/service) |
 | [Tracing](#tracing) | Jaeger on port 16686, `traceparent` in the gateway |
 | [Sign-in tokens](#sign-in-tokens) | [`graph/apps/identity-stub`](../../graph/apps/identity-stub) |
 | [Feature flags](#feature-flags) | [`graph/apps/flags`](../../graph/apps/flags) |
@@ -99,9 +99,9 @@ Watch:
 
 - [Learn Next.js](https://nextjs.org/learn): the official course, and the [App Router documentation](https://nextjs.org/docs/app) (the `app/` folders in `web` and the studio).
 - [Create your first app](https://docs.expo.dev/tutorial/create-your-first-app/) and [Expo Router](https://docs.expo.dev/router/introduction/) (Expo): the phone app.
-- [Work with monorepos](https://docs.expo.dev/guides/monorepos/) (Expo): why the phone app can use packages from `sdk/`.
+- [Work with monorepos](https://docs.expo.dev/guides/monorepos/) (Expo): why the phone app can use packages from `platform-sdk/`.
 - [Tailwind CSS documentation](https://tailwindcss.com/docs) and [Zod](https://zod.dev) (the checks on screen files).
-- [Design Tokens Community Group](https://www.designtokens.org/): the idea behind [`sdk/packages/design-tokens`](../../sdk/packages/design-tokens).
+- [Design Tokens Community Group](https://www.designtokens.org/): the idea behind [`platform-sdk/packages/design-tokens`](../../platform-sdk/packages/design-tokens).
 
 Watch:
 

@@ -201,7 +201,7 @@ export function registryApi(deps: Deps, registry: Registry, jwksUrl: string, log
     const modules = await registry.docs<{ id: string; flags: string[] }>('module');
     return modules.flatMap((m) => m.body.flags.map((key) => ({ key, module: m.id })));
   }));
-  // The components teams own are the contracts this service was built with (sdk/contracts/<team>/), not something a
+  // The components teams own are the contracts this service was built with (platform-sdk/contracts/<team>/), not something a
   // team publishes: one list, each component once, under the module named like its namespace.
   router.get('/components', handle(async () => loadContracts().filter((c) => !c.id.startsWith('core.')).map((c) => ({ id: c.id, type: shortType(c.id), description: c.description, since: c.since ?? '1.0.0', module: c.id.split('.')[0]!, props: c.props, example: c.example, fallback: c.fallback }))));
   router.get('/history/:kind/:id', handle(async (req) => registry.docHistory(String(req.params.kind) as never, String(req.params.id))));

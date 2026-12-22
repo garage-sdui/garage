@@ -51,7 +51,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 @media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
 </head>
 <body>
-<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html" aria-current="page">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Create an API or a service</h1><p class="lede">Two jobs: add a field to a service that exists, or make a new team&#39;s service. Start with the first if a team already owns the data.</p></div></header>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-native-page.html">A native page</a><a href="create-a-service.html" aria-current="page">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Create an API or a service</h1><p class="lede">Two jobs: add a field to a service that exists, or make a new team&#39;s service. Start with the first if a team already owns the data.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">Which one do you need?</a></li><li><a href="#s2">Add an API to a service that exists</a></li><li><a href="#s3">Make a new service</a></li><li><a href="#s4">Node or Java?</a></li><li><a href="#s5">Rules that save trouble later</a></li></ol>
 <section id="s1"><h2>1. Which one do you need?</h2><div class="tw"><table>
@@ -115,85 +115,85 @@ npx garage check --remote</pre></figure>
 <h3>An API that saves something</h3>
 <p>Add a <code>Mutation</code> field with an <code>input</code> type, and return <code>problems: [Problem!]!</code> beside the result, as <code>requestService</code> does. A mistake a person can fix is a <code>problem</code>, not an error. Pass on <code>ctx.idempotencyKey</code>, so a double press saves once.</p>
 </section>
-<section id="s3"><h2>3. Make a new service</h2><p>The example is <code>fuel</code>: fill-ups for a vehicle, owned by a new team.</p>
+<section id="s3"><h2>3. Make a new service</h2><p>The example is <code>tolls</code>: the road tolls a vehicle paid, owned by a new team.</p>
 <h3>Step 1: make the folder</h3>
 <p>With the stack running, so the local package registry answers:</p>
-<figure class="code"><figcaption><b>in garage</b></figcaption><pre>npm create garage-domain@latest fuel --registry=http://localhost:4873</pre></figure>
+<figure class="code"><figcaption><b>in garage</b></figcaption><pre>npm create garage-domain@latest tolls --registry=http://localhost:4873</pre></figure>
 <p>Add <code>-- --spring</code> for a Java service that is its own subgraph. You get:</p>
-<div class="flow">domain-fuel/
+<div class="flow">domain-tolls/
   service/src/server.ts      the data and the rules (REST, private to the team)
   graph/schema.graphql       what the team adds to the graph
   graph/src/server.ts        the resolvers
   contracts/                 the service's OpenAPI file, checked by the tests
-  screens/fuel.home.json     a first page
+  screens/tolls.home.json     a first page
   module.json                its pages and menu links
   deploy/compose.yml         how it runs; the stack finds it by itself
-  deploy/permissions.json    who gets fuel:read</div>
+  deploy/permissions.json    who gets tolls:read</div>
 <div class="warn"><p><strong>Do not leave out <code>--registry</code>.</strong> The scaffolder is not on the public npm registry. Without it the command answers <code>404 Not Found</code>.</p>
 </div>
 <h3>Step 2: put your own data in the schema</h3>
-<p>The folder starts with a made-up type, <code>FuelItem</code>, and a query, <code>fuelItems</code>. Both carry the service&#39;s name, so they join the graph as they are, and you can publish first and change them later.</p>
+<p>The folder starts with a made-up type, <code>TollsItem</code>, and a query, <code>tollsItems</code>. Both carry the service&#39;s name, so they join the graph as they are, and you can publish first and change them later.</p>
 <p>Keep that habit for your own types and queries. A name in the graph belongs to one team, and a second team that uses it is refused:</p>
-<figure class="code"><figcaption><b>npm run check:remote, when another team has the name</b></figcaption><pre>✗ schema "fuel": This schema does not join the other teams' schemas.
+<figure class="code"><figcaption><b>npm run check:remote, when another team has the name</b></figcaption><pre>✗ schema "tolls": This schema does not join the other teams' schemas.
   - Non-shareable field "Query.items" is resolved from multiple subgraphs …</pre></figure>
 <p>This is the whole schema of the example:</p>
 <figure class="code"><figcaption><b>graph/schema.graphql</b></figcaption><pre>extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key"])
 
-type FuelLog {
+type Toll {
   id: ID!
   vehicleId: ID!
-  filledOn: String!
-  gallons: Float!
+  paidOn: String!
+  road: String!
   cost: Float!
 }
 
-type FuelLogPage {
-  rows: [FuelLog!]!
+type TollPage {
+  rows: [Toll!]!
   next: String
 }
 
-"Another team's type: we add the fuel bought for a vehicle."
+"Another team's type: we add the tolls paid for a vehicle."
 type Vehicle @key(fields: "id") {
   id: ID!
-  fuelLogs(first: Int!): [FuelLog!]
+  tolls(first: Int!): [Toll!]
 }
 
 type Query {
-  fuelLogs(first: Int!, after: String): FuelLogPage!
+  tolls(first: Int!, after: String): TollPage!
 }</pre></figure>
 <h3>Step 3: answer the fields</h3>
 <figure class="code"><figcaption><b>graph/src/server.ts, the resolvers</b></figcaption><pre>Query: {
-  fuelLogs: async (_: unknown, a: { first: number; after?: string }, ctx: BaseContext) =&gt; {
-    requirePermission(ctx, 'fuel:read');
+  tolls: async (_: unknown, a: { first: number; after?: string }, ctx: BaseContext) =&gt; {
+    requirePermission(ctx, 'tolls:read');
     return ask(ctx, '/logs', { first: Math.min(Math.max(a.first, 1), 50), after: a.after });
   },
 },
 Vehicle: {
   __resolveReference: (ref: { id: string }) =&gt; ref,
-  fuelLogs: async (v: { id: string }, a: { first: number }, ctx: BaseContext) =&gt; {
-    requirePermission(ctx, 'fuel:read');
+  tolls: async (v: { id: string }, a: { first: number }, ctx: BaseContext) =&gt; {
+    requirePermission(ctx, 'tolls:read');
     return (await ask&lt;{ rows: unknown[] }&gt;(ctx, '/logs', { vehicleId: v.id, first: Math.min(Math.max(a.first, 1), 50) })).rows;
   },
 },</pre></figure>
-<p>Then change <code>/items</code> to <code>/logs</code> in <code>service/src/server.ts</code>, in its test and in its contract, describe the new row in the contract, and point <code>screens/fuel.home.json</code> at <code>fuelLogs</code>. The starter keeps its rows in the source file; replace them with your own store.</p>
+<p>Then change <code>/items</code> to <code>/logs</code> in <code>service/src/server.ts</code>, in its test and in its contract, describe the new row in the contract, and point <code>screens/tolls.home.json</code> at <code>tolls</code>. The starter keeps its rows in the source file; replace them with your own store.</p>
 <h3>Step 4: build it, then start it</h3>
-<figure class="code"><figcaption><b>in garage</b></figcaption><pre>(cd domain-fuel &amp;&amp; npm install &amp;&amp; npm run check &amp;&amp; npm test)
+<figure class="code"><figcaption><b>in garage</b></figcaption><pre>(cd domain-tolls &amp;&amp; npm install &amp;&amp; npm run check &amp;&amp; npm test)
 cd stack
-node scripts/stack.mjs build domain-fuel
+node scripts/stack.mjs build domain-tolls
 node scripts/stack.mjs up</pre></figure>
 <p><code>up</code> works on a stack that is already running: it starts what is new and keeps your data. A new team brings new permissions, so the sign-in stand-in restarts too, and anyone who was signed in signs in again.</p>
 <h3>Step 5: show it in an app</h3>
-<p>The page is published, but no app lists the module yet. Add <code>fuel</code> to a profile: <a href="create-an-app-profile.html#s3">An app profile, section 3</a>.</p>
+<p>The page is published, but no app lists the module yet. Add <code>tolls</code> to a profile: <a href="create-an-app-profile.html#s3">An app profile, section 3</a>.</p>
 <h3>What you have now</h3>
 <p>One question, three teams, and no code changed in any other folder:</p>
-<figure class="code"><figcaption><b>question and answer, as Dana</b></figcaption><pre>{ vehicle(id: "v1") { name openRequests fuelLogs(first: 5) { filledOn gallons cost } } }
+<figure class="code"><figcaption><b>question and answer, as Dana</b></figcaption><pre>{ vehicle(id: "v1") { name openRequests tolls(first: 5) { paidOn road cost } } }
 
 { "data": { "vehicle": {
   "name": "2013 Ford F-150",
   "openRequests": 0,
-  "fuelLogs": [
-    { "filledOn": "2026-12-02", "gallons": 18.4, "cost": 61.2 },
-    { "filledOn": "2026-12-14", "gallons": 17.1, "cost": 57.6 } ] } } }</pre></figure>
+  "tolls": [
+    { "paidOn": "2026-12-02", "road": "SH 130", "cost": 4.1 },
+    { "paidOn": "2026-12-14", "road": "SH 45", "cost": 2.6 } ] } } }</pre></figure>
 <p>Priya, from another business, asks the same service and gets only her business&#39;s rows.</p>
 </section>
 <section id="s4"><h2>4. Node or Java?</h2><div class="tw"><table>
@@ -221,13 +221,14 @@ node scripts/stack.mjs up</pre></figure>
 </tr>
 <tr>
 <td>Example</td>
-<td><code>domain-upkeep</code>, <code>domain-parts</code></td>
+<td><code>domain-upkeep</code>, <code>domain-parts</code>, <code>domain-fuel</code></td>
 <td><code>domain-vehicles</code></td>
 </tr>
 </tbody></table></div>
 </section>
 <section id="s5"><h2>5. Rules that save trouble later</h2><ul>
 <li><strong>Only add.</strong> The registry refuses a schema that removes or renames a field. Mark it <code>@deprecated</code>, and remove it when nothing uses it.</li>
+<li><strong>Look at <code>domain-fuel</code> for a finished one</strong>, with its own database, an outside service and a store that works without Docker.</li>
 <li><strong>Leave <code>!</code> off a field that can fail.</strong> When a required field fails, everything around it is emptied too.</li>
 <li><strong>Give every list a limit</strong> (<code>first</code>), and cap it in the service.</li>
 <li><strong>Never call another team&#39;s service.</strong> Ask the graph.</li>

@@ -7,8 +7,8 @@ says how the pieces are released, what to expect, and what keeps them from drift
 
 | Thing | How it is released | Who consumes it |
 |---|---|---|
-| `sdk` packages | `pnpm changeset` in the change; `pnpm version` writes versions and changelogs; `pnpm release` builds and publishes to the npm registry | every other repo, by a version range in its package.json |
-| Domain components | code in `src/domains/<team>/` of `web` and `mobile` (a pull request there, owned by the team); the contract in `sdk/contracts/<team>/` | the apps; the screen service and Studio read the contract |
+| `platform-sdk` packages | `pnpm changeset` in the change; `pnpm version` writes versions and changelogs; `pnpm release` builds and publishes to the npm registry | every other repo, by a version range in its package.json |
+| Domain components | code in `src/domains/<team>/` of `web` and `mobile` (a pull request there, owned by the team); the contract in `platform-sdk/contracts/<team>/` | the apps; the screen service and Studio read the contract |
 | `graph`, `screens`, domains | `npm run image` builds and pushes an image; the deploy pipeline runs it | the environment |
 | `web` | a Vercel deploy of the repo | people |
 | `mobile` | an EAS build, then the app stores; the browser build is an image | people |
@@ -18,7 +18,7 @@ command, a new component); a patch never does. Repos that install a package use 
 
 ## Keeping the repos together
 
-- **A dependency bot** (Renovate or Dependabot) opens a pull request in each repo when `sdk` releases, so the
+- **A dependency bot** (Renovate or Dependabot) opens a pull request in each repo when `platform-sdk` releases, so the
   SDK version does not drift. Group the `@garage/*` packages into one pull request per repo.
 - **Contracts, not code, between repos**: the graph, each team's OpenAPI file (Node teams), events. The
   `garage lint` check fails a team repo that imports another team's code or a platform package it is not allowed.
@@ -32,12 +32,12 @@ command, a new component); a patch never does. Repos that install a package use 
 
 A new component used by a page crosses four repos:
 
-1. `sdk`: add the component, add a changeset, release (`pnpm release`, about a minute).
+1. `platform-sdk`: add the component, add a changeset, release (`pnpm release`, about a minute).
 2. `web` and `mobile`: bump `@garage/components-web` / `components-native` (the bot's pull request), build.
 3. A domain repo (or the Studio): publish a screen that uses it, with a fallback for older apps.
 4. The apps ship (Vercel deploy: minutes; the phone app: a store review).
 
-A team's own component is smaller: a contract in `sdk/contracts/<team>/` (no release needed to publish a screen that
+A team's own component is smaller: a contract in `platform-sdk/contracts/<team>/` (no release needed to publish a screen that
 uses it, once the contracts package is released), and the code in `web` and `mobile` under `src/domains/<team>/`, a
 pull request in repos where the team owns that folder. Nothing waits for another team to review it.
 

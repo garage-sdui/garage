@@ -7,6 +7,9 @@
 /src/domains/upkeep/ @garage-sdui/upkeep
 /src/domains/parts/ @garage-sdui/parts
 
+# A native page belongs to the team whose page it is.
+/app/fuel/ @garage-sdui/fuel
+
 # Where the app is hosted, and what it may call.
 /vercel.json @garage-sdui/web @garage-sdui/platform
 

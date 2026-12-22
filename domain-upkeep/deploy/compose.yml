@@ -26,7 +26,8 @@ services:
     ports: ["127.0.0.1:5610:5610"]
     networks: [upkeep-private]
     depends_on: { upkeep-db: { condition: service_started } }
-    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5610/health", interval: 4s, start_period: 10s }
+    # It waits for its database first, which is slow when the whole stack starts at once.
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5610/health", interval: 4s, start_period: 90s }
 
   upkeep-graph:
     <<: *image

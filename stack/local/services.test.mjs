@@ -16,13 +16,13 @@ const by = (name) => services.find((s) => s.name === name);
 describe('what runs without Docker', () => {
   it('is every service of the compose files, but the databases, the trace viewer and the other environments', () => {
     assert.deepEqual(services.map((s) => s.name).sort(), [
-      'flags', 'gateway', 'identity', 'mobile-web', 'parts-graph', 'parts-publish', 'parts-service', 'router', 'screens', 'seed', 'studio', 'subgraphs',
+      'flags', 'fuel-graph', 'fuel-publish', 'fuel-service', 'gateway', 'identity', 'mobile-web', 'parts-graph', 'parts-publish', 'parts-service', 'router', 'screens', 'seed', 'studio', 'subgraphs',
       'upkeep-graph', 'upkeep-publish', 'upkeep-service', 'vehicles', 'vehicles-publish', 'web',
     ]);
   });
 
   it('runs once what Docker runs once', () => {
-    assert.deepEqual(services.filter((s) => s.once).map((s) => s.name).sort(), ['parts-publish', 'seed', 'upkeep-publish', 'vehicles-publish']);
+    assert.deepEqual(services.filter((s) => s.once).map((s) => s.name).sort(), ['fuel-publish', 'parts-publish', 'seed', 'upkeep-publish', 'vehicles-publish']);
   });
 
   it('keeps no name or path that only exists inside Docker', () => {
@@ -47,6 +47,8 @@ describe('what runs without Docker', () => {
     assert.equal(by('router').env.ROUTER_SUPERGRAPH_FILE, join(data, 'supergraph.graphql'));
     assert.equal(by('upkeep-service').env.UPKEEP_STORE, 'memory');
     assert.equal(by('upkeep-service').env.DYNAMO_ENDPOINT, undefined);
+    assert.equal(by('fuel-service').env.FUEL_STORE, 'memory');
+    assert.equal(by('fuel-service').env.DYNAMO_ENDPOINT, undefined);
     assert.match(by('vehicles').env.SPRING_PROFILES_ACTIVE, /memory/);
     assert.equal(by('vehicles').env.DYNAMO_ENDPOINT, undefined);
   });

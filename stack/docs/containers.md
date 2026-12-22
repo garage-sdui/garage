@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `dynamodb` | 5440 | DynamoDB Local: the subgraph registry's table (`garage-graph`) and the screen registry's (`garage-registry`) |
 | `jaeger` | 16686 | Traces, in memory |
-| `garage-infra-npm-registry-1` | 4873 | Local npm registry (Verdaccio), where `sdk` packages are published |
+| `garage-infra-npm-registry-1` | 4873 | Local npm registry (Verdaccio), where `platform-sdk` packages are published |
 | `garage-infra-image-registry-1` | 5001 | Local image registry |
 
 ## graph
@@ -45,6 +45,7 @@
 | `vehicles-db` | 5520 | Its own DynamoDB |
 | `upkeep-graph`, `upkeep-service`, `upkeep-db` | 5600, 5610, 5620 | Node subgraph, Node service, database |
 | `parts-graph`, `parts-service` | 5700, 5710 | Node subgraph and service |
+| `fuel-graph`, `fuel-service`, `fuel-db` | 5800, 5810, 5820 | Node subgraph, Node service (which also asks OpenStreetMap for stations), database |
 | `*-publish` | none | A job per team: sends schema, module and screens, then ends |
 
 A team's service is on its own private network with its own subgraph, so another team's containers cannot call it. The ports are published so you can look; a real deployment would not.

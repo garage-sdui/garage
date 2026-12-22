@@ -16,6 +16,8 @@ flowchart LR
   router --> vehicles["Vehicles<br/>Spring Boot"]
   router --> upkeep["Upkeep<br/>Node"]
   router --> parts["Parts<br/>Node"]
+  router --> fuel["Fuel<br/>Node"]
+  fuel -. "stations" .-> osm["OpenStreetMap"]
   screens -. "the screen's own query" .-> gw
   screens --> reg[("Screen registry<br/>DynamoDB")]
   gw -. "joined schema" .-> sub["Subgraph registry :5405"]
@@ -44,7 +46,7 @@ flowchart LR
 
 | Folder | What it holds |
 | --- | --- |
-| `sdk` | Shared packages: screen schema, contracts, renderer, components, registry, the `garage` command, the team scaffolder |
+| `platform-sdk` | Shared packages: screen schema, contracts, renderer, components, registry, the `garage` command, the team scaffolder |
 | `graph` | Gateway, Apollo Router, subgraph registry, sign-in stand-in, feature flags |
 | `screens` | Screen service and Studio |
 | `web` | Next.js app |
@@ -52,6 +54,7 @@ flowchart LR
 | `domain-vehicles` | Vehicles team: a Spring Boot service that is itself the subgraph, and its screens |
 | `domain-upkeep` | Upkeep team: Node subgraph and service, screens |
 | `domain-parts` | A team made with the scaffolder |
+| `domain-fuel` | Fuel team: fill-ups with their own database, stations from OpenStreetMap, and a page written by hand in `web` with a map and steps |
 | `stack` | Runs everything on one computer, tests across folders, documents |
 
 ## Run it
@@ -219,6 +222,7 @@ All documents are listed in [stack/docs/README.md](stack/docs/README.md). Open t
 | --- | --- |
 | Understand it in four minutes | The video [One page, end to end](stack/docs/videos/1-one-page.mp4), one of five |
 | Get answers to common questions | `stack/docs/questions.html` |
+| See a page written by hand: a map and a step-by-step form | Sign in as Dana, open **Log fuel**; how it is made: `stack/docs/create-a-native-page.html` |
 | Add a page, an API, a service, a module or an app | `stack/docs/create.html` |
 | Understand the graph | `stack/docs/federation.html` |
 | See why it is built this way, and what large scale needs | `stack/docs/decisions.html`, `stack/docs/large-scale.html` |

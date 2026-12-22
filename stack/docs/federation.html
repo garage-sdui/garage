@@ -51,7 +51,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 @media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
 </head>
 <body>
-<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html" aria-current="page">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Federation: many schemas, one graph</h1><p class="lede">Each team publishes its own GraphQL schema. Federation joins them, so an app asks one question and never learns which team answered which field.</p></div></header>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-native-page.html">A native page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html" aria-current="page">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Federation: many schemas, one graph</h1><p class="lede">Each team publishes its own GraphQL schema. Federation joins them, so an app asks one question and never learns which team answered which field.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">The words</a></li><li><a href="#s2">One type, two teams</a></li><li><a href="#s3">The directives</a></li><li><a href="#s4">What composition produces</a></li><li><a href="#s5">How one query is answered</a></li><li><a href="#s6">What a subgraph must answer</a></li><li><a href="#s7">Publishing a schema safely</a></li><li><a href="#s8">Mistakes and what they look like</a></li><li><a href="#s9">More</a></li></ol>
 <section id="s1"><h2>1. The words</h2><div class="tw"><table>
@@ -180,13 +180,13 @@ platform schema ─┘    (refuses a
 </section>
 <section id="s5"><h2>5. How one query is answered</h2><p>An app asks:</p>
 <figure class="code"><figcaption><b>the question</b></figcaption><pre>query ($id: ID!) {
-  vehicle(id: $id) { name recalls(first: 1) { title } fuelLogs(first: 2) { cost } }
+  vehicle(id: $id) { name recalls(first: 1) { title } fuelLogs(first: 2) { total } }
 }</pre></figure>
-<p>This is the plan Apollo&#39;s query planner makes for it. (<code>fuel</code> is the example team from <a href="create-a-service.html#s3">Create an API or a service</a>; it is not in the repo.)</p>
+<p>This is the plan Apollo&#39;s query planner makes for it.</p>
 <div class="flow">Sequence
   1. Fetch  vehicles   vehicle(id: $id) { __typename id name make model year }
   2. Parallel
-       Fetch  fuel     … on Vehicle { __typename id }                  → fuelLogs(first: 2) { cost }
+       Fetch  fuel     … on Vehicle { __typename id }                  → fuelLogs(first: 2) { total }
        Fetch  upkeep   … on Vehicle { __typename id make model year }  → recalls(first: 1) { title }</div>
 <ul>
 <li>The app asked for <code>name</code> only. The planner added <code>make model year</code> because of <code>@requires</code>, and <code>__typename id</code> because of <code>@key</code>.</li>

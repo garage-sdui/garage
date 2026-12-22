@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const loopback = pathToFileURL(join(here, 'loopback.mjs')).href;
 
 export const repoNames = (workspace) => [
-  ...['sdk', 'graph', 'screens', 'web', 'mobile'],
+  ...['platform-sdk', 'graph', 'screens', 'web', 'mobile'],
   ...readdirSync(workspace).filter((d) => d.startsWith('domain-') && existsSync(join(workspace, d, 'package.json'))).sort(),
 ].filter((name) => existsSync(join(workspace, name)));
 
@@ -26,6 +26,9 @@ function permissions(workspace) {
   }
   return JSON.stringify(merged);
 }
+
+/** Services that can keep their data in memory when there is no DynamoDB, and the setting that says so. */
+const MEMORY = { 'upkeep-service': 'UPKEEP_STORE', 'fuel-service': 'FUEL_STORE' };
 
 const skipped = (name, service) => /^(amazon\/|jaegertracing\/)/.test(service.image ?? '') || service.profiles?.length || (name === 'dynamodb');
 
@@ -47,9 +50,9 @@ export function localServices({ workspace, data, env = process.env }) {
     for (const key of ['SUPERGRAPH_FILE', 'FLAGS_FILE']) if (set[key]) set[key] = join(data, set[key].slice(data.length + 1));
     if (name === 'identity') set.GARAGE_EXTRA_PERMISSIONS = permissions(workspace);
     if (set.DYNAMODB_TABLE) set.REGISTRY_FILE = join(data, `${set.DYNAMODB_TABLE}.json`);
-    if (set.DYNAMO_ENDPOINT && name === 'upkeep-service') set.UPKEEP_STORE = 'memory';
+    if (set.DYNAMO_ENDPOINT && MEMORY[name]) set[MEMORY[name]] = 'memory';
     const spring = existsSync(join(dir, 'pom.xml')) && !service.command;
-    if (set.DYNAMO_ENDPOINT && !spring && name !== 'upkeep-service') throw new Error(`${name} keeps its data in DynamoDB and has no store to use without one.`);
+    if (set.DYNAMO_ENDPOINT && !spring && !MEMORY[name]) throw new Error(`${name} keeps its data in DynamoDB and has no store to use without one.`);
     for (const key of ['DYNAMODB_TABLE', 'DYNAMODB_ENDPOINT', 'DYNAMO_ENDPOINT', 'OTEL_EXPORTER_OTLP_ENDPOINT']) delete set[key];
 
     const publish = String(service.command ?? '').includes('garage publish');

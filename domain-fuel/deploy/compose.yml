@@ -1,0 +1,55 @@
+# What this team runs. The stack repo includes every domain repo's deploy/compose.yml it finds next to it,
+# so joining the stack needs no change anywhere else.
+x-image: &image
+  image: localhost:5001/garage/fuel:${IMAGE_TAG:-dev}
+  pull_policy: missing
+  mem_limit: 256m
+
+services:
+  # This team's own DynamoDB (DynamoDB Local), apart from the platform's. Only this team's service uses it.
+  fuel-db:
+    restart: unless-stopped
+    mem_limit: 384m
+    image: amazon/dynamodb-local:3.3.2
+    user: root
+    working_dir: /home/dynamodblocal
+    command: -Xmx256m -jar DynamoDBLocal.jar -sharedDb -dbPath ./data
+    volumes: [fuel-db-data:/home/dynamodblocal/data]
+    ports: ["127.0.0.1:5820:8000"]
+    networks: [fuel-private]
+
+  fuel-service:
+    <<: *image
+    restart: unless-stopped
+    command: node dist/service/src/server.js
+    environment: { PORT: "5810", INTERNAL_SECRET: "${INTERNAL_SECRET:-local-internal-secret}", STATIONS_OFFLINE: "${STATIONS_OFFLINE:-0}", DYNAMO_ENDPOINT: "http://fuel-db:8000", AWS_REGION: us-east-1 }
+    ports: ["127.0.0.1:5810:5810"]
+    networks: [fuel-private]
+    depends_on: { fuel-db: { condition: service_started } }
+    # It waits for its database first, which is slow when the whole stack starts at once.
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5810/health", interval: 4s, start_period: 90s }
+
+  fuel-graph:
+    <<: *image
+    restart: unless-stopped
+    command: node dist/graph/src/server.js
+    environment: { GARAGE_DEBUG: "${GARAGE_DEBUG:-}", GARAGE_DEBUG_MAX: "${GARAGE_DEBUG_MAX:-2000}", OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318", PORT: "5800", IDENTITY_JWKS_URL: "http://identity:5430/jwks.json", FUEL_SERVICE_URL: "http://fuel-service:5810", INTERNAL_SECRET: "${INTERNAL_SECRET:-local-internal-secret}" }
+    ports: ["127.0.0.1:5800:5800"]
+    networks: [default, fuel-private]
+    depends_on: { fuel-service: { condition: service_healthy } }
+    healthcheck: { test: "wget -qO /dev/null http://127.0.0.1:5800/health", interval: 4s, start_period: 10s }
+
+  # Publishes this team's schema, module files and screens. It retries until the platform is up and the other
+  # teams' schemas are in, because a screen may use a field another team owns.
+  fuel-publish:
+    <<: *image
+    command: sh -c 'for i in $$(seq 1 40); do npx garage publish && exit 0; sleep 4; done; exit 1'
+    environment: { GARAGE_SCREENS_URL: "http://screens:5410", GARAGE_GRAPH_URL: "http://subgraphs:5405", GARAGE_IDENTITY_URL: "http://identity:5430", GARAGE_TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}" }
+    depends_on: { fuel-graph: { condition: service_healthy } }
+    restart: "no"
+
+volumes:
+  fuel-db-data:
+
+networks:
+  fuel-private:

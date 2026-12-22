@@ -1,0 +1,5 @@
+# Who reviews a change here. A pull request needs a review from the team that owns what it changes.
+* @garage-sdui/fuel
+
+# The schema and the module file are checked by the platform too: they change the graph every app reads.
+/graph/schema.graphql @garage-sdui/fuel @garage-sdui/platform

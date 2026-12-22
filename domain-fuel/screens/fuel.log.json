@@ -1,0 +1,198 @@
+{
+  "id": "fuel.log",
+  "title": "Log fuel",
+  "permission": "fuel:log",
+  "params": {
+    "vehicleId": {
+      "type": "id",
+      "example": "v1"
+    }
+  },
+  "query": "query { vehicles(first: 30) { rows { value: id label: name } } }",
+  "actions": {
+    "log": {
+      "mutation": "mutation ($input: FuelLogInput!) { logFuel(input: $input) { log { id } problems { field message } } }",
+      "permission": "fuel:log",
+      "offline": true,
+      "then": {
+        "navigate": {
+          "screen": "fuel.list"
+        },
+        "message": "Fill-up saved"
+      },
+      "check": {
+        "query": "query ($id: ID!) { vehicle(id: $id) { id } }",
+        "variables": {
+          "id": "vehicleId"
+        },
+        "message": "That vehicle is not one of your business's."
+      }
+    }
+  },
+  "layout": {
+    "root": "page",
+    "state": {
+      "form": {
+        "vehicleId": {
+          "$state": "/params/vehicleId"
+        },
+        "stationName": "",
+        "filledOn": "",
+        "odometer": null,
+        "gallons": null,
+        "pricePerGallon": null,
+        "grade": "regular",
+        "full": true
+      }
+    },
+    "elements": {
+      "page": {
+        "type": "Stack",
+        "props": {
+          "gap": "lg"
+        },
+        "children": [
+          "head",
+          "form"
+        ]
+      },
+      "head": {
+        "type": "Heading",
+        "props": {
+          "text": "Log fuel",
+          "subtitle": "Keep the receipt at hand. The website has a map to pick the station on."
+        }
+      },
+      "form": {
+        "type": "Form",
+        "props": {
+          "submitLabel": "Save fill-up"
+        },
+        "children": [
+          "vehicle",
+          "station",
+          "day",
+          "miles",
+          "gallons",
+          "price",
+          "grade",
+          "full"
+        ],
+        "on": {
+          "submit": {
+            "action": "submit",
+            "params": {
+              "name": "log"
+            }
+          }
+        }
+      },
+      "vehicle": {
+        "type": "Select",
+        "props": {
+          "name": "vehicleId",
+          "label": "Vehicle",
+          "value": {
+            "$bindState": "/form/vehicleId"
+          },
+          "options": {
+            "$state": "/vehicles/rows"
+          }
+        }
+      },
+      "station": {
+        "type": "TextField",
+        "props": {
+          "name": "stationName",
+          "label": "Station",
+          "value": {
+            "$bindState": "/form/stationName"
+          },
+          "placeholder": "Shell on Main Street",
+          "maxLength": 80
+        }
+      },
+      "day": {
+        "type": "DateField",
+        "props": {
+          "name": "filledOn",
+          "label": "Day",
+          "value": {
+            "$bindState": "/form/filledOn"
+          }
+        }
+      },
+      "miles": {
+        "type": "NumberField",
+        "props": {
+          "name": "odometer",
+          "label": "Odometer (miles)",
+          "value": {
+            "$bindState": "/form/odometer"
+          },
+          "min": 1
+        }
+      },
+      "gallons": {
+        "type": "NumberField",
+        "props": {
+          "name": "gallons",
+          "label": "Gallons",
+          "value": {
+            "$bindState": "/form/gallons"
+          },
+          "min": 0
+        }
+      },
+      "price": {
+        "type": "NumberField",
+        "props": {
+          "name": "pricePerGallon",
+          "label": "Price of one gallon",
+          "value": {
+            "$bindState": "/form/pricePerGallon"
+          },
+          "min": 0
+        }
+      },
+      "grade": {
+        "type": "Select",
+        "props": {
+          "name": "grade",
+          "label": "Fuel",
+          "value": {
+            "$bindState": "/form/grade"
+          },
+          "options": [
+            {
+              "value": "regular",
+              "label": "Regular"
+            },
+            {
+              "value": "midgrade",
+              "label": "Midgrade"
+            },
+            {
+              "value": "premium",
+              "label": "Premium"
+            },
+            {
+              "value": "diesel",
+              "label": "Diesel"
+            }
+          ]
+        }
+      },
+      "full": {
+        "type": "Checkbox",
+        "props": {
+          "name": "full",
+          "label": "Filled to the top",
+          "value": {
+            "$bindState": "/form/full"
+          }
+        }
+      }
+    }
+  }
+}

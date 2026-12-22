@@ -1,6 +1,6 @@
 # The whole product, from the images each repo builds, with the tests that cross repos.
 # Started by hand (Actions → Whole product → Run workflow). It checks out the other repos of the same organisation,
-# under the names of their folders (sdk, graph, …), and builds everything on the runner, registries included.
+# under the names of their folders (platform-sdk, graph, …), and builds everything on the runner, registries included.
 # Not yet run on GitHub: run it once by hand before putting it on a schedule.
 name: Whole product
 on:
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/sdk
-          path: sdk
+          path: platform-sdk
       - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/graph

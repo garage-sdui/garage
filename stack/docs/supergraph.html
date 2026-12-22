@@ -48,9 +48,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <div class="flow">screens (platform)  ┐
 domain-vehicles     ├─ publish → subgraph registry :5405 → compose → supergraph
 domain-upkeep       │            (checks, then stores)                │
-domain-parts        ┘                                                 ↓
+domain-parts        │                                                 ↓
+domain-fuel         ┘
                        gateway reads it every 10 s → /data/supergraph.graphql → router reloads</div></section>
-<section id="s2"><h2>2. Where each subgraph’s schema lives</h2><div class="tw"><table><thead><tr><th>Subgraph</th><th>Schema source</th><th>Address</th></tr></thead><tbody><tr><td><code>platform</code></td><td><code>screens/apps/screen-service/src/schema.ts</code></td><td><code>http://screens:5410/graphql</code></td></tr><tr><td><code>vehicles</code></td><td><code>domain-vehicles/graph/schema.graphql</code></td><td><code>http://vehicles:5500/graphql</code></td></tr><tr><td><code>upkeep</code></td><td><code>domain-upkeep/graph/schema.graphql</code></td><td><code>http://upkeep-graph:5600/graphql</code></td></tr><tr><td><code>parts</code></td><td><code>domain-parts/graph/schema.graphql</code></td><td><code>http://parts-graph:5700/graphql</code></td></tr></tbody></table></div>
+<section id="s2"><h2>2. Where each subgraph’s schema lives</h2><div class="tw"><table><thead><tr><th>Subgraph</th><th>Schema source</th><th>Address</th></tr></thead><tbody><tr><td><code>platform</code></td><td><code>screens/apps/screen-service/src/schema.ts</code></td><td><code>http://screens:5410/graphql</code></td></tr><tr><td><code>vehicles</code></td><td><code>domain-vehicles/graph/schema.graphql</code></td><td><code>http://vehicles:5500/graphql</code></td></tr><tr><td><code>upkeep</code></td><td><code>domain-upkeep/graph/schema.graphql</code></td><td><code>http://upkeep-graph:5600/graphql</code></td></tr><tr><td><code>parts</code></td><td><code>domain-parts/graph/schema.graphql</code></td><td><code>http://parts-graph:5700/graphql</code></td></tr><tr><td><code>fuel</code></td><td><code>domain-fuel/graph/schema.graphql</code></td><td><code>http://fuel-graph:5800/graphql</code></td></tr></tbody></table></div>
 <p>Vehicles defines the type; upkeep extends it. <code>@key(fields: "id")</code> is how the two are matched.</p>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/graph/schema.graphql#L19-L33">domain-vehicles/graph/schema.graphql</a><span>lines 19–33</span></figcaption><pre><span class="ln">  19</span> type Vehicle @key(fields: "id") {
 <span class="ln">  20</span>   id: ID!
@@ -76,7 +77,7 @@ domain-parts        ┘                                                 ↓
 <span class="ln">  46</span>   recalls(first: Int!): [Recall!] @requires(fields: "make model year")
 <span class="ln">  47</span>   serviceRequests(first: Int!): [ServiceRequest!]</pre></figure></section>
 <section id="s3"><h2>3. Publishing a subgraph</h2><p>A team publishes its schema file with <code>garage publish</code>, together with its screens.</p>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/sdk/packages/cli/src/publish.ts#L25-L28">sdk/packages/cli/src/publish.ts</a><span>lines 25–28</span></figcaption><pre><span class="ln">  25</span>   if (input.graph) {
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/cli/src/publish.ts#L25-L28">platform-sdk/packages/cli/src/publish.ts</a><span>lines 25–28</span></figcaption><pre><span class="ln">  25</span>   if (input.graph) {
 <span class="ln">  26</span>     const r = await input.call('PUT', `/graph/${input.graph.name}`, { sdl: input.graph.sdl, url: input.graph.url }, input.graphUrl);
 <span class="ln">  27</span>     if (!r.ok) return stop(`✗ schema: ${reason(r.json)}`);
 <span class="ln">  28</span>     lines.push(`✓ schema "${input.graph.name}" published (version ${String(r.json.version)})`);</pre></figure>

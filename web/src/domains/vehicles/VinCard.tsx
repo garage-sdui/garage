@@ -1,7 +1,7 @@
 'use client';
 import type { VehiclesVinCardV1Props } from '@garage/contracts/props';
 
-// Owned by the vehicles team (see CODEOWNERS). Its contract is sdk/contracts/vehicles/VinCard.v1.json: the props
+// Owned by the vehicles team (see CODEOWNERS). Its contract is platform-sdk/contracts/vehicles/VinCard.v1.json: the props
 // type comes from it, and an app without this component draws the fallback the contract names.
 // The website draws it with the same Tailwind tokens as every core component.
 export function VinCard({ props }: { props: VehiclesVinCardV1Props }) {

@@ -127,15 +127,15 @@ async function build() {
   const { repoNames: names } = await import('./services.mjs');
   const repos = names(workspace);
 
-  say('\n== sdk');
-  run('npx', [...PNPM, 'install'], join(workspace, 'sdk'));
-  run('npx', [...PNPM, 'run', 'release'], join(workspace, 'sdk'));
+  say('\n== platform-sdk');
+  run('npx', [...PNPM, 'install'], join(workspace, 'platform-sdk'));
+  run('npx', [...PNPM, 'run', 'release'], join(workspace, 'platform-sdk'));
   const stale = checkVersions(workspace);
   if (stale.length > 0) fail(`${stale.join('\n✗ ')}\nFix with: node scripts/check-versions.mjs --write, then install in each repo named.`);
 
-  const restore = await useLocalChecksums(workspace, repos.filter((n) => n !== 'sdk'), fromRegistry(REGISTRY.slice(0, -1)));
+  const restore = await useLocalChecksums(workspace, repos.filter((n) => n !== 'platform-sdk'), fromRegistry(REGISTRY.slice(0, -1)));
   process.on('exit', restore);
-  for (const name of repos.filter((n) => n !== 'sdk')) {
+  for (const name of repos.filter((n) => n !== 'platform-sdk')) {
     const dir = join(workspace, name);
     if (!existsSync(join(dir, 'package.json'))) continue;
     say(`\n== ${name}`);

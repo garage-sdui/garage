@@ -6,7 +6,7 @@ Checked on one Windows computer with Docker Desktop, on 18 December 2026, and ag
 
 | Where | What | Result |
 |---|---|---|
-| `sdk` | build, unit tests, "every package is ready to publish" | 92 tests: sample 3, tokens 2, kit 13, schema 21, cli 11, renderer 6, registry 30, scaffolder 6 |
+| `platform-sdk` | build, unit tests, "every package is ready to publish" | 92 tests: sample 3, tokens 2, kit 13, schema 21, cli 11, renderer 6, registry 30, scaffolder 6 |
 | `graph` | build and tests | 33 tests: gateway 15, subgraph registry 16, identity 2 |
 | `screens` | build and tests; the Studio builds inside the image | 15 tests: screen service 12, Studio 3 |
 | `domain-vehicles` | Java build and tests (run inside the image build), and the store against DynamoDB Local | 30 tests: rules 19, graph over HTTP 8, federation 3; plus 3 against DynamoDB Local (`DYNAMO_TEST_ENDPOINT`) |
@@ -110,7 +110,7 @@ Checked on the same computer after a full reset: every image built from the repo
 
 | Where | What | Result |
 |---|---|---|
-| `sdk` | build and unit tests | contracts 10, screen-schema 35, cli 23, registry 56 (and the same files against DynamoDB Local when `DYNAMODB_ENDPOINT` is set: 69 before the review fixes), renderer 7, components-web 3, kit 13, sample 3, tokens 2, scaffolder |
+| `platform-sdk` | build and unit tests | contracts 10, screen-schema 35, cli 23, registry 56 (and the same files against DynamoDB Local when `DYNAMODB_ENDPOINT` is set: 69 before the review fixes), renderer 7, components-web 3, kit 13, sample 3, tokens 2, scaffolder |
 | `screens` | build and tests | screen service 39, Studio 15 |
 | `web` | `tsc`, `next build`, Storybook build, tests | 16 (the component list, the preview space name, the import rule and the index of team components) |
 | `mobile` | `tsc` and the script tests | 11 |
@@ -134,7 +134,7 @@ Checked after the images of `graph`, `screens`, `web` and `mobile` were built ag
 
 | Where | What | Result |
 |---|---|---|
-| `sdk` | `essential` on a screen element, `missingEssential`, the renderer an essential element needs; the client side of persisted queries (a SHA-256 that matches Node's for short, long and non-ASCII text); `pickVersion` with `accepts` | screen-schema 47, registry 58 |
+| `platform-sdk` | `essential` on a screen element, `missingEssential`, the renderer an essential element needs; the client side of persisted queries (a SHA-256 that matches Node's for short, long and non-ASCII text); `pickVersion` with `accepts` | screen-schema 47, registry 58 |
 | `screens` | a screen with an essential element is not served to an app without the component; a role's variant gives way to the default layout; a rolling version gives way to the live one; the live one to the newest older one that fits | screen service 46, Studio 15 |
 | `graph` | persisted queries at the edge, with a stand-in router: not found, then filed, then by hash; a wrong hash refused; a query that does not parse or is too deep is not kept; a GET by hash reaches the router as a POST of the plain query | gateway 29 |
 | `web`, `mobile` | the size of each team folder against `domains.budget.json` (a real esbuild bundle per folder, tests and stories left out, react and `@garage/*` left out); a story may import Storybook | web 29, mobile 24, `npm run check:domains` passes in both |
@@ -156,7 +156,7 @@ Checked after the images of `graph`, `screens`, `web` and `mobile` were built ag
 
 | Where | What | Result |
 |---|---|---|
-| `sdk` | `finishLayout`: values put into props and formatted per locale, hidden parts left out, form starting values, only the fields a table or list shows, failed data named per element and for essential ones; views and renderer draw what they are sent | screen-schema 69, renderer 8 |
+| `platform-sdk` | `finishLayout`: values put into props and formatted per locale, hidden parts left out, form starting values, only the fields a table or list shows, failed data named per element and for essential ones; views and renderer draw what they are sent | screen-schema 69, renderer 8 |
 | `screens` | a stand-in gateway: finished values, locale, a part that failed, an essential part that failed (unavailable, forbidden, or a failure with no path); the publish check refuses `essential` on an element with children | screen service 49, Studio 15 |
 | `web`, `mobile` | `tsc`, tests, size budget | web 29, mobile 24 |
 | `stack` | API tests read values from the layout and check no raw data is sent; with Upkeep stopped, a page whose recalls are essential is not shown | 75 passed |
@@ -215,3 +215,30 @@ Checked on the same Windows computer, on a copy of the repository running under 
 - On a large table, the first start after this change waits until the index is filled.
 
 **Not checked:** a Mac; the stack without Docker from start to finish (its own 23 tests passed); the environment tests (`up --envs`); the vehicles team's Java tests, whose code did not change.
+
+# Part 8 (22 December 2026): the fuel team, a page written by hand, and `sdk` renamed to `platform-sdk`
+
+Checked on the same Windows computer, on a copy of the repository running under Docker from empty data.
+
+| Added or changed | How it was checked |
+|---|---|
+| **`domain-fuel`**: fill-ups, drafts, totals, and stations from OpenStreetMap | 44 service and graph tests, on DynamoDB Local and with the store in memory. The tests use a stand-in for OpenStreetMap |
+| **`/fuel/log` on the website**: a map and four steps, [written by hand](create-a-native-page.html) | 18 tests of its rules; 5 browser tests in Edge, each step looked at by an accessibility checker. It found a list a screen reader could not follow, now fixed |
+| **The queries of native pages against the graph** (`native-pages.test.mjs`) | 7 tests, on the running stack |
+| **The stack's first start failed with a fourth database**: upkeep and fuel wait for theirs, and were called unhealthy after about 22 seconds. They needed 31. Both now have 90 | Seen on a cold start, then not again |
+| **The folder `sdk` is now `platform-sdk`** | Installed, built and its tests run from the new folder in a clean copy: all passed. The web, screens and fuel images were built with it. The old separate repository is still called `sdk`, so `clone-all.mjs` puts it in the new folder |
+
+| Where | Result |
+|---|---|
+| `stack` API, architecture, gateway and native page tests | 73 passed |
+| `stack` browser tests | 35 passed, in Edge, with a limit of 120 s for each. The Storybook pictures were not run |
+| `stack` tests that need no stack, and `stack/local` | 49 and 23 passed |
+| `web` | 47 passed |
+
+**Known:**
+- **The live station search was not seen working from the running stack.** The free service was full or slow each time, so the recorded stations were used, and the page said so. It did answer when asked directly, and the tests use a stand-in for it.
+- Nothing stops a team from removing a field that only a native page uses. The new test finds it afterwards.
+- A stack that ran before this change keeps its app profiles, so **Fuel** has to be added to them once.
+- Two fill-ups of one vehicle sent at the same moment are not checked against each other.
+
+**Not checked:** a Mac; the stack without Docker from start to finish; a phone or simulator (the phone app was run in a browser).
