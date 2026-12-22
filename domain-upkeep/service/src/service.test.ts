@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Server } from 'node:http';
 import { checkAnswer, compareRoutes, type OpenApi } from '@garage/subgraph-kit';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 // These tests use their own table in the team's own database and never call an outside service.
 // Start the database first: docker compose up -d upkeep-db (or let CI start it).
@@ -114,6 +114,75 @@ describe('service requests', () => {
   });
 });
 
+describe('the requests of several vehicles in one call', () => {
+  type Answer = { vehicles: { vehicleId: string; rows: { title: string; vehicleId: string }[] }[] };
+  const add = (tenant: string, vehicleId: string, title: string, sub = 'dana') => call('/requests', { method: 'POST', tenant, sub, body: { vehicleId, title } });
+  const titles = (a: Answer) => a.vehicles.map((v) => [v.vehicleId, v.rows.map((r) => r.title)]);
+
+  it('gives each vehicle its own requests, newest first, in the order asked', async () => {
+    for (const [vehicle, title] of [['v1', 'One a'], ['v2', 'Two a'], ['v1', 'One b'], ['v3', 'Not asked for']] as const) await add('many-a', vehicle, title);
+    await add('many-other', 'v1', 'Another business');
+    const response = await call('/requests/by-vehicle?ids=v2,v1,v9&first=5', { tenant: 'many-a' });
+    expect(response.status).toBe(200);
+    expect(titles((await response.json()) as Answer)).toEqual([['v2', ['Two a']], ['v1', ['One b', 'One a']], ['v9', []]]);
+    expect(titles((await (await call('/requests/by-vehicle?ids=v1&first=1', { tenant: 'many-a' })).json()) as Answer)).toEqual([['v1', ['One b']]]);
+  });
+
+  it('shows someone who does not manage upkeep the requests they made', async () => {
+    await add('many-b', 'v1', 'Ann asked', 'ann');
+    await add('many-b', 'v1', 'Bob asked', 'bob');
+    const response = await call('/requests/by-vehicle?ids=v1', { tenant: 'many-b', sub: 'ann', permissions: 'upkeep:read' });
+    expect(titles((await response.json()) as Answer)).toEqual([['v1', ['Ann asked']]]);
+    expect((await call('/requests/by-vehicle?ids=v1', { permissions: '' })).status).toBe(403);
+  });
+
+  it('takes at most 50 vehicles', async () => {
+    const ids = (n: number) => Array.from({ length: n }, (_, i) => `v${i}`).join(',');
+    expect((await call(`/requests/by-vehicle?ids=${ids(50)}`)).status).toBe(200);
+    expect((await call(`/requests/by-vehicle?ids=${ids(51)}`)).status).toBe(400);
+  });
+});
+
+// How the database is read; the store in memory has no database.
+describe.skipIf(process.env.UPKEEP_STORE === 'memory')('reading one vehicle from the database', () => {
+  it('reads the requests of that vehicle, not every request of the business', async () => {
+    const { addRequest, db } = await import('./db.js');
+    const base = { tenant: 'big', title: 'Tires', notes: '', status: 'requested' as const, requestedOn: '2026-12-01', requestedBy: 'dana', estimatedDays: 1 };
+    for (let i = 0; i < 30; i += 1) await addRequest({ ...base, id: `big${i}`, vehicleId: i < 2 ? 'mine' : `other${i}` });
+    const send = vi.spyOn(db, 'send');
+    const read = async (path: string) => {
+      send.mockClear();
+      const answer = await (await call(path, { tenant: 'big' })).json();
+      const results = await Promise.all(send.mock.results.map((r) => r.value as Promise<{ ScannedCount?: number }>));
+      return { answer, read: results.reduce((n, r) => n + (r.ScannedCount ?? 0), 0) };
+    };
+    const one = await read('/requests?vehicleId=mine');
+    expect((one.answer as { rows: unknown[] }).rows).toHaveLength(2);
+    expect(one.read).toBe(2);
+    expect((await read('/requests/by-vehicle?ids=mine,other5')).read).toBe(3);
+    send.mockRestore();
+  });
+
+  it('adds the index to a table made before it, and finds what was already there', async () => {
+    vi.resetModules();
+    vi.stubEnv('DYNAMO_TABLE', `garage_upkeep_old_${Date.now()}`);
+    const { CreateTableCommand, DynamoDBClient } = await import('@aws-sdk/client-dynamodb');
+    const { PutCommand } = await import('@aws-sdk/lib-dynamodb');
+    const old = await import('./db.js');
+    const raw = new DynamoDBClient({ region: 'us-east-1', endpoint: process.env.DYNAMO_ENDPOINT!, credentials: { accessKeyId: 'local', secretAccessKey: 'local' } });
+    const key = (name: string, KeyType: 'HASH' | 'RANGE') => ({ AttributeName: name, KeyType });
+    await raw.send(new CreateTableCommand({ TableName: process.env.DYNAMO_TABLE, BillingMode: 'PAY_PER_REQUEST', AttributeDefinitions: [{ AttributeName: 'pk', AttributeType: 'S' }, { AttributeName: 'sk', AttributeType: 'S' }], KeySchema: [key('pk', 'HASH'), key('sk', 'RANGE')] }));
+    await old.db.send(new PutCommand({ TableName: process.env.DYNAMO_TABLE, Item: { pk: 'T#north', sk: 'R#kept', seq: 1, id: 'kept', tenant: 'north', vehicleId: 'v1', title: 'Kept', notes: '', status: 'done', requestedOn: '2026-01-01', requestedBy: 'lee', estimatedDays: 1 } }));
+    await old.migrate();
+    await old.migrate();
+    const page = await old.listRequests('north', { status: '', vehicleId: 'v1', first: 5, after: 0 });
+    expect(page.rows.map((r) => r.title)).toEqual(['Kept']);
+    expect((await raw.send(new (await import('@aws-sdk/client-dynamodb')).DescribeTableCommand({ TableName: process.env.DYNAMO_TABLE }))).Table?.GlobalSecondaryIndexes?.map((i) => i.IndexName)).toEqual(['by-vehicle']);
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+});
+
 /** A date this many days away or the first weekday after it, as 2026-12-21. */
 const weekday = (daysAway: number, want: 'weekday' | 'saturday' = 'weekday') => {
   const d = new Date();
@@ -174,6 +243,37 @@ describe('recalls', () => {
   });
 });
 
+describe('the recalls of several cars in one call', () => {
+  const FORD = { make: 'FORD', model: 'F-150', year: 2013 };
+  type Answer = { cars: { rows: { id: string }[]; recorded: boolean; message?: string }[] };
+  const ask = async (cars: unknown[], first = 3) => call('/recalls/by-car', { method: 'POST', body: { cars, first } });
+
+  it('answers each car in the order asked', async () => {
+    const one = (await (await call('/recalls?make=FORD&model=F-150&year=2013&first=3')).json()) as { rows: unknown[] };
+    const response = await ask([{ make: 'Nobody', model: 'Makes', year: 2020 }, FORD]);
+    expect(response.status).toBe(200);
+    const { cars } = (await response.json()) as Answer;
+    expect(one.rows.length).toBeGreaterThan(0);
+    expect(cars.map((c) => c.rows)).toEqual([[], one.rows]);
+  });
+
+  it('says which car could not be answered, and still answers the others', async () => {
+    await ask([FORD]);
+    vi.stubEnv('NHTSA_DOWN', '1');
+    const { cars } = (await (await ask([FORD, { make: 'Never', model: 'Asked', year: 2021 }])).json()) as Answer;
+    vi.unstubAllEnvs();
+    expect(cars[0]!.rows.length).toBeGreaterThan(0);
+    expect(cars[0]!.message).toBeUndefined();
+    expect(cars[1]).toMatchObject({ rows: [], message: 'The recall source is down.' });
+  });
+
+  it('refuses what is not a list of at most 50 cars, and a person without the permission', async () => {
+    expect((await ask(Array.from({ length: 51 }, () => FORD))).status).toBe(400);
+    expect((await call('/recalls/by-car', { method: 'POST', body: {} })).status).toBe(400);
+    expect((await call('/recalls/by-car', { method: 'POST', body: { cars: [FORD] }, permissions: '' })).status).toBe(403);
+  });
+});
+
 describe('the contract in contracts/upkeep.openapi.json', () => {
   const contract = JSON.parse(readFileSync('contracts/upkeep.openapi.json', 'utf8')) as OpenApi;
 
@@ -194,6 +294,9 @@ describe('the contract in contracts/upkeep.openapi.json', () => {
       ['GET', '/requests?first=5', '/requests', 200, { tenant: 'contract-test' }],
       ['GET', '/requests/stats', '/requests/stats', 200, { tenant: 'contract-test' }],
       ['GET', '/recalls?make=FORD&model=F-150&year=2013&first=3', '/recalls', 200],
+      ['GET', '/requests/by-vehicle?ids=v1,v2&first=5', '/requests/by-vehicle', 200, { tenant: 'contract-test' }],
+      ['POST', '/recalls/by-car', '/recalls/by-car', 200, { method: 'POST', body: { cars: [{ make: 'FORD', model: 'F-150', year: 2013 }], first: 3 } }],
+      ['POST', '/recalls/by-car', '/recalls/by-car', 400, { method: 'POST', body: {} }],
       ['GET', '/requests', '/requests', 403, { tenant: 'contract-test', permissions: '' }],
     ];
     const wrong: string[] = [];

@@ -1,11 +1,12 @@
-import { ConditionalCheckFailedException, CreateTableCommand, DescribeTableCommand, DynamoDBClient, TransactionCanceledException, UpdateTimeToLiveCommand } from '@aws-sdk/client-dynamodb';
-import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, ScanCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
+import { ConditionalCheckFailedException, CreateTableCommand, DescribeTableCommand, DynamoDBClient, TransactionCanceledException, UpdateTableCommand, UpdateTimeToLiveCommand } from '@aws-sdk/client-dynamodb';
+import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, ScanCommand, TransactWriteCommand, type QueryCommandInput } from '@aws-sdk/lib-dynamodb';
 
 /**
  * This team's own DynamoDB (its own container, on the team's private network). One table:
  *   T#<business> / R#<id>               a service request
  *   T#<business>#KEY / <key>            what a finished request answered, for idempotency (expires: ttl)
  *   T#<business>#DAY / <yyyy-mm-dd>     how many bookings that day has (n), counted with each booking
+ * One index, by-vehicle: T#<business> / <vehicle>, so one vehicle's requests are read without the others.
  */
 export const MAX_PER_DAY = 3;
 const TABLE = process.env.DYNAMO_TABLE ?? 'garage_upkeep';
@@ -18,11 +19,27 @@ export const db = DynamoDBDocumentClient.from(raw, { marshallOptions: { removeUn
 export interface ServiceRequest { id: string; tenant: string; vehicleId: string; title: string; notes: string; status: 'requested' | 'scheduled' | 'done'; requestedOn: string; requestedBy: string; estimatedDays: number; preferredDay?: string; scheduledFor?: string }
 
 const pk = (tenant: string) => `T#${tenant}`;
+// Made of values every request already has, so the database fills it for the requests that were there before it.
+const byVehicle = { IndexName: 'by-vehicle', KeySchema: [{ AttributeName: 'pk', KeyType: 'HASH' as const }, { AttributeName: 'vehicleId', KeyType: 'RANGE' as const }], Projection: { ProjectionType: 'ALL' as const } };
+const text = (name: string) => ({ AttributeName: name, AttributeType: 'S' as const });
+
 export const SEED: ServiceRequest[] = [
   { id: 'r1', tenant: 'northside', vehicleId: 'v1', title: 'Oil change', notes: '', status: 'done', requestedOn: '2026-11-03', requestedBy: 'lee', estimatedDays: 1 },
   { id: 'r2', tenant: 'northside', vehicleId: 'v2', title: 'Brake pads', notes: 'Squeaks when stopping', status: 'scheduled', requestedOn: '2026-12-02', requestedBy: 'dana', estimatedDays: 2 },
   { id: 'r3', tenant: 'harbor', vehicleId: 'v4', title: 'Tires', notes: '', status: 'requested', requestedOn: '2026-12-10', requestedBy: 'priya', estimatedDays: 1 },
 ];
+
+/** Adds the index to a table made before it, and waits until it can be read. */
+async function indexReady(): Promise<void> {
+  for (;;) {
+    const { Table } = await raw.send(new DescribeTableCommand({ TableName: TABLE }));
+    const index = Table?.GlobalSecondaryIndexes?.find((i) => i.IndexName === byVehicle.IndexName);
+    if (index?.IndexStatus === 'ACTIVE') return;
+    // Another copy of this service may be adding it at the same moment: then only wait.
+    if (!index) await raw.send(new UpdateTableCommand({ TableName: TABLE, AttributeDefinitions: [text('pk'), text('vehicleId')], GlobalSecondaryIndexUpdates: [{ Create: byVehicle }] })).catch((e) => { if ((e as { name?: string }).name !== 'ResourceInUseException') throw e; });
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
 
 /** Makes the table, and puts in the made-up starting data when it is new. Safe to run on every start. */
 export async function migrate(): Promise<void> {
@@ -32,13 +49,14 @@ export async function migrate(): Promise<void> {
       break;
     } catch (error) {
       if ((error as { name?: string }).name === 'ResourceNotFoundException') {
-        await raw.send(new CreateTableCommand({ TableName: TABLE, BillingMode: 'PAY_PER_REQUEST', AttributeDefinitions: [{ AttributeName: 'pk', AttributeType: 'S' }, { AttributeName: 'sk', AttributeType: 'S' }], KeySchema: [{ AttributeName: 'pk', KeyType: 'HASH' }, { AttributeName: 'sk', KeyType: 'RANGE' }] })).catch((e) => { if ((e as { name?: string }).name !== 'ResourceInUseException') throw e; });
+        await raw.send(new CreateTableCommand({ TableName: TABLE, BillingMode: 'PAY_PER_REQUEST', AttributeDefinitions: [text('pk'), text('sk'), text('vehicleId')], KeySchema: [{ AttributeName: 'pk', KeyType: 'HASH' }, { AttributeName: 'sk', KeyType: 'RANGE' }], GlobalSecondaryIndexes: [byVehicle] })).catch((e) => { if ((e as { name?: string }).name !== 'ResourceInUseException') throw e; });
         continue;
       }
       if (attempt >= 40) throw error;
       await new Promise((r) => setTimeout(r, 1000));
     }
   }
+  await indexReady();
   // Idempotency keys are kept for a day. DynamoDB deletes them by their ttl once this is on (already on is fine).
   await raw.send(new UpdateTimeToLiveCommand({ TableName: TABLE, TimeToLiveSpecification: { AttributeName: 'ttl', Enabled: true } })).catch((e) => {
     if (!/already enabled|TimeToLive is already/i.test((e as Error).message ?? '')) console.warn(JSON.stringify({ level: 'warn', message: 'could not turn on ttl', error: (e as Error).message }));
@@ -73,16 +91,20 @@ export async function addRequest(r: ServiceRequest, seq = Date.now()): Promise<'
   }
 }
 
-async function allOf(tenant: string) {
+type Read = Pick<QueryCommandInput, 'IndexName' | 'KeyConditionExpression' | 'ExpressionAttributeValues' | 'ConsistentRead'>;
+async function readAll(what: Read) {
   const out: Record<string, unknown>[] = [];
   let key: Record<string, unknown> | undefined;
   do {
-    const r = await db.send(new QueryCommand({ TableName: TABLE, KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': pk(tenant), ':s': 'R#' }, ExclusiveStartKey: key, ConsistentRead: true }));
+    const r = await db.send(new QueryCommand({ TableName: TABLE, ...what, ExclusiveStartKey: key }));
     out.push(...(r.Items ?? []));
     key = r.LastEvaluatedKey;
   } while (key);
   return out;
 }
+const allOf = (tenant: string) => readAll({ KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': pk(tenant), ':s': 'R#' }, ConsistentRead: true });
+/** An index follows the table by a moment: a request made just now can be missing from this once. */
+const ofVehicle = (tenant: string, vehicleId: string) => readAll({ IndexName: byVehicle.IndexName, KeyConditionExpression: 'pk = :p AND vehicleId = :v', ExpressionAttributeValues: { ':p': pk(tenant), ':v': vehicleId } });
 
 /** Newest first, filtered and cut into pages. Used by both stores. */
 export function pageOf(items: Record<string, unknown>[], o: { status: string; vehicleId: string; requestedBy?: string; first: number; after: number }) {
@@ -99,7 +121,7 @@ export function countByStatus(items: Record<string, unknown>[]): { label: string
 }
 
 export async function listRequests(tenant: string, o: Parameters<typeof pageOf>[1]) {
-  return pageOf(await allOf(tenant), o);
+  return pageOf(await (o.vehicleId ? ofVehicle(tenant, o.vehicleId) : allOf(tenant)), o);
 }
 
 /** How many bookings a business already has on one day. */

@@ -22,6 +22,7 @@
     "@garage/cli": "^0.9.0",
     "@garage/screen-schema": "^0.6.0",
     "@garage/subgraph-kit": "^0.1.2",
+    "dataloader": "^2.2.3",
     "express": "^5.1.0",
     "graphql": "^17.0.0",
     "pino": "^9.9.0"

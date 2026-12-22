@@ -212,6 +212,17 @@ describe('the platform', () => {
     assert.ok(dana.body.data.requestStats.length > 0);
   });
 
+  it('gives every vehicle in a list its own recalls and requests, the same as one at a time', async () => {
+    const PARTS = 'id recalls(first: 3) { id title } serviceRequests(first: 5) { id title vehicleId }';
+    const { rows } = (await gql('dana', `{ vehicles(first: 10) { rows { ${PARTS} } } }`)).body.data.vehicles;
+    assert.ok(rows.length > 1);
+    assert.ok(rows.some((v) => v.serviceRequests.length > 0) && rows.some((v) => v.recalls.length > 0), 'there is something to compare');
+    for (const v of rows) {
+      assert.ok(v.serviceRequests.every((r) => r.vehicleId === v.id), `the requests of ${v.id} are its own`);
+      assert.deepEqual((await gql('dana', `{ vehicle(id: "${v.id}") { ${PARTS} } }`)).body.data.vehicle, v);
+    }
+  });
+
   it("refuses to open a role's layout by naming it, and to run another role's version of a page", async () => {
     const named = await screen('lee', 'vehicles.detail~manager', { id: 'v1' });
     assert.equal(named.error?.extensions?.code, 'NOT_FOUND');

@@ -124,6 +124,64 @@
         }
       }
     },
+    "/recalls/by-car": {
+      "post": {
+        "summary": "Safety recalls for several cars at once, in the order asked",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/internal"
+          },
+          {
+            "$ref": "#/components/parameters/tenant"
+          },
+          {
+            "$ref": "#/components/parameters/permissions"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One answer for each car",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarRecalls"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a list, or more than 50 cars",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person does not have the permission this needs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cars"
+              }
+            }
+          }
+        }
+      }
+    },
     "/requests": {
       "get": {
         "summary": "The business's service requests, newest first",
@@ -278,6 +336,77 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/NewRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/by-vehicle": {
+      "get": {
+        "summary": "The service requests of several vehicles at once, in the order asked",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/internal"
+          },
+          {
+            "$ref": "#/components/parameters/tenant"
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "description": "Up to 50 vehicle ids, with commas between them.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "first",
+            "in": "query",
+            "required": false,
+            "description": "How many for each vehicle.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "$ref": "#/components/parameters/permissions"
+          },
+          {
+            "$ref": "#/components/parameters/sub"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One answer for each vehicle",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleRequests"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "More than 50 vehicles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person does not have the permission this needs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
               }
             }
           }
@@ -585,6 +714,103 @@
         "properties": {
           "request": {
             "$ref": "#/components/schemas/ServiceRequest"
+          }
+        }
+      },
+      "Cars": {
+        "type": "object",
+        "required": [
+          "cars"
+        ],
+        "properties": {
+          "cars": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "required": [
+                "make",
+                "model",
+                "year"
+              ],
+              "properties": {
+                "make": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "year": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "first": {
+            "type": "integer",
+            "description": "How many for each car."
+          }
+        }
+      },
+      "CarRecalls": {
+        "type": "object",
+        "required": [
+          "cars"
+        ],
+        "properties": {
+          "cars": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "rows",
+                "recorded"
+              ],
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recall"
+                  }
+                },
+                "recorded": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string",
+                  "description": "Why this car could not be answered. The others still are."
+                }
+              }
+            }
+          }
+        }
+      },
+      "VehicleRequests": {
+        "type": "object",
+        "required": [
+          "vehicles"
+        ],
+        "properties": {
+          "vehicles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "vehicleId",
+                "rows"
+              ],
+              "properties": {
+                "vehicleId": {
+                  "type": "string"
+                },
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceRequest"
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'graphql';
 import { callBackend, has, requirePermission, startSubgraph, type BaseContext } from '@garage/subgraph-kit';
+import { createBatches, type Car } from './batches.js';
 
 const service = process.env.UPKEEP_SERVICE_URL ?? 'http://upkeep-service:5610';
 // A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
@@ -10,18 +11,20 @@ if (!secret) throw new Error('INTERNAL_SECRET is not set. Give this service the 
 const typeDefs = parse(readFileSync(join(process.cwd(), 'graph', 'schema.graphql'), 'utf8'));
 
 interface Ctx extends BaseContext {
+  batches: ReturnType<typeof createBatches>;
   call<T>(path: string, init?: { method?: string; body?: unknown; key?: string }): Promise<T>;
 }
-const extend = (base: BaseContext): Omit<Ctx, keyof BaseContext> => ({
-  async call<T>(path: string, init: { method?: string; body?: unknown; key?: string } = {}) {
+const extend = (base: BaseContext): Omit<Ctx, keyof BaseContext> => {
+  const call: Ctx['call'] = async <T>(path: string, init: { method?: string; body?: unknown; key?: string } = {}) => {
     const answer = await callBackend<T>(`${service}${path}`, { ...init, tenant: base.principal.tenant, trace: base.traceparent, headers: { 'x-garage-internal': secret, 'x-garage-sub': base.principal.sub, 'x-garage-permissions': base.principal.permissions.join(','), ...(init.key && { 'idempotency-key': init.key }) } });
     if (!answer.ok) {
       if (answer.status === 422 && answer.problems) return { problems: answer.problems } as T;
       throw new Error(answer.message);
     }
     return answer.data;
-  },
-});
+  };
+  return { call, batches: createBatches(call) };
+};
 const qs = (o: Record<string, unknown>) => {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== null && v !== '') p.set(k, String(v));
@@ -67,14 +70,14 @@ await startSubgraph<Ctx>({
     },
     Vehicle: {
       __resolveReference: (ref: { id: string }) => ref,
-      recalls: async (v: { make: string; model: string; year: number }, a: { first: number }, ctx: Ctx) => {
+      // One call for all the vehicles in a list, not one each. The service decides whose requests this person may see.
+      recalls: (v: Car, a: { first: number }, ctx: Ctx) => {
         requirePermission(ctx, 'upkeep:read');
-        const out = await ctx.call<{ rows: { id: string }[]; recorded: boolean }>(`/recalls${qs({ make: v.make, model: v.model, year: v.year, first: Math.min(a.first, 50) })}`);
-        return out.rows.map((r) => ({ ...r, recorded: out.recorded }));
+        return ctx.batches.recallsOf(v, Math.min(a.first, 50));
       },
-      serviceRequests: async (v: { id: string }, a: { first: number }, ctx: Ctx) => {
+      serviceRequests: (v: { id: string }, a: { first: number }, ctx: Ctx) => {
         requirePermission(ctx, 'upkeep:read');
-        return (await ctx.call<{ rows: unknown[] }>(`/requests${qs({ vehicleId: v.id, first: Math.min(a.first, 50), requestedBy: ownOnly(ctx) ? ctx.principal.sub : undefined })}`)).rows;
+        return ctx.batches.requestsOf(v.id, Math.min(a.first, 50));
       },
     },
   },

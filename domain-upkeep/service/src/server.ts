@@ -78,6 +78,11 @@ const needs = (permission: string): express.RequestHandler => (req, res, next) =
 };
 /** Whoever manages upkeep sees every request of the business. Anyone else sees the requests they made. */
 const ownOnly = (req: express.Request) => !permissions(req).has('upkeep:manage');
+/** Whose requests to list. Someone who does not manage upkeep sees their own, whatever the query asks for. */
+const whose = (req: express.Request) => (ownOnly(req) ? req.header('x-garage-sub') ?? '-' : String(req.query.requestedBy ?? ''));
+const pageSize = (first: string) => Math.max(1, Math.min(Number(first) || 20, 50));
+/** The most vehicles or cars one call may ask about. */
+const MANY = 50;
 /** Passes a failed query on to the error handler instead of leaving the request hanging. */
 const wrap = (fn: (req: express.Request, res: express.Response) => Promise<unknown>): express.RequestHandler => (req, res, next) => void fn(req, res).catch(next);
 
@@ -91,11 +96,30 @@ app.get('/recalls', needs('upkeep:read'), async (req, res) => {
     res.status(503).json({ message: error instanceof Error ? error.message : 'Unavailable' });
   }
 });
+/** The recalls of several cars, in the order asked. A car that cannot be answered says why; the others are not lost. */
+app.post('/recalls/by-car', needs('upkeep:read'), wrap(async (req, res) => {
+  const { cars, first = 10 } = (req.body ?? {}) as { cars?: { make?: string; model?: string; year?: number }[]; first?: number };
+  if (!Array.isArray(cars) || cars.length > MANY) return void res.status(400).json({ message: `Send a list of at most ${MANY} cars.` });
+  res.json({ cars: await Promise.all(cars.map(async (car) => {
+    if (!car?.make || !car.model || !Number(car.year)) return { rows: [], recorded: false };
+    try {
+      const out = await recallsFor(String(car.make), String(car.model), Number(car.year));
+      return { rows: out.rows.slice(0, Math.min(Number(first), 50)), recorded: out.recorded };
+    } catch (error) {
+      return { rows: [], recorded: false, message: error instanceof Error ? error.message : 'Unavailable' };
+    }
+  })) });
+}));
 app.get('/requests', needs('upkeep:read'), wrap(async (req, res) => {
   const { status = '', vehicleId = '', first = '20', after = '0' } = req.query as Record<string, string>;
-  // Someone who does not manage upkeep sees their own requests, whatever the query asks for.
-  const requestedBy = ownOnly(req) ? req.header('x-garage-sub') ?? '-' : String(req.query.requestedBy ?? '');
-  res.json(await listRequests(tenant(req), { status, vehicleId, requestedBy, first: Math.max(1, Math.min(Number(first) || 20, 50)), after: Math.max(0, Number(after) || 0) }));
+  res.json(await listRequests(tenant(req), { status, vehicleId, requestedBy: whose(req), first: pageSize(first), after: Math.max(0, Number(after) || 0) }));
+}));
+/** The requests of several vehicles, in the order asked. */
+app.get('/requests/by-vehicle', needs('upkeep:read'), wrap(async (req, res) => {
+  const { ids = '', first = '20' } = req.query as Record<string, string>;
+  const vehicles = ids.split(',').filter(Boolean);
+  if (vehicles.length > MANY) return void res.status(400).json({ message: `Ask for at most ${MANY} vehicles.` });
+  res.json({ vehicles: await Promise.all(vehicles.map(async (vehicleId) => ({ vehicleId, rows: (await listRequests(tenant(req), { status: '', vehicleId, requestedBy: whose(req), first: pageSize(first), after: 0 })).rows }))) });
 }));
 app.get('/requests/stats', needs('upkeep:read'), wrap(async (req, res) => res.json({ rows: ownOnly(req) ? [] : await statsFor(tenant(req)) })));
 app.post('/requests', needs('upkeep:request'), wrap(async (req, res) => {
