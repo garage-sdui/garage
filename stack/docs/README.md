@@ -25,6 +25,7 @@ Start with **getting started**, then **create a new layout**.
 | [The phone app](mobile.md) | Running it, offline, older apps |
 | [Docker and debugging](docker-and-mac.md) | Common problems, networks that inspect HTTPS, seeing the calls |
 | [Tracing](tracing.md) | One trace per page across every hop |
+| [Learning links](learning-links.md) | Articles, docs and talks for each idea here: federated GraphQL, server-driven UI, tracing |
 | [Decision trees](decision-trees.md) | Does this need a deploy? Where does it live? |
 | [Working across repos](working-across-repos.md) | Releasing packages and keeping repos together |
 | [Live changes and debugging](debugging.md) | `dev` and `debug` |

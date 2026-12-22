@@ -140,6 +140,8 @@ Read the schema and try queries. `node scripts/stack.mjs up` starts it with the 
 
 Open http://127.0.0.1:5460, choose a person, and run a query. The product keeps introspection off; this page answers the schema questions itself from the registry’s public schema.
 
+The button “What each subgraph exposes” opens a list by subgraph: the reads and changes it adds, the types it writes, and which fields it takes from another subgraph. It is read from the registry (`/registry/graph`) as Sam, read only.
+
 ### Everyday commands (in `stack`)
 
 ```
