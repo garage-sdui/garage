@@ -14,7 +14,7 @@ Then:
 1. Open <http://127.0.0.1:5200> and sign in as **Dana**, a manager at Northside Bakery. Open a vehicle: the page joins data from two teams.
 2. Sign out and sign in as **Lee**, a driver. He gets the default layout with no costs and no Drivers page.
 3. Sign in as **Priya**, a manager at Harbor Florist. She sees none of Northside's vehicles.
-4. Open the Studio, <http://127.0.0.1:5300>, as **Vera** (vehicles team). Open `vehicles.help`, change some text, and press **Open a pull request**. Locally that is a branch in a clone under `stack/.generated/repos`; nothing changes for users until it is merged and released. See [the Studio](studio.md).
+4. Open the Studio, <http://127.0.0.1:5300>, as **Vera** (vehicles team). Open `vehicles.help`, change some text, and press **Publish as v2**. Reload Help on the website to see it. The file in the repo does not change. See [the Studio](studio.md).
 
 ## Who is who
 

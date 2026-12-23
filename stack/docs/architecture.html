@@ -148,7 +148,7 @@
     <thead><tr><th>Folder</th><th>What it does</th></tr></thead>
     <tbody>
       <tr><td><code>apps/screen-service</code></td><td>The <code>platform</code> subgraph: picks a screen, fetches its data, fills it; the publishing API</td></tr>
-      <tr><td><code>apps/studio</code></td><td>The web editor; a change becomes a pull request</td></tr>
+      <tr><td><code>apps/studio</code></td><td>The web editor; publishes an edit, or opens a pull request (<code>STUDIO_DIRECT_PUBLISH=false</code>)</td></tr>
       <tr><td><code>profiles</code></td><td>Which modules each app shows</td></tr>
       <tr><td><code>scripts</code></td><td>Builds the image; publishes the profiles at start-up (<code>seed.mjs</code>)</td></tr>
       <tr><td><code>deploy</code></td><td>How these run in Docker</td></tr>
@@ -249,7 +249,7 @@
       <tr><td>screen service</td><td>subgraph registry</td><td>publishes its own schema</td><td>Start-up</td></tr>
       <tr><td>subgraph registry</td><td>screen service</td><td>“would a screen break?”</td><td>Each publish</td></tr>
       <tr><td>screen service</td><td><code>graph</code> flags</td><td>HTTP</td><td>Every page</td></tr>
-      <tr><td>Studio</td><td>team folder</td><td>a pull request</td><td>An edit</td></tr>
+      <tr><td>Studio</td><td>team folder</td><td>a pull request, when set to</td><td>An edit</td></tr>
       <tr><td><code>stack</code></td><td>every folder</td><td>reads <code>deploy/compose.yml</code></td><td>Run</td></tr>
     </tbody>
   </table>

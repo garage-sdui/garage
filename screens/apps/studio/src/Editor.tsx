@@ -23,12 +23,14 @@ const btn = 'min-h-11 rounded-full px-md py-1 font-semibold disabled:opacity-50 
 const primary = `${btn} bg-accent text-on-accent`;
 const secondary = `${btn} border border-accent bg-surface text-accent`;
 
-export function Editor({ initial, canPublish, people }: { initial: Initial; canPublish: boolean; people: readonly (readonly [string, string])[] }) {
+export function Editor({ initial, canPublish, direct, people }: { initial: Initial; canPublish: boolean; direct: boolean; people: readonly (readonly [string, string])[] }) {
   const PEOPLE = people;
   const key = initial.meta.key;
   const [data, setData] = useState(initial);
-  const [open, setOpen] = useState(initial.versions[0]?.version ?? 1);
-  const [text, setText] = useState(() => pretty(initial.versions[0]?.file ?? {}));
+  // What people see now. After a rollback that is not the newest version, and an edit must not bring the newest back.
+  const start = initial.versions.find((v) => v.version === initial.meta.liveVersion) ?? initial.versions[0];
+  const [open, setOpen] = useState(start?.version ?? 1);
+  const [text, setText] = useState(() => pretty(start?.file ?? {}));
   const [base, setBase] = useState(initial.meta.latestVersion);
   const [tab, setTab] = useState<'outline' | 'json' | 'data'>('outline');
   const [selected, setSelected] = useState<string | undefined>();
@@ -102,6 +104,22 @@ export function Editor({ initial, canPublish, people }: { initial: Initial; canP
     const fresh = await reload();
     if (fresh) setBase(fresh.meta.latestVersion);
     setStatus(`${label}: done.`);
+  };
+
+  const reach = () => ({ percent, ...(flag && { flag }), ...(tenants && { tenants: tenants.split(',').map((s) => s.trim()).filter(Boolean) }), note });
+
+  /** Publishes what is in the editor as the next version. */
+  const publishEdit = async () => {
+    if (!parsed.file) return;
+    setStatus('Publishing your edit…');
+    const r = await api<{ version: number }>(`/api/registry/screens/${encodeURIComponent(key)}/edits`, 'POST', { file: parsed.file, baseVersion: base, ...reach() });
+    if (!r.ok) return void setStatus(`Your edit was not published: ${[r.data.message, ...(r.data.problems ?? [])].filter(Boolean).join(' · ')}`);
+    const { version } = r.data as { version: number };
+    setDirty(false);
+    setNote('');
+    setBase(version);
+    await reload(version);
+    setStatus(percent < 100 ? `Version ${version} is rolling out to ${percent}%.` : `Version ${version} is live.`);
   };
 
   /** A change is a pull request on the team's repository; a merge releases it. Nothing is stored here. */
@@ -245,15 +263,19 @@ export function Editor({ initial, canPublish, people }: { initial: Initial; canP
           <div className="mt-sm flex flex-col gap-md">
             <div className="flex flex-wrap items-end gap-sm">
               <div className="flex flex-col"><label htmlFor="note" className="text-sm font-semibold">Note (what changed, and why)</label><input id="note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Shorter heading, a link to help" className="min-h-11 w-72 rounded-sm border border-muted px-2" /></div>
-              <button type="button" className={primary} disabled={!parsed.file || problems.length > 0} onClick={openPr}>Open a pull request</button>
+              {direct ? null : <button type="button" className={primary} disabled={!parsed.file || problems.length > 0} onClick={openPr}>Open a pull request</button>}
             </div>
             <div className="flex flex-wrap items-end gap-sm">
               <div className="flex flex-col"><label htmlFor="pct" className="text-sm font-semibold">Share of people, %</label><input id="pct" type="number" min={1} max={100} placeholder="1 to 100" value={percent} onChange={(e) => setPercent(Number(e.target.value))} className="min-h-11 w-24 rounded-sm border border-muted px-2" /></div>
               <div className="flex flex-col"><label htmlFor="fl" className="text-sm font-semibold">Only while flag is on</label><input id="fl" value={flag} onChange={(e) => setFlag(e.target.value)} placeholder="a flag from the module file" className="min-h-11 w-56 rounded-sm border border-muted px-2" /></div>
               <div className="flex flex-col"><label htmlFor="tn" className="text-sm font-semibold">Businesses</label><input id="tn" value={tenants} onChange={(e) => setTenants(e.target.value)} placeholder="* or northside,harbor" className="min-h-11 w-48 rounded-sm border border-muted px-2" /></div>
-              <button type="button" className={primary} disabled={!current || current.status === 'retired' || !Number.isInteger(percent) || percent < 1 || percent > 100} onClick={() => act(open < live ? 'Rolling back' : percent < 100 ? 'Rolling out' : 'Publishing', `screens/${encodeURIComponent(key)}/publish`, 'POST', { version: open, percent, ...(flag && { flag }), ...(tenants && { tenants: tenants.split(',').map((s) => s.trim()).filter(Boolean) }), note })}>
+              {direct && dirty ? (
+                <button type="button" className={primary} disabled={!parsed.file || problems.length > 0 || !Number.isInteger(percent) || percent < 1 || percent > 100} onClick={publishEdit}>
+                  {percent < 100 ? `Roll out as v${base + 1} to ${percent}%` : `Publish as v${base + 1}`}
+                </button>
+              ) : <button type="button" className={primary} disabled={!current || current.status === 'retired' || !Number.isInteger(percent) || percent < 1 || percent > 100} onClick={() => act(open < live ? 'Rolling back' : percent < 100 ? 'Rolling out' : 'Publishing', `screens/${encodeURIComponent(key)}/publish`, 'POST', { version: open, ...reach() })}>
                 {open < live ? `Roll back to v${open}` : percent < 100 ? `Roll out v${open} to ${percent}%` : `Publish v${open}`}
-              </button>
+              </button>}
               {meta.rolling ? <button type="button" className={secondary} onClick={() => act('Stopping the rollout', `screens/${encodeURIComponent(key)}/stop-rollout`, 'POST', { note })}>Stop rollout</button> : null}
               <button type="button" className={secondary} disabled={!current || open === live} onClick={() => act('Retiring', `screens/${encodeURIComponent(key)}/retire`, 'POST', { version: open, note })}>Retire v{open}</button>
               <button type="button" className={secondary} disabled={!live} onClick={() => confirm('Take this screen down? Nobody will see it until a version is published again.') && act('Taking down', `screens/${encodeURIComponent(key)}/unpublish`, 'POST', { note })}>Take down</button>

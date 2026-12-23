@@ -90,7 +90,8 @@ services:
     mem_limit: 512m
     working_dir: /repo/apps/studio
     command: node /repo/node_modules/next/dist/bin/next start -p 5300
-    environment: { GARAGE_DEBUG: "${GARAGE_DEBUG:-}", GARAGE_DEBUG_MAX: "${GARAGE_DEBUG_MAX:-6000}", SCREENS_URL: "http://screens:5410", IDENTITY_URL: "http://identity:5430", STUDIO_REPOS_DIR: /repos }
+    environment: { GARAGE_DEBUG: "${GARAGE_DEBUG:-}", GARAGE_DEBUG_MAX: "${GARAGE_DEBUG_MAX:-6000}", SCREENS_URL: "http://screens:5410", IDENTITY_URL: "http://identity:5430", STUDIO_REPOS_DIR: /repos, STUDIO_DIRECT_PUBLISH: "${STUDIO_DIRECT_PUBLISH:-true}" }
+    # STUDIO_DIRECT_PUBLISH=false hides publishing an edit and shows "Open a pull request" instead.
     # Clones of the domain repos, made by the stack script: a change in the Studio becomes a commit on a branch in one of them.
     volumes: ["${GARAGE_REPOS_DIR:-./.generated/repos}:/repos"]
     ports: ["127.0.0.1:5300:5300"]

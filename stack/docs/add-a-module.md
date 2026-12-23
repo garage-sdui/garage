@@ -16,7 +16,7 @@ A module is one capability, with its own screens and data. A team repo may hold 
 
 - The id is the **namespace**: the module may release `upkeep.*` and nothing else.
 - Every screen is listed; every `nav` entry names a listed screen; every flag starts with the module id.
-- `repo` is where the Studio opens its pull requests (`screensDir`, default `screens`, is the folder).
+- `repo` is where the Studio opens its pull requests, when it is set to ([the Studio](studio.md)) (`screensDir`, default `screens`, is the folder).
 - List the module file in `garage.config.json` (`modules`). Several modules may share one subgraph.
 - A team's identity may cover several modules (`team-vehicles` covers `vehicles` and `drivers`). Locally that is in the sign-in stub.
 - To show the module in an app, the platform team adds it to the app's profile: [profiles and flags](profiles-and-flags.md).

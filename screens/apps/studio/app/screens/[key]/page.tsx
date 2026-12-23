@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { Editor, type Initial } from '../../../src/Editor';
+import { directPublish } from '../../../src/settings';
 import { identityUrl, registry, whoami } from '../../../src/server';
 
 export const dynamic = 'force-dynamic';
@@ -19,5 +20,5 @@ export default async function ScreenPage({ params }: { params: Promise<{ key: st
   // The people to preview as: everyone who is not on staff, from the sign-in service.
   const all = (await fetch(`${identityUrl()}/people`, { cache: 'no-store' }).then((r) => r.json()).catch(() => [])) as { id: string; name: string; business: string; role: string; ns: string }[];
   const people = all.filter((p) => !p.ns).map((p) => [p.id, `${p.name}, ${p.business} ${p.role}`] as const);
-  return <Editor initial={out.data} canPublish={canPublish} people={people} />;
+  return <Editor initial={out.data} canPublish={canPublish} direct={directPublish()} people={people} />;
 }

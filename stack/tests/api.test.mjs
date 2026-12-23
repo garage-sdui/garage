@@ -145,7 +145,7 @@ describe('the platform', () => {
 
   it('refuses a preview that is not a query, so a preview cannot change anything as another person', async () => {
     const help = (await reg('vera', 'GET', '/screens/vehicles.help')).body;
-    const file = help.versions[0].file;
+    const file = help.versions.find((v) => v.version === help.meta.liveVersion).file;
     const asToken = await identityToken('priya');
     const bad = await reg('vera', 'POST', '/preview', { file: { ...file, id: 'vehicles.help', query: 'mutation { retireVehicle(input: { id: "none" }) { problems { field } } }' }, asToken });
     assert.equal(bad.status, 422);
@@ -424,7 +424,22 @@ describe('the platform', () => {
     assert.equal(release.status, 403);
   });
 
-  it('has no way to make or save a screen except a release, which a merge sends', async () => {
+  it('publishes an edit in one step, for the team that owns the screen, and never on top of a newer one', async () => {
+    const { meta, versions } = (await reg('sam', 'GET', '/screens/vehicles.help')).body;
+    const live = versions.find((v) => v.version === meta.liveVersion).file;
+    const file = { ...live, title: `Help ${Date.now()}` };
+    const edit = (person, body) => reg(person, 'POST', '/screens/vehicles.help/edits', body);
+    assert.equal((await edit('uma', { file, baseVersion: meta.latestVersion })).status, 403, 'another team');
+    assert.equal((await edit('dana', { file, baseVersion: meta.latestVersion })).status, 403, 'view access only');
+    assert.equal((await edit('vera', { file, baseVersion: meta.latestVersion - 1 })).status, 409, 'an older start');
+    const out = await edit('vera', { file, baseVersion: meta.latestVersion, note: 'API test' });
+    assert.equal(out.status, 200, JSON.stringify(out.body));
+    assert.equal(out.body.version, meta.latestVersion + 1);
+    assert.equal((await reg('sam', 'GET', '/screens/vehicles.help')).body.meta.liveVersion, out.body.version);
+    assert.equal((await reg('vera', 'POST', '/screens/vehicles.help/publish', { version: meta.liveVersion })).status, 200, 'and back');
+  });
+
+  it('has no way to store a screen without publishing it', async () => {
     const file = (await reg('sam', 'GET', '/screens/vehicles.help')).body.versions[0].file;
     assert.equal((await reg('vera', 'POST', '/screens', { file })).status, 404);
     assert.equal((await reg('vera', 'POST', '/screens/vehicles.help/save', { file, baseVersion: 1 })).status, 404);

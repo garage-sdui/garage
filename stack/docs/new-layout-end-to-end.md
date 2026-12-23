@@ -1,6 +1,6 @@
 # Create a new layout, end to end
 
-Two ways to make a screen: **from code** (a file in your team repo) or **in the Studio**. Both end the same way: a pull request on your repo, and a merge that releases the screen. The website and the phone app draw it with no release of their own.
+Two ways to make a screen: **from code** (a file in your team repo) or **in the Studio**. From code, a pull request is merged and that releases the screen. In the Studio you publish it yourself, or open a pull request if [the Studio is set to](studio.md). The website and the phone app draw it with no release of their own.
 
 The example adds a **Service history** page to the upkeep team.
 
@@ -93,14 +93,14 @@ Then promote it: `npx garage diff --from dev --to staging`, `npx garage promote 
 3. **Data**: every path the query returns, with real values. Copy gives the binding.
 4. **JSON**: the whole file, checked as you type against the live graph.
 5. **Preview**: the app's own renderer, as Dana, Lee or Priya, at any app version. Buttons do not run.
-6. Write a note and press **Open a pull request**. The Studio stores nothing; the merge releases it.
+6. Write a note and press **Publish as v2** (the next number). Copy the JSON into your repo too, or the next release from the repo puts the old page back.
 
 ## Which path?
 
 | | Code | Studio |
 | --- | --- | --- |
 | Good for | New pages, forms and actions | Text, order and layout, and looking as someone else |
-| Review | A pull request | The same pull request |
+| Review | A pull request | None, unless the Studio is set to open pull requests |
 | A new component | In the apps, from a contract: [how a team joins](joining.md) | Not here |
 
 ## When something is off

@@ -102,12 +102,9 @@ describe('the subgraph registry', () => {
       assert.match(text(refused.body), /would break/);
       assert.match(text(refused.body), new RegExp(`vehicles\\.help version ${probeVersion}`));
     } finally {
-      // Back to the real screen alone: the version with the probe would otherwise be the newest, which the Studio opens.
-      if (probeVersion) {
-        await screens('vera', 'POST', '/screens/vehicles.help/unpublish', {});
-        await screens('vera', 'DELETE', '/screens/vehicles.help?note=test');
-      }
-      assert.equal((await screens('vera', 'POST', '/releases', { file: liveFile })).status, 200, 'the real screen is back');
+      // Back to the real screen. Its history stays, and the version with the probe is retired so nothing can show it.
+      assert.equal((await screens('vera', 'POST', '/screens/vehicles.help/publish', { version: original.meta.liveVersion })).status, 200, 'the real screen is back');
+      if (probeVersion) assert.equal((await screens('vera', 'POST', '/screens/vehicles.help/retire', { version: probeVersion })).status, 200);
     }
     assert.equal((await graph('vera', 'PUT', '/graph/vehicles', { sdl: mine.sdl, url: mine.url })).status, 200, 'once nothing shows the screen, the field may go');
   });

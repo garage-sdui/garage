@@ -7,7 +7,7 @@ npm run page:new -- upkeep.history --kind list --field serviceRequests --columns
 npm run check
 ```
 
-In the Studio, **New screen** does the same and opens a pull request. The full walk is in [create a new layout](new-layout-end-to-end.md).
+In the Studio, **New screen** does the same and publishes it. The full walk is in [create a new layout](new-layout-end-to-end.md).
 
 ## By hand
 

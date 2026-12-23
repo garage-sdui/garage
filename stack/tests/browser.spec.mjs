@@ -28,6 +28,9 @@ const noViolations = async (page) => {
   expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.html?.slice(0, 80)}`)).toEqual([]);
 };
 
+// Set STUDIO_DIRECT_PUBLISH=false for the stack and for these tests to try the pull request way instead.
+const PULL_REQUESTS = process.env.STUDIO_DIRECT_PUBLISH === 'false';
+
 test.describe('the website', () => {
   test('Dana sees her vehicles, and one page joins two teams\' data', async ({ page }) => {
     await signIn(page, WEB, 'Dana');
@@ -124,7 +127,71 @@ test.describe('the website', () => {
 });
 
 test.describe('the studio', () => {
+  test('an edit is published from the studio, and rolled back', async ({ page, browser }) => {
+    test.skip(PULL_REQUESTS, 'the studio opens pull requests here');
+    await signIn(page, STUDIO, 'Vera');
+    await page.goto(`${STUDIO}/screens/vehicles.help`);
+    await expect(page.getByRole('button', { name: 'Open a pull request' })).toHaveCount(0);
+    await page.getByRole('tab', { name: 'JSON' }).click();
+    const live = await page.getByText(/^Live: version \d+/).innerText();
+    const before = Number(/version (\d+)/.exec(live)[1]);
+    const box = page.getByLabel('The screen, as JSON');
+    const words = `Published from the studio ${Date.now()}`;
+    await box.fill((await box.inputValue()).replace(/"subtitle": "[^"]*"/, `"subtitle": "${words}"`));
+    await page.getByLabel('Note (what changed, and why)').fill('Playwright change');
+    await page.getByRole('button', { name: /^Publish as v\d+$/ }).click();
+    await expect(page.getByText(/^Version \d+ is live\.$/)).toBeVisible({ timeout: 20_000 });
+    const site = await browser.newPage();
+    await signIn(site, WEB, 'Dana');
+    await site.goto(`${WEB}/vehicles/help`);
+    await expect(site.getByText(words)).toBeVisible();
+    await page.getByRole('button', { name: `Open v${before}`, exact: true }).click();
+    await page.getByRole('button', { name: `Roll back to v${before}` }).click();
+    await expect(page.getByText('Rolling back: done.')).toBeVisible();
+    await site.goto(`${WEB}/vehicles/help`);
+    await expect(site.getByText(words)).toHaveCount(0);
+    // Opened again, the editor starts from what is live, not from the newer version that was rolled back.
+    await page.reload();
+    await page.getByRole('tab', { name: 'JSON' }).click();
+    await expect(page.getByLabel('The screen, as JSON')).not.toHaveValue(new RegExp(words));
+    await site.close();
+  });
+
+  test('a new screen is published from the studio, edited and deleted', async ({ page, browser }) => {
+    test.skip(PULL_REQUESTS, 'the studio opens pull requests here');
+    page.on('dialog', (d) => d.accept());
+    await signIn(page, STUDIO, 'Vera');
+    const module = await page.evaluate(async () => (await (await fetch('/api/registry/modules')).json()).find((m) => m.id === 'vehicles'));
+    const name = `try-${Date.now()}`;
+    try {
+      await page.goto(`${STUDIO}/new`);
+      await page.getByLabel('Module').selectOption('vehicles');
+      await page.getByLabel('Name').fill(name);
+      await page.getByLabel('Title').fill('Try it');
+      await page.getByRole('button', { name: 'Create and publish' }).click();
+      await expect(page.getByText(/^Live: version 1/)).toBeVisible({ timeout: 20_000 });
+      await page.getByRole('tab', { name: 'JSON' }).click();
+      const box = page.getByLabel('The screen, as JSON');
+      await box.fill((await box.inputValue()).replace('"text": "Try it"', '"text": "Try it again"'));
+      await page.getByRole('button', { name: 'Publish as v2' }).click();
+      await expect(page.getByText('Version 2 is live.')).toBeVisible();
+      const site = await browser.newPage();
+      await signIn(site, WEB, 'Dana');
+      await site.goto(`${WEB}/vehicles/${name}`);
+      await expect(site.getByRole('heading', { name: 'Try it again' })).toBeVisible();
+      await site.close();
+      await page.getByRole('button', { name: 'Take down' }).click();
+      await expect(page.getByText('Taking down: done.')).toBeVisible();
+      await page.getByRole('button', { name: 'Delete screen' }).click();
+      await page.waitForURL(`${STUDIO}/`);
+    } finally {
+      const { version, ...body } = module;
+      await page.evaluate((m) => fetch('/api/registry/modules/vehicles', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ module: m }) }), body);
+    }
+  });
+
   test('a change in the studio is a pull request; a merge releases it; a team rolls it back', async ({ page, browser }) => {
+    test.skip(!PULL_REQUESTS, 'needs a studio started with STUDIO_DIRECT_PUBLISH=false');
     await signIn(page, STUDIO, 'Vera');
     await page.getByRole('link', { name: 'vehicles.help', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'vehicles.help' })).toBeVisible();

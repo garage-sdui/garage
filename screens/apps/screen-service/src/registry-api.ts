@@ -5,6 +5,7 @@ import { tokenVerifier, type Principal } from '@garage/subgraph-kit';
 import { buildSchema, GraphQLError, parse, validate } from 'graphql';
 import { checkContextFor, fillScreen, type Deps } from './build.js';
 import { loadContracts, shortType } from '@garage/contracts';
+import { publishEdit, publishOptions } from './edits.js';
 import { liveScreens, mayDropSpace, release, rollback } from './releases.js';
 import type { Logger } from 'pino';
 
@@ -96,12 +97,10 @@ export function registryApi(deps: Deps, registry: Registry, jwksUrl: string, log
   const moduleOfKey = (req: Request) => String(req.params.key).split('.')[0]!;
   router.post('/screens/:key/publish', handle(async (req) => {
     owns(req, moduleOfKey(req));
-    const { version, percent, flag, tenants, note } = req.body ?? {};
-    // A share is 1 to 100. An empty or zero share used to be dropped, which published to everyone.
-    const share = percent === undefined || percent === null || percent === '' ? undefined : Number(percent);
-    if (share !== undefined && (!Number.isInteger(share) || share < 1 || share > 100)) throw new RegistryError('INVALID', 'A rollout share is a whole number from 1 to 100.');
-    return registry.publish(String(req.params.key), Number(version), actor(req), { ...(share !== undefined && { percent: share }), ...(flag && { flag: String(flag) }), ...(Array.isArray(tenants) && { tenants: tenants.map(String) }), note: String(note ?? '') });
+    return registry.publish(String(req.params.key), Number(req.body?.version), actor(req), publishOptions(req.body));
   }));
+  // An edit from the Studio: stored as the next version and published in one step.
+  router.post('/screens/:key/edits', handle((req) => (owns(req, moduleOfKey(req)), publishEdit(registry, String(req.params.key), req.body, actor(req)))));
   router.post('/screens/:key/stop-rollout', handle((req) => (owns(req, moduleOfKey(req)), registry.stopRollout(String(req.params.key), actor(req), String(req.body?.note ?? '')))));
   router.post('/screens/:key/retire', handle((req) => (owns(req, moduleOfKey(req)), registry.retire(String(req.params.key), Number(req.body?.version), actor(req), String(req.body?.note ?? '')))));
   router.post('/screens/:key/unpublish', handle((req) => (owns(req, moduleOfKey(req)), registry.unpublish(String(req.params.key), actor(req), String(req.body?.note ?? '')))));
