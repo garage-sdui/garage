@@ -10,6 +10,7 @@ Open these in a browser.
 | --- | --- |
 | [Create something new](create.html) | You are not sure what you need: a page, a field, a service, a module or a profile |
 | [A new page](create-a-page.html) | From data that exists, or when a field or service has to be added first |
+| [Maps, steps and sums](maps-and-steps.html) | A form in steps, a map, sums and drafts from a page file, on web and phone. The same page as the native one, to compare |
 | [A native page](create-a-native-page.html) | Written by hand in the app, for what a page file cannot say. The example has a map and a four-step form |
 | [An API or a service](create-a-service.html) | A new field on a team's service, or a whole new team |
 | [A module](create-a-module.html) | A group of pages with its own menu links |

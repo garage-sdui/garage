@@ -38,6 +38,11 @@
         ],
         "additionalProperties": false
       },
+      "required": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
       "maxLength": {
         "type": "integer",
         "minimum": 1,

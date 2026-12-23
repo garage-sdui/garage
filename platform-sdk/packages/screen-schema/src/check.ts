@@ -3,13 +3,13 @@ import { normType } from '@garage/contracts';
 import { componentTable, propProblems } from './components.js';
 import { compareVersions, SUPPORTED_RENDERERS } from './renderer.js';
 import { MAX_ELEMENTS, MAX_FALLBACKS, MAX_LAYOUT_BYTES, RESERVED_STATE, ScreenFile, minRendererFor, moduleOf, type ModuleFile, type ScreenFile as ScreenFileT } from './screen.js';
-import { statePaths } from './state.js';
+import { isBindRef, statePaths } from './state.js';
 
 export interface QueryShape {
   [field: string]: QueryShape | null;
 }
 
-const FORBIDDEN_ROOTS = new Set(['screen', 'runAction', 'navigation', 'me']);
+const FORBIDDEN_ROOTS = new Set(['screen', 'runAction', 'navigation', 'me', 'lookup']);
 export const MAX_QUERY_DEPTH = 8;
 export const MAX_ROOT_FIELDS = 3;
 
@@ -155,7 +155,30 @@ export function checkScreenFile(input: unknown, ctx: CheckContext = {}): string[
       }
     }
   }
+  for (const [name, lookup] of Object.entries(file.lookups ?? {})) {
+    try {
+      const q = queryShape(lookup.query);
+      if (q.operation !== 'query') say(`lookups.${name}`, 'must be a query');
+      if (depthOf(q.shape) > MAX_QUERY_DEPTH) say(`lookups.${name}`, `is more than ${MAX_QUERY_DEPTH} levels deep`);
+      for (const root of Object.keys(q.shape)) if (FORBIDDEN_ROOTS.has(root)) say(`lookups.${name}`, `"${root}" is a name the platform keeps`);
+      if (ctx.graph) for (const error of validate(ctx.graph, q.doc)) say(`lookups.${name}`, error.message);
+    } catch (error) {
+      say(`lookups.${name}`, error instanceof Error ? error.message : 'does not parse');
+    }
+  }
+  const fields = new Set(Object.values(elements).flatMap((e) => (typeof e.props.name === 'string' && isBindRef(e.props.value) ? [e.props.name] : [])));
   for (const [id, element] of Object.entries(elements)) {
+    const type = normType(element.type);
+    if (type === 'MapPicker') {
+      const lookup = file.lookups?.[String(element.props.lookup)];
+      if (!lookup) say(`layout.elements.${id}`, `lookup "${String(element.props.lookup)}" is not in lookups`);
+      else try { if (typeof element.props.rows === 'string' && !covered(element.props.rows, queryShape(lookup.query).shape)) say(`layout.elements.${id}`, `${element.props.rows} is not returned by the lookup`); } catch { /* said above */ }
+    }
+    if (type === 'Steps') {
+      for (const name of [element.props.draft, (element.props.later as { action?: string } | undefined)?.action]) if (name !== undefined && !file.actions?.[String(name)]) say(`layout.elements.${id}`, `action "${String(name)}" is not in actions`);
+      for (const child of element.children ?? []) if (elements[child] && normType(elements[child].type) !== 'Step') say(`layout.elements.${id}.children`, `"${child}" is not a Step`);
+    }
+    if (type === 'Review') for (const f of (element.props.fields as { name: string }[] | undefined) ?? []) if (!fields.has(f.name)) say(`layout.elements.${id}`, `no field is named "${f.name}"`);
     for (const list of [element.on?.press, element.on?.submit]) {
       for (const action of list === undefined ? [] : Array.isArray(list) ? list : [list]) {
         if (action.action === 'submit' && !file.actions?.[action.params.name]) say(`layout.elements.${id}.on`, `action "${action.params.name}" is not in actions`);
@@ -164,7 +187,7 @@ export function checkScreenFile(input: unknown, ctx: CheckContext = {}): string[
   }
 
   const own = new Set(Object.keys(file.layout.state ?? {}));
-  for (const path of statePaths(elements)) {
+  for (const path of statePaths([elements, file.layout.state])) {
     const head = path.split('/')[1]!;
     if ((RESERVED_STATE as readonly string[]).includes(head) || own.has(head)) continue;
     if (!covered(path, shape)) say('layout', `${path} is not returned by the query`);
@@ -174,6 +197,6 @@ export function checkScreenFile(input: unknown, ctx: CheckContext = {}): string[
 
 /** Every permission a screen names: to open it, to run its actions, and on its elements. */
 export const permissionsOfScreen = (file: ScreenFileT) =>
-  [file.permission, ...Object.values(file.actions ?? {}).map((a) => a.permission), ...Object.values(file.layout.elements).map((e) => e.requires)].filter(
+  [file.permission, ...Object.values(file.actions ?? {}).map((a) => a.permission), ...Object.values(file.lookups ?? {}).map((l) => l.permission), ...Object.values(file.layout.elements).map((e) => e.requires)].filter(
     (p): p is string => !!p,
   );

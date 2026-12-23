@@ -1,5 +1,15 @@
 # @garage/components-web
 
+## 0.3.3
+
+### Patch Changes
+
+- Renderer 1.2.0. A screen can ask its questions in steps (`Steps`, `Step`, `Review`), let a person pick a place on a map (`MapPicker`), show a sum of what is typed (`Calculated`) and a line about what was picked (`PickedText`). A screen file can hold `lookups`: named questions a component asks while the page is open. An action can send only some fields (`pick`, `as`), a form's first value can have another to fall back on (`or`), and fields can say what to say when they are empty (`required`). On the phone, a number box keeps its decimal point while it is typed.
+- Updated dependencies
+  - @garage/contracts@0.2.4
+  - @garage/screen-schema@0.6.1
+  - @garage/renderer@0.2.3
+
 ## 0.3.2
 
 ### Patch Changes

@@ -1,0 +1,34 @@
+{
+  "id": "core.Step.v1",
+  "description": "One step of Steps: a question as its title, and a short name for the list of steps.",
+  "since": "1.2.0",
+  "container": true,
+  "props": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "title",
+      "name"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "title": "Which vehicle?",
+    "name": "Vehicle"
+  },
+  "fallback": {
+    "type": "Card",
+    "props": {}
+  }
+}

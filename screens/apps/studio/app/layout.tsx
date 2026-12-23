@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { whoami } from '../src/server';
 import { NavLinks } from '../src/NavLinks';
+import 'leaflet/dist/leaflet.css';
 import './globals.css';
 
 export const metadata: Metadata = { title: { default: 'Garage studio', template: '%s · Garage studio' } };

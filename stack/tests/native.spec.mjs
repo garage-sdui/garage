@@ -38,7 +38,7 @@ const problems = async (page) => (await new AxeBuilder({ page }).withTags(['wcag
 
 test('a fill-up goes through the map and the steps, is corrected by the service, and is saved', async ({ page }) => {
   await signIn(page, 'Dana');
-  await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Log fuel' }).click();
+  await page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Log fuel', exact: true }).click();
   await open(page);
 
   // Step 1: nothing chosen is said here, with no call to the server.
@@ -140,7 +140,7 @@ test('it asks for a sign-in and comes back, and goes away when its module is tur
 test('the phone app draws the server-driven form at the same place', async ({ page }) => {
   await page.goto(`${PHONE}/`);
   await page.getByRole('button', { name: /Dana/ }).first().click();
-  await page.getByRole('tab', { name: 'Log fuel' }).click();
+  await page.getByRole('tab', { name: 'Log fuel', exact: true }).click();
   await expect(page.getByText('Save fill-up')).toBeVisible();
   await expect(page.locator('.leaflet-container')).toHaveCount(0);
 });

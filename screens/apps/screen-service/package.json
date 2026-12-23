@@ -10,9 +10,9 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@garage/contracts": "^0.2.3",
-    "@garage/registry": "^0.5.0",
-    "@garage/screen-schema": "^0.6.0",
+    "@garage/contracts": "^0.2.4",
+    "@garage/registry": "^0.5.1",
+    "@garage/screen-schema": "^0.6.1",
     "@garage/subgraph-kit": "^0.1.2",
     "@openfeature/ofrep-provider": "catalog:",
     "@openfeature/server-sdk": "catalog:",

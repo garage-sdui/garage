@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { canonicalType, normType, shortType, type ComponentId } from '@garage/contracts';
-import { ActionList, ScreenIdSchema, StoredAction } from './actions.js';
+import { ActionList, ScreenIdSchema, StoredAction, StoredLookup } from './actions.js';
 import { componentTable, type ComponentTable } from './components.js';
 import { compareVersions } from './renderer.js';
 import { StatePath, Visible } from './state.js';
@@ -56,7 +56,7 @@ export const ParamDef = z.strictObject({
   example: z.string().max(60).optional(),
 });
 
-export const RESERVED_STATE = ['form', 'params', 'problems', 'errors', 'me'] as const;
+export const RESERVED_STATE = ['form', 'params', 'problems', 'errors', 'me', 'now'] as const;
 
 /** A screen as a team writes it, in screens/*.json. */
 export const ScreenFile = z.strictObject({
@@ -69,6 +69,8 @@ export const ScreenFile = z.strictObject({
   params: z.record(z.string().regex(/^[a-z][A-Za-z0-9]*$/), ParamDef).optional(),
   query: z.string().max(4000).optional(),
   actions: z.record(z.string().regex(/^[a-z][A-Za-z0-9]*$/), StoredAction).optional(),
+  /** Questions its components ask while the page is open. The app sends a name and values, never a query. */
+  lookups: z.record(z.string().regex(/^[a-z][A-Za-z0-9]*$/), StoredLookup).optional(),
   /** A page made in the studio carries its own menu entry. */
   nav: z.strictObject({ label: z.string().min(1).max(40), permission: Permission.optional() }).optional(),
   layout: Layout,

@@ -1,6 +1,7 @@
 'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { formatValue } from '@garage/renderer';
+import { formatValue, type Store, type State } from '@garage/renderer';
+import type { FinishedElement } from '@garage/screen-schema';
 import type { ReactNode } from 'react';
 import type { Env } from './env.js';
 
@@ -12,6 +13,10 @@ export interface P {
   unavailable: Record<string, string>;
   onPress?: () => void;
   onSubmit?: () => void;
+  /** Runs one of the screen's actions by name, with what was entered so far. */
+  onLater?: (action: string) => Promise<void>;
+  /** For a component that looks beyond its own props: its id, all elements, its props as sent, and what is typed. */
+  self: { id: string; elements: Record<string, FinishedElement>; raw: Record<string, unknown>; store: Store; state: State };
   field?: { value: unknown; set(v: unknown): void; error?: string | undefined };
 }
 

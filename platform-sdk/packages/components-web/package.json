@@ -1,6 +1,6 @@
 {
   "name": "@garage/components-web",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -21,7 +21,8 @@
   "dependencies": {
     "@garage/screen-schema": "workspace:*",
     "@garage/renderer": "workspace:*",
-    "@garage/contracts": "workspace:*"
+    "@garage/contracts": "workspace:*",
+    "leaflet": "1.9.4"
   },
   "peerDependencies": {
     "react": "catalog:",
@@ -36,7 +37,8 @@
     "vitest": "catalog:",
     "@types/node": "catalog:",
     "jsdom": "^26.0.0",
-    "@testing-library/react": "^16.3.0"
+    "@testing-library/react": "^16.3.0",
+    "@types/leaflet": "^1.9.23"
   },
   "publishConfig": {
     "registry": "http://localhost:4873/",

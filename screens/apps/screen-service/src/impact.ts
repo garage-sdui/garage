@@ -16,6 +16,7 @@ export async function screensBrokenBy(registry: Registry, publicSdl: string): Pr
         queries.push([`action ${name}`, action.mutation]);
         if (action.check) queries.push([`action ${name} check`, action.check.query]);
       }
+      for (const [name, lookup] of Object.entries(record.file.lookups ?? {})) queries.push([`lookup ${name}`, lookup.query]);
       for (const [where, query] of queries) {
         if (!query) continue;
         try {

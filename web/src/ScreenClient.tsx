@@ -1,5 +1,6 @@
 'use client';
 import { ScreenView, registeredIds } from '@garage/components-web';
+import 'leaflet/dist/leaflet.css';
 import { registerDomains } from './domains';
 import type { AppActions, ScreenAnswer, SubmitResult } from '@garage/renderer';
 import { RENDERER_VERSION, sendPersisted } from '@garage/screen-schema';
@@ -13,6 +14,7 @@ registerDomains();
 
 const SCREEN = 'query Screen($id: ID!, $params: JSON, $ctx: ClientContext!) { screen(id: $id, params: $params, ctx: $ctx) { id version variant title params layout maxAgeSec info } }';
 const ACTION = 'mutation Run($input: RunActionInput!, $ctx: ClientContext!) { runAction(input: $input, ctx: $ctx) { ok message fieldProblems { field message } navigate { screen params } refresh } }';
+const LOOKUP = 'query Lookup($input: LookupInput!, $ctx: ClientContext!) { lookup(input: $input, ctx: $ctx) { data } }';
 
 const REPORT = 'mutation Report($input: ClientErrorInput!, $ctx: ClientContext!) { reportClientError(input: $input, ctx: $ctx) }';
 const SCREEN_ID = /^[a-z][a-z0-9-]*\.[a-z0-9-]+$/;
@@ -27,7 +29,7 @@ interface Toast { message: string; tone: 'info' | 'success' | 'warning' | 'dange
 const TONE: Record<Toast['tone'], string> = { info: 'bg-ink', success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger' };
 
 /** One page: the screen the server drew, and the calls that keep it up to date without leaving the page. */
-export function ScreenClient({ initial, locale, timeZone, preview }: { initial: Answer; locale: string; timeZone: string; preview?: string | undefined }) {
+export function ScreenClient({ initial, locale, timeZone, preview, mapTiles }: { initial: Answer; locale: string; timeZone: string; preview?: string | undefined; mapTiles?: string | undefined }) {
   const router = useRouter();
   const [screen, setScreen] = useState<Answer>(initial);
   const [toast, setToast] = useState<Toast | undefined>();
@@ -87,6 +89,10 @@ export function ScreenClient({ initial, locale, timeZone, preview }: { initial: 
     setParams: (p) => load(p),
     refresh: () => load(params.current),
     toast: (message, tone = 'info') => setToast({ message, tone }),
+    async lookup(name, input) {
+      const data = await call<{ lookup: { data: Record<string, unknown> } | null }>(LOOKUP, { input: { screen: screen.id, variant: screen.variant, version: screen.version, lookup: name, input }, ctx });
+      return data?.lookup?.data;
+    },
     async submit(name, input, key) {
       const data = await call<{ runAction: SubmitResult }>(ACTION, { input: { screen: screen.id, variant: screen.variant, version: screen.version, action: name, input, key }, ctx }, key);
       return data?.runAction;
@@ -95,7 +101,7 @@ export function ScreenClient({ initial, locale, timeZone, preview }: { initial: 
 
   return (
     <>
-      <ScreenView screen={screen} app={app} hrefFor={hrefFor} locale={locale} timeZone={timeZone} onIssue={(m) => { console.warn('[screen]', m); report(m); }} />
+      <ScreenView screen={screen} app={app} hrefFor={hrefFor} locale={locale} timeZone={timeZone} {...(mapTiles && { mapTiles })} onIssue={(m) => { console.warn('[screen]', m); report(m); }} />
       {screen.info ? (
         <p className="mt-lg text-sm text-muted">
           {screen.id} version {screen.version}{screen.variant ? `, the ${screen.variant} variant` : ''}

@@ -1,11 +1,14 @@
 import { z } from 'zod';
-import { BindRef, StateRef, textOrState } from './state.js';
+import { BindRef, StatePath, StateRef, textOrState } from './state.js';
 import { isComponentId, loadContracts, normType, shortType, type Contract } from '@garage/contracts';
 import { compareVersions, RENDERER_VERSION } from './renderer.js';
 
 export const TONES = ['default', 'muted', 'success', 'warning', 'danger', 'info'] as const;
 export const SPACES = ['sm', 'md', 'lg'] as const;
 export const FORMATS = ['text', 'number', 'money', 'distance', 'date', 'dateTime', 'yesNo'] as const;
+/** Every sum a screen can ask for. */
+export const OPS = ['add', 'subtract', 'multiply', 'divide'] as const;
+export type Op = (typeof OPS)[number];
 export type Tone = (typeof TONES)[number];
 export type Format = (typeof FORMATS)[number];
 
@@ -41,7 +44,14 @@ const fieldProps = {
   /** A grey example shown in an empty box, such as "17 letters and numbers". It is a hint, not a value. */
   placeholder: Words.optional(),
   value: BindRef,
+  /**
+   * What to say when the box is empty, or holds something its other props do not allow. Steps ask before going on.
+   * An app older than 1.2.0 ignores it, which is safe: the service behind the form checks everything again.
+   */
+  required: Words.optional(),
 };
+/** One line made from a row: the words, with {value} for what the row holds at the path. */
+const RowWords = z.strictObject({ path: StatePath, words: Words, format: Format.optional() });
 
 export const components = {
   Stack: def({ description: 'Lays its children out in a column, or a row that wraps.', since: '1.0.0', container: true, props: z.strictObject({ gap: z.enum(SPACES).optional(), direction: z.enum(['vertical', 'horizontal']).optional() }), example: { gap: 'md' } }),
@@ -83,11 +93,48 @@ export const components = {
   Form: def({ description: 'Groups fields. Its on.submit runs one of the screen\'s actions with the form\'s values.', since: '1.0.0', container: true, props: z.strictObject({ submitLabel: Words.optional() }), example: { submitLabel: 'Save' } }),
   TextField: def({ description: 'A text box. Bind its value with $bindState.', since: '1.0.0', props: z.strictObject({ ...fieldProps, placeholder: Words.optional(), maxLength: z.int().min(1).max(500).optional() }), example: { name: 'name', label: 'Name', value: { $bindState: '/form/name' } } }),
   TextArea: def({ description: 'A multi-line text box.', since: '1.0.0', props: z.strictObject({ ...fieldProps, maxLength: z.int().min(1).max(2000).optional() }), example: { name: 'notes', label: 'Notes', value: { $bindState: '/form/notes' } } }),
-  NumberField: def({ description: 'A number box.', since: '1.0.0', props: z.strictObject({ ...fieldProps, min: z.number().optional(), max: z.number().optional() }), example: { name: 'count', label: 'Count', value: { $bindState: '/form/count' } } }),
-  DateField: def({ description: 'A date picker.', since: '1.0.0', props: z.strictObject({ ...fieldProps }), example: { name: 'day', label: 'Date', value: { $bindState: '/form/day' } } }),
+  NumberField: def({ description: 'A number box.', since: '1.0.0', props: z.strictObject({ ...fieldProps, min: z.number().optional(), max: z.number().optional(), whole: z.boolean().optional() }), example: { name: 'count', label: 'Count', value: { $bindState: '/form/count' } } }),
+  DateField: def({ description: 'A date picker.', since: '1.0.0', props: z.strictObject({ ...fieldProps, max: z.union([z.iso.date(), StateRef]).optional() }), example: { name: 'day', label: 'Date', value: { $bindState: '/form/day' } } }),
   Checkbox: def({ description: 'A yes or no box.', since: '1.0.0', props: z.strictObject({ ...fieldProps }), example: { name: 'ok', label: 'Okay', value: { $bindState: '/form/ok' } } }),
-  Select: def({ description: 'Pick one of several options.', since: '1.0.0', props: z.strictObject({ ...fieldProps, options: z.union([z.array(Option).min(1).max(30), StateRef]) }), example: { name: 'kind', label: 'Kind', value: { $bindState: '/form/kind' }, options: [{ value: 'a', label: 'A' }] } }),
+  Select: def({ description: 'Pick one of several options.', since: '1.0.0', props: z.strictObject({ ...fieldProps, options: z.union([z.array(Option).min(1).max(30), StateRef]), look: z.enum(['menu', 'cards']).optional(), detail: RowWords.optional(), skip: z.strictObject({ path: StatePath, equals: z.string().max(80) }).optional() }), example: { name: 'kind', label: 'Kind', value: { $bindState: '/form/kind' }, options: [{ value: 'a', label: 'A' }] } }),
+  Steps: def({
+    description: 'A form in steps, one on screen at a time. Each child is a Step. It checks a step before going on, and its on.submit runs after the last one.',
+    since: '1.2.0', container: true,
+    props: z.strictObject({ value: BindRef.optional().describe('Where the number of the step is kept, so a draft opens on it.'), draft: Field.optional().describe('An action that keeps what was entered so far, run quietly at each step.'), later: z.strictObject({ label: Words, action: Field }).optional().describe('A way to stop here: runs an action with what was entered so far.'), submitLabel: Words.optional() }),
+    example: { submitLabel: 'Save' }, fallback: { type: 'Form', props: {} },
+  }),
+  Step: def({ description: 'One step of Steps: a question as its title, and a short name for the list of steps.', since: '1.2.0', container: true, props: z.strictObject({ title: Words, name: Words }), example: { title: 'Which vehicle?', name: 'Vehicle' }, fallback: { type: 'Card', props: {} } }),
+  Review: def({
+    description: 'What was entered in the fields it names, in words, each with a way back to change it.', since: '1.2.0',
+    props: z.strictObject({ fields: z.array(z.strictObject({ name: Field, format: Format.optional() })).min(1).max(20) }),
+    example: { fields: [{ name: 'name' }] }, fallback: { type: 'Text', props: { text: 'Check what you entered before you save.', tone: 'muted' } },
+  }),
+  Calculated: def({
+    description: 'A sum that follows what is typed. The kinds of sum are fixed: a screen cannot hold a formula.', since: '1.2.0',
+    props: z.strictObject({ label: Words, op: z.enum(OPS), values: z.array(z.union([z.number(), StateRef])).min(2).max(8), format: Format.optional(), empty: Words.optional() }),
+    example: { label: 'Total', op: 'multiply', values: [{ $state: '/form/count' }, { $state: '/form/price' }], format: 'money' }, fallback: { type: 'Stack', props: {} },
+  }),
+  PickedText: def({
+    description: 'A line about the row a person picked: the first of its texts the row has a value for.', since: '1.2.0',
+    props: z.strictObject({ rows: StateRef, picked: StateRef, say: z.array(RowWords).min(1).max(6) }),
+    example: { rows: { $state: '/items' }, picked: { $state: '/form/item' }, say: [{ path: '/count', words: '{value} left.' }] }, fallback: { type: 'Stack', props: {} },
+  }),
+  MapPicker: def({
+    description: 'A map and a list of the same places. It asks one of the screen\'s lookups with lat and lng, and writes the place a person picks into the form. A row has id, label, lat and lng, and may have detail and miles.', since: '1.2.0',
+    props: z.strictObject({
+      label: Words, value: BindRef, lookup: Field, rows: StatePath.describe('Where the rows are in the answer of the lookup.'),
+      start: z.strictObject({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) }),
+      fill: z.strictObject({ label: BindRef.optional(), lat: BindRef.optional(), lng: BindRef.optional() }).optional(),
+      notice: z.strictObject({ path: StatePath, words: Words }).optional().describe('Said when the answer is true at the path.'),
+      empty: Words.optional(),
+    }),
+    example: { label: 'Places', value: { $bindState: '/form/placeId' }, lookup: 'near', rows: '/near', start: { lat: 30.27, lng: -97.74 } },
+    fallback: { type: 'Text', props: { text: 'Update the app to pick from a map.', tone: 'muted' } },
+  }),
 } satisfies Record<string, ComponentDef>;
+
+/** A component's name in its short form, whatever way a screen spelled it. */
+export const normTypeOf = normType;
 
 export type CoreType = keyof typeof components;
 export const CORE_TYPES = Object.keys(components) as CoreType[];

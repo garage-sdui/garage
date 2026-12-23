@@ -11,6 +11,8 @@ export const sdl = /* GraphQL */ `
     "The menu for this app and this person, and the screen to start on."
     navigation(ctx: ClientContext!): Navigation!
     me: Me!
+    "Asks one of a published screen's named questions, as the signed-in person. It only reads."
+    lookup(input: LookupInput!, ctx: ClientContext!): LookupResult!
   }
 
   type Mutation {
@@ -36,8 +38,8 @@ export const sdl = /* GraphQL */ `
     timeZone: String
     "A preview space (pr-123): screens published to it are shown instead of the live ones, for this request only. Ignored in production."
     preview: String
-    "Every component this app contains, by full id (core.Card.v1, vehicles.VinCard.v1). A screen sends a fallback for any it lacks."
-    components: [String!]!
+    "Every component this app contains, by full id (core.Card.v1, vehicles.VinCard.v1). A screen sends a fallback for any it lacks. An app that sends no list has the core components only."
+    components: [String!]
   }
 
   type Screen {
@@ -76,6 +78,17 @@ export const sdl = /* GraphQL */ `
     business: String
     role: String!
     permissions: [String!]!
+  }
+
+  input LookupInput {
+    screen: ID!
+    variant: String
+    version: Int!
+    lookup: String!
+    input: JSON
+  }
+  type LookupResult {
+    data: JSON!
   }
 
   input RunActionInput {

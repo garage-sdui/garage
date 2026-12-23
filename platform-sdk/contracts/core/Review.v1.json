@@ -1,0 +1,58 @@
+{
+  "id": "core.Review.v1",
+  "description": "What was entered in the fields it names, in words, each with a way back to change it.",
+  "since": "1.2.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "fields": {
+        "minItems": 1,
+        "maxItems": 20,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "text",
+                "number",
+                "money",
+                "distance",
+                "date",
+                "dateTime",
+                "yesNo"
+              ]
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "fields"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "fields": [
+      {
+        "name": "name"
+      }
+    ]
+  },
+  "fallback": {
+    "type": "Text",
+    "props": {
+      "text": "Check what you entered before you save.",
+      "tone": "muted"
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "id": "core.Calculated.v1",
+  "description": "A sum that follows what is typed. The kinds of sum are fixed: a screen cannot hold a formula.",
+  "since": "1.2.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "op": {
+        "type": "string",
+        "enum": [
+          "add",
+          "subtract",
+          "multiply",
+          "divide"
+        ]
+      },
+      "values": {
+        "minItems": 2,
+        "maxItems": 8,
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "$state": {
+                  "type": "string",
+                  "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+                }
+              },
+              "required": [
+                "$state"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "format": {
+        "type": "string",
+        "enum": [
+          "text",
+          "number",
+          "money",
+          "distance",
+          "date",
+          "dateTime",
+          "yesNo"
+        ]
+      },
+      "empty": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "label",
+      "op",
+      "values"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "label": "Total",
+    "op": "multiply",
+    "values": [
+      {
+        "$state": "/form/count"
+      },
+      {
+        "$state": "/form/price"
+      }
+    ],
+    "format": "money"
+  },
+  "fallback": {
+    "type": "Stack",
+    "props": {}
+  }
+}

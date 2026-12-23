@@ -54,7 +54,7 @@ const hrefs = async (page, prefix) => [...new Set(await page.locator(`a[href^="$
 
 test.describe('the website', () => {
   for (const [person, extra] of [
-    ['Dana', ['/vehicles/detail?id=v1', '/vehicles/assign?id=v3', '/drivers/detail?id=d1', '/upkeep/request?vehicleId=v1', '/vehicles/add', '/vehicles/help']],
+    ['Dana', ['/vehicles/detail?id=v1', '/vehicles/assign?id=v3', '/drivers/detail?id=d1', '/upkeep/request?vehicleId=v1', '/vehicles/add', '/vehicles/help', '/fuel/saved?vehicleId=v1']],
     ['Lee', ['/vehicles/mine', '/upkeep/request?vehicleId=v1']],
     ['Priya', ['/vehicles/detail?id=v4', '/drivers/list']],
   ]) {

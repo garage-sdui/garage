@@ -20,6 +20,12 @@ import { DataTable } from './components/DataTable';
 import { Pager } from './components/Pager';
 import { Chart } from './components/Chart';
 import { Form } from './components/Form';
+import { Steps } from './components/Steps';
+import { Step } from './components/Step';
+import { Review } from './components/Review';
+import { Calculated } from './components/Calculated';
+import { PickedText } from './components/PickedText';
+import { MapPicker } from './components/MapPicker';
 import { TextField } from './components/forms/TextField';
 import { TextArea } from './components/forms/TextArea';
 import { NumberField } from './components/forms/NumberField';
@@ -30,6 +36,7 @@ import { Select } from './components/forms/Select';
 /** Every component a screen can name. One file each, in components/ (forms in components/forms/). */
 export const registry: Record<string, (p: P) => ReactNode> = {
   Stack, Grid, Card, Details, Heading, Text, Button, Link, Alert, Badge, Stat, Divider, EmptyState, DataList, DataTable, Pager, Chart, Form, TextField, TextArea, NumberField, DateField, Checkbox, Select,
+  Steps, Step, Review, Calculated, PickedText, MapPicker,
 };
 
 /**

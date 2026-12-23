@@ -27,3 +27,13 @@ describe('which components an app has', () => {
     expect(has('core.Details.v1')).toBe(false);
   });
 });
+
+describe('what an app can draw', () => {
+  it('is what it says, or the core components when it says nothing', () => {
+    expect(hasFor({ components: ['core.Text.v1'] })('core.Card.v1')).toBe(false);
+    for (const client of [{}, { components: null }]) {
+      expect(hasFor(client)('core.Card.v1')).toBe(true);
+      expect(hasFor(client)('vehicles.VinCard.v1')).toBe(false);
+    }
+  });
+});

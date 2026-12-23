@@ -1,6 +1,6 @@
 import { GraphQLError } from 'graphql';
 import {
-  checkScreenFile, componentTable, finishLayout, hasFromList, missingEssential, moduleOf, pruneLayout, RENDERER_VERSION, specFor, type CheckContext, type FinishedLayout, type ModuleFile, type ProfileFile, type ScreenFile,
+  checkScreenFile, componentTable, finishLayout, hasFromList, missingEssential, moduleOf, pruneLayout, RENDERER_VERSION, specFor, type CheckContext, type FinishedLayout, type ModuleFile, type ProfileFile, type HasComponent, type ScreenFile,
 } from '@garage/screen-schema';
 import { PREVIEW_SPACE, pickVersion, type EnvName, type Registry, type ScreenVersion, type Viewer } from '@garage/registry';
 import { debugGraphql, startClientSpan, type BaseContext } from '@garage/subgraph-kit';
@@ -17,7 +17,7 @@ export interface ClientCtx {
   /** A preview space to read screens from first (not honoured in production). */
   preview?: string | null;
   /** Every component the app contains, by full id. */
-  components: string[];
+  components?: string[] | null;
 }
 
 export interface Deps {
@@ -140,8 +140,8 @@ export interface Who {
   traceparent?: string | undefined;
 }
 
-/** Which components the app has, from the list it sends. */
-export const hasFor = (client: ClientCtx) => hasFromList(client.components);
+/** What an app can draw: what it says, or the core components when it says nothing. */
+export const hasFor = (client: Pick<ClientCtx, 'components'>): HasComponent => (client.components ? hasFromList(client.components) : (id) => id.startsWith('core.'));
 
 /** Fills a screen file for a person: prune, adapt to the app, fetch data, put each value where it is shown. */
 export async function fillScreen(deps: Deps, record: Pick<ScreenVersion, 'file' | 'version' | 'hash' | 'minRenderer'>, who: Who, client: ClientCtx, rawParams: Record<string, unknown> | null | undefined, isOn: (flag: string) => Promise<boolean>, extraInfo: Record<string, unknown> = {}): Promise<BuiltScreen> {

@@ -3,8 +3,13 @@ import { ScreenView } from '@garage/components-web';
 import type { AppActions, ScreenAnswer } from '@garage/renderer';
 import { finishLayout, type Layout } from '@garage/screen-schema';
 
-const noop: AppActions = { navigate: () => undefined, setParams: () => undefined, refresh: () => undefined, toast: () => undefined, submit: async () => undefined };
+const noop: AppActions = { navigate: () => undefined, setParams: () => undefined, refresh: () => undefined, toast: () => undefined, submit: async () => undefined, lookup: async () => ({ near: [{ id: '1', label: 'First place', lat: 30.27, lng: -97.74, miles: 0.4 }, { id: '2', label: 'Second place', lat: 30.28, lng: -97.75, miles: 1.2 }] }) };
 const sample = { items: [{ id: '1', name: 'First', count: 3, status: 'active' }, { id: '2', name: 'Second', count: 5, status: 'done' }], page: { next: '2' } };
+
+/** What goes inside a component that holds others, for its example. */
+const inside = (type: string): Layout['elements'] => (type === 'Steps'
+  ? { t: { type: 'Step', props: { title: 'What is it called?', name: 'Name' }, children: ['n'] }, n: { type: 'TextField', props: { name: 'name', label: 'Name', value: { $bindState: '/form/name' }, required: 'Give it a name.' } }, u: { type: 'Step', props: { title: 'Is this right?', name: 'Check' }, children: ['r'] }, r: { type: 'Review', props: { fields: [{ name: 'name' }] } } }
+  : { t: { type: 'Text', props: { text: 'Inside' } } });
 
 /** An example filled in as the screen service would, with sample data. */
 const example = (id: string, layout: Layout): ScreenAnswer => ({ id, version: 1, params: {}, layout: finishLayout(layout, { data: sample, params: {}, me: {}, problems: [], locale: 'en-US', timeZone: 'UTC' }).layout });
@@ -15,7 +20,7 @@ export function Gallery({ core, team }: { core: { type: string; description: str
       <h1 className="font-display text-2xl">Components</h1>
       <p className="text-muted">Everything a screen can use. A component says which app version first draws it, and what an older app draws instead.</p>
       {core.map((c) => {
-        const screen = example('gallery.sample', { root: 'x', elements: { x: { type: c.type, props: c.example, ...(c.container ? { children: ['t'] } : {}) }, ...(c.container ? { t: { type: 'Text', props: { text: 'Inside' } } } : {}) } });
+        const screen = example('gallery.sample', { root: 'x', elements: { x: { type: c.type, props: c.example, ...(c.container ? { children: c.type === 'Steps' ? ['t', 'u'] : ['t'] } : {}) }, ...(c.container ? inside(c.type) : {}) } });
         return (
           <section key={c.type} id={c.type} className="rounded-sm border border-line bg-surface p-md">
             <h2 className="font-display text-lg">{c.type} <span className="text-sm text-muted">since app {c.since}</span></h2>

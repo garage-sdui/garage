@@ -1,0 +1,96 @@
+{
+  "id": "core.PickedText.v1",
+  "description": "A line about the row a person picked: the first of its texts the row has a value for.",
+  "since": "1.2.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "rows": {
+        "type": "object",
+        "properties": {
+          "$state": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$state"
+        ],
+        "additionalProperties": false
+      },
+      "picked": {
+        "type": "object",
+        "properties": {
+          "$state": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$state"
+        ],
+        "additionalProperties": false
+      },
+      "say": {
+        "minItems": 1,
+        "maxItems": 6,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+            },
+            "words": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "text",
+                "number",
+                "money",
+                "distance",
+                "date",
+                "dateTime",
+                "yesNo"
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "words"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "rows",
+      "picked",
+      "say"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "rows": {
+      "$state": "/items"
+    },
+    "picked": {
+      "$state": "/form/item"
+    },
+    "say": [
+      {
+        "path": "/count",
+        "words": "{value} left."
+      }
+    ]
+  },
+  "fallback": {
+    "type": "Stack",
+    "props": {}
+  }
+}

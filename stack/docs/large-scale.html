@@ -51,9 +51,9 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 @media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
 </head>
 <body>
-<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-native-page.html">A native page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html" aria-current="page">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Taking it to large scale</h1><p class="lede">What to keep, what to replace and in what order, to run this for many teams and many people. This page is advice: none of it has been load-tested here.</p></div></header>
+<header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="maps-and-steps.html">Maps and steps</a><a href="create-a-native-page.html">A native page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html" aria-current="page">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Taking it to large scale</h1><p class="lede">What to keep, what to replace and in what order, to run this for many teams and many people. This page is advice: none of it has been load-tested here.</p></div></header>
 <main class="wrap">
-<h3>On this page</h3><ol class="toc"><li><a href="#s1">Keep, replace, add</a></li><li><a href="#s2">The order to do it in</a></li><li><a href="#s3">Where it breaks first</a></li><li><a href="#s4">What can be cached</a></li><li><a href="#s5">Close the front door</a></li><li><a href="#s6">Shape in the cloud</a></li><li><a href="#s7">Who owns what</a></li><li><a href="#s8">Rules the machines enforce</a></li><li><a href="#s9">Numbers to agree on</a></li><li><a href="#s10">When a team&#39;s service fails</a></li><li><a href="#s11">The first ninety days</a></li></ol>
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">Keep, replace, add</a></li><li><a href="#s2">The order to do it in</a></li><li><a href="#s3">Where it breaks first</a></li><li><a href="#s4">What can be cached</a></li><li><a href="#s5">Close the front door</a></li><li><a href="#s6">Shape in the cloud</a></li><li><a href="#s7">Who owns what</a></li><li><a href="#s8">Rules the machines enforce</a></li><li><a href="#s9">Getting a change to production</a></li><li><a href="#s10">Numbers to agree on</a></li><li><a href="#s11">When a team&#39;s service fails</a></li><li><a href="#s12">The first ninety days</a></li></ol>
 <section id="s1"><h2>1. Keep, replace, add</h2><div class="tw"><table>
 <thead>
 <tr>
@@ -365,7 +365,50 @@ phones ─► CDN + firewall ─┐        │ private link
 </tr>
 </tbody></table></div>
 </section>
-<section id="s9"><h2>9. Numbers to agree on</h2><p>Set these with the business before launch. The values are starting points, not measurements.</p>
+<section id="s9"><h2>9. Getting a change to production</h2><p>Production is never reset. Its database holds the live pages, menus and customers&#39; data, so every change is added to it.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>How it gets there</th>
+<th>To undo it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A page</td>
+<td><code>garage promote</code>: the same file, checked by hash, to a share of people first</td>
+<td><code>garage rollback</code></td>
+</tr>
+<tr>
+<td>A menu link</td>
+<td>Publish the module file</td>
+<td>Publish the earlier one</td>
+</tr>
+<tr>
+<td>A new module</td>
+<td>Add it to the live app profile, for one business or behind a flag first</td>
+<td>Switch it off in the profile</td>
+</tr>
+<tr>
+<td>A schema</td>
+<td>Publish. It may only grow</td>
+<td>Deprecate, then remove once nothing asks for it</td>
+</tr>
+<tr>
+<td>An app or service</td>
+<td>A deployment that replaces the old one bit by bit</td>
+<td>Deploy the version before</td>
+</tr>
+<tr>
+<td>A database&#39;s shape</td>
+<td>A migration that adds</td>
+<td>A migration that adds</td>
+</tr>
+</tbody></table></div>
+<div class="warn"><p><strong>To build: <code>garage promote</code> copies pages only.</strong> Module files and app profiles are changed in each environment by hand, in the Studio or with a command. Put them through review and the same pipeline before several teams depend on them.</p>
+</div>
+</section>
+<section id="s10"><h2>10. Numbers to agree on</h2><p>Set these with the business before launch. The values are starting points, not measurements.</p>
 <div class="tw"><table>
 <thead>
 <tr>
@@ -402,7 +445,7 @@ phones ─► CDN + firewall ─┐        │ private link
 </tbody></table></div>
 <p>On this computer, with everything local and warm, a vehicle page was built in about 85 ms, and the first one after a start in 850 ms. That is one page on one laptop. It says nothing about a busy day.</p>
 </section>
-<section id="s10"><h2>10. When a team&#39;s service fails</h2><div class="tw"><table>
+<section id="s11"><h2>11. When a team&#39;s service fails</h2><div class="tw"><table>
 <thead>
 <tr>
 <th>What fails</th>
@@ -442,7 +485,7 @@ phones ─► CDN + firewall ─┐        │ private link
 </tr>
 </tbody></table></div>
 </section>
-<section id="s11"><h2>11. The first ninety days</h2><div class="tw"><table>
+<section id="s12"><h2>12. The first ninety days</h2><div class="tw"><table>
 <thead>
 <tr>
 <th>Days</th>

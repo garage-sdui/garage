@@ -16,6 +16,8 @@ export interface FinishInput {
   problems: readonly { path: string; reason: string }[];
   locale: string;
   timeZone: string;
+  /** The moment, for what day it is where the person is. */
+  now?: Date;
 }
 
 /** An element as an app is sent it: props hold values, and what could not be loaded is named by prop. */
@@ -56,6 +58,7 @@ export function finishLayout(layout: Layout, input: FinishInput): { layout: Fini
     ...input.data,
     params: input.params,
     me: input.me,
+    now: { today: new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(input.now ?? new Date()) },
     problems: Object.fromEntries(input.problems.map((p) => [steps(p.path).join('_'), p.reason])),
   };
   // What the app changes while the page is open: the form, its problems, and anything else a field writes to.
@@ -74,6 +77,16 @@ export function finishLayout(layout: Layout, input: FinishInput): { layout: Fini
     if (Array.isArray(value)) return value.map(fill);
     if (typeof value === 'object' && value !== null) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v)]));
     return value;
+  };
+
+  /** A form's first value may say what to use when there is none: { $state, or }. Only here, where state starts. */
+  const first = (value: unknown): unknown => {
+    if (isStateRef(value) && 'or' in value) {
+      const found = readState(state, value.$state);
+      return found === undefined || found === null || found === '' ? first(value.or) : found;
+    }
+    if (typeof value === 'object' && value !== null && !Array.isArray(value) && !isStateRef(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, first(v)]));
+    return fill(value);
   };
 
   // ---- formats: a component that names one gets the words, and only the fields it shows ----
@@ -118,7 +131,7 @@ export function finishLayout(layout: Layout, input: FinishInput): { layout: Fini
     }
     return undefined;
   };
-  const isData = (path: string) => !isTyped(path) && !['params', 'me', 'problems'].includes(steps(path)[0]!);
+  const isData = (path: string) => !isTyped(path) && !['params', 'me', 'problems', 'now'].includes(steps(path)[0]!);
   /** Why the value at a path is missing, if a failure is the reason: at it, above it, or beside it when both lost their parent. */
   const lostTo = (path: string) => {
     const empty = isData(path) ? emptyAt(steps(path)) : undefined;
@@ -168,6 +181,6 @@ export function finishLayout(layout: Layout, input: FinishInput): { layout: Fini
   // A page whose root is not shown is an empty page, not a broken one.
   if (!visit(layout.root)) elements[layout.root] = { type: 'Stack', props: {} };
 
-  const kept = Object.entries(layout.state ?? {}).filter(([name]) => typed.has(name)).map(([name, value]) => [name, fill(value)] as const);
+  const kept = Object.entries(layout.state ?? {}).filter(([name]) => typed.has(name)).map(([name, value]) => [name, first(value)] as const);
   return { layout: { root: layout.root, elements, ...(kept.length > 0 && { state: Object.fromEntries(kept) }) }, essentialFailed };
 }

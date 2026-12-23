@@ -38,11 +38,19 @@
         ],
         "additionalProperties": false
       },
+      "required": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
       "min": {
         "type": "number"
       },
       "max": {
         "type": "number"
+      },
+      "whole": {
+        "type": "boolean"
       }
     },
     "required": [

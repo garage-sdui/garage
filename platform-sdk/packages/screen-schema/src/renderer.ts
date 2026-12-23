@@ -1,7 +1,7 @@
 /** The renderer and its components are versioned with semver. A new component or prop raises it. */
-export const RENDERER_VERSION = '1.1.0';
+export const RENDERER_VERSION = '1.2.0';
 /** Versions still in use, oldest first. Every screen is checked against each. */
-export const SUPPORTED_RENDERERS = ['1.0.0', '1.1.0'] as const;
+export const SUPPORTED_RENDERERS = ['1.0.0', '1.1.0', '1.2.0'] as const;
 
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
 export const isSemver = (value: string) => SEMVER.test(value);

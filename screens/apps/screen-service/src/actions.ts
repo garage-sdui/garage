@@ -19,10 +19,10 @@ const lookup = (from: unknown, path: string) => path.split('.').reduce<unknown>(
 const refused = (message: string, fieldProblems: { field: string; message: string }[] = []) => ({ ok: false, message, fieldProblems, navigate: null, refresh: false });
 
 /**
- * Runs an action of a published screen: the app sends only its name and the form's values. The
- * mutation is the one stored in that version, so the app never holds one and cannot run any other.
+ * The published page a call is about, once this person may use it: the layout chosen by their role, the module on in
+ * this app, the page's flag on. The app names what it wants run; the query itself is the one stored in that version.
  */
-export async function runAction(deps: Deps, input: RunActionInput, who: Who, client: ClientCtx) {
+async function publishedPage(deps: Deps, input: { screen: string; variant?: string | null; version: number; input?: Record<string, unknown> | null }, who: Who, client: ClientCtx) {
   // The layout a person sees is chosen by their role, as `screen` does. A variant of another role is not theirs to run.
   if (input.screen.includes('~') || (input.variant && input.variant !== who.principal.role)) throw fail('That page is out of date. Load it again.', 'NOT_FOUND');
   const key = input.variant ? `${input.screen}~${input.variant}` : input.screen;
@@ -33,12 +33,48 @@ export async function runAction(deps: Deps, input: RunActionInput, who: Who, cli
   const profile = await profileFor(deps.registry, client.app);
   if (!(await moduleOn(profile, moduleOf(input.screen), who.principal.tenant, isOn))) throw fail('That page is not available.', 'NOT_FOUND');
   if (record.file.flag && !(await isOn(record.file.flag))) throw fail('That page is not available.', 'NOT_FOUND');
-  const action = record.file.actions?.[input.action];
-  if (!action) throw fail(`There is no action "${input.action}" on this page.`, 'NOT_FOUND');
-  const needs = action.permission ?? record.file.permission;
-  if (needs && !who.principal.permissions.includes(needs)) return refused("You can't do that.");
   const values = input.input && typeof input.input === 'object' ? input.input : {};
   if (JSON.stringify(values).length > 20_000) throw fail('That is too much to send.', 'BAD_INPUT');
+  return { file: record.file, values };
+}
+
+/** What an action sends: the fields it picks, without the empty ones, each as the kind of value it says. */
+export function sent(action: { pick?: string[] | undefined; as?: Record<string, 'text' | 'number'> | undefined }, values: Record<string, unknown>): Record<string, unknown> {
+  const picked = action.pick ? Object.fromEntries(action.pick.flatMap((k) => (values[k] === undefined || values[k] === null || values[k] === '' ? [] : [[k, values[k]]]))) : values;
+  const kind = (k: string, v: unknown) => {
+    const as = action.as?.[k];
+    if (as === 'text' && typeof v === 'number') return String(v);
+    if (as === 'number' && typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) return Number(v);
+    return v;
+  };
+  return Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, kind(k, v)]));
+}
+
+export interface LookupInput { screen: string; variant?: string | null; version: number; lookup: string; input?: Record<string, unknown> | null }
+
+/** Asks one of a published page's questions, as the person. The app sends only its name and the values. */
+export async function runLookup(deps: Deps, input: LookupInput, who: Who, client: ClientCtx) {
+  const { file, values } = await publishedPage(deps, input, who, client);
+  const lookup = file.lookups?.[input.lookup];
+  if (!lookup) throw fail(`There is no lookup "${input.lookup}" on this page.`, 'NOT_FOUND');
+  const needs = lookup.permission ?? file.permission;
+  if (needs && !who.principal.permissions.includes(needs)) throw fail("You can't do that.", 'FORBIDDEN');
+  const answer = await throughGateway(deps, lookup.query, values, who);
+  // On a list a person is choosing from, part of an answer would look like all of it. So it counts as no answer.
+  if (!answer.data || (answer.errors ?? []).length > 0) throw fail('That could not be looked up right now.', 'UNAVAILABLE');
+  return { data: answer.data };
+}
+
+/**
+ * Runs an action of a published screen: the app sends only its name and the form's values. The
+ * mutation is the one stored in that version, so the app never holds one and cannot run any other.
+ */
+export async function runAction(deps: Deps, input: RunActionInput, who: Who, client: ClientCtx) {
+  const { file, values } = await publishedPage(deps, input, who, client);
+  const action = file.actions?.[input.action];
+  if (!action) throw fail(`There is no action "${input.action}" on this page.`, 'NOT_FOUND');
+  const needs = action.permission ?? file.permission;
+  if (needs && !who.principal.permissions.includes(needs)) return refused("You can't do that.");
 
   if (action.check) {
     const variables = Object.fromEntries(Object.entries(action.check.variables).map(([name, field]) => [name, values[field]]));
@@ -56,7 +92,7 @@ export async function runAction(deps: Deps, input: RunActionInput, who: Who, cli
     }
   }
 
-  const answer = await throughGateway(deps, action.mutation, { input: values }, who, { 'idempotency-key': input.key });
+  const answer = await throughGateway(deps, action.mutation, { input: sent(action, values) }, who, { 'idempotency-key': input.key });
   const first = answer.data ? Object.values(answer.data)[0] : undefined;
   const result = (first && typeof first === 'object' ? first : {}) as Record<string, unknown>;
   const fieldProblems = (Array.isArray(result.problems) ? result.problems : []).flatMap((p) => {
@@ -65,7 +101,8 @@ export async function runAction(deps: Deps, input: RunActionInput, who: Who, cli
   });
   const errors = answer.errors ?? [];
   if (errors.some((e) => e.extensions?.code === 'FORBIDDEN')) return refused("You can't do that.");
-  if (errors.length > 0 && !answer.data) return refused('That did not work. Try again.');
+  // A field that may be empty comes back as nothing when it fails, beside an error: that is not "done" either.
+  if (errors.length > 0 && (first === null || first === undefined)) return refused('That did not work. Try again.');
   const general = fieldProblems.filter((p) => p.field === '_');
   const perField = fieldProblems.filter((p) => p.field !== '_');
   if (fieldProblems.length > 0) return refused(general[0]?.message ?? 'Fix the problems below.', perField);

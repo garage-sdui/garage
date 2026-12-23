@@ -1,0 +1,154 @@
+{
+  "id": "core.MapPicker.v1",
+  "description": "A map and a list of the same places. It asks one of the screen's lookups with lat and lng, and writes the place a person picks into the form. A row has id, label, lat and lng, and may have detail and miles.",
+  "since": "1.2.0",
+  "props": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "value": {
+        "type": "object",
+        "properties": {
+          "$bindState": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$bindState"
+        ],
+        "additionalProperties": false
+      },
+      "lookup": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+      },
+      "rows": {
+        "type": "string",
+        "pattern": "^(\\/[A-Za-z0-9_-]+)+$",
+        "description": "Where the rows are in the answer of the lookup."
+      },
+      "start": {
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "additionalProperties": false
+      },
+      "fill": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "object",
+            "properties": {
+              "$bindState": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$bindState"
+            ],
+            "additionalProperties": false
+          },
+          "lat": {
+            "type": "object",
+            "properties": {
+              "$bindState": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$bindState"
+            ],
+            "additionalProperties": false
+          },
+          "lng": {
+            "type": "object",
+            "properties": {
+              "$bindState": {
+                "type": "string",
+                "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+              }
+            },
+            "required": [
+              "$bindState"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "notice": {
+        "description": "Said when the answer is true at the path.",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          },
+          "words": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "path",
+          "words"
+        ],
+        "additionalProperties": false
+      },
+      "empty": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "required": [
+      "label",
+      "value",
+      "lookup",
+      "rows",
+      "start"
+    ],
+    "additionalProperties": false
+  },
+  "example": {
+    "label": "Places",
+    "value": {
+      "$bindState": "/form/placeId"
+    },
+    "lookup": "near",
+    "rows": "/near",
+    "start": {
+      "lat": 30.27,
+      "lng": -97.74
+    }
+  },
+  "fallback": {
+    "type": "Text",
+    "props": {
+      "text": "Update the app to pick from a map.",
+      "tone": "muted"
+    }
+  }
+}

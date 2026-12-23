@@ -31,6 +31,7 @@ const NAV = 'query Nav($ctx: ClientContext!) { navigation(ctx: $ctx) { start ite
 const reportedIssues = new Set<string>();
 const REPORT = 'mutation Report($input: ClientErrorInput!, $ctx: ClientContext!) { reportClientError(input: $input, ctx: $ctx) }';
 const ACTION = 'mutation Run($input: RunActionInput!, $ctx: ClientContext!) { runAction(input: $input, ctx: $ctx) { ok message fieldProblems { field message } navigate { screen params } refresh } }';
+const LOOKUP = 'query Lookup($input: LookupInput!, $ctx: ClientContext!) { lookup(input: $input, ctx: $ctx) { data } }';
 
 class NetworkError extends Error {}
 let token: string | undefined;
@@ -227,6 +228,14 @@ function Shell() {
     setParams: (params) => { if (here) setStack((s) => [...s.slice(0, -1), { screen: here.screen, params }]); },
     refresh: () => (here ? open(here, true) : undefined),
     toast: (m, t) => say(m, t ?? 'info'),
+    async lookup(name, input) {
+      if (!screen) return undefined;
+      try {
+        return (await gql<{ lookup: { data: Record<string, unknown> } }>(LOOKUP, { input: { screen: screen.id, variant: screen.variant, version: screen.version, lookup: name, input }, ctx: CTX })).lookup.data;
+      } catch {
+        return undefined;
+      }
+    },
     async submit(name, input, key): Promise<SubmitResult | undefined> {
       if (!screen) return undefined;
       const payload = { screen: screen.id, variant: screen.variant, version: screen.version, action: name, input, key };

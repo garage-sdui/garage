@@ -3,7 +3,7 @@ import { GraphQLError, GraphQLScalarType, valueFromASTUntyped } from 'graphql';
 import { backendFromEnv, dropPreview, previewBackend, Registry, type EnvName } from '@garage/registry';
 import { createLogger, startSubgraph, tokenVerifier, type BaseContext } from '@garage/subgraph-kit';
 import { buildScreen, checkContextFor, type ClientCtx, type Deps } from './build.js';
-import { navigationFor, runAction, type RunActionInput } from './actions.js';
+import { navigationFor, runAction, runLookup, type LookupInput, type RunActionInput } from './actions.js';
 import { trace } from '@opentelemetry/api';
 import { createFlags } from './flags.js';
 import { createRemoteGraph } from './graph.js';
@@ -54,6 +54,10 @@ const { app } = await startSubgraph({
   resolvers: {
     JSON: JSONScalar,
     Query: {
+      lookup: async (_: unknown, args: { input: LookupInput; ctx: ClientCtx }, ctx: BaseContext) => {
+        reject(ctx);
+        return runLookup(deps, args.input, who(ctx), args.ctx);
+      },
       screen: async (_: unknown, args: { id: string; params?: Record<string, unknown>; ctx: ClientCtx }, ctx: BaseContext) => {
         reject(ctx);
         try {

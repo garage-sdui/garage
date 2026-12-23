@@ -242,3 +242,16 @@ Checked on the same Windows computer, on a copy of the repository running under 
 - Two fill-ups of one vehicle sent at the same moment are not checked against each other.
 
 **Not checked:** a Mac; the stack without Docker from start to finish; a phone or simulator (the phone app was run in a browser).
+
+# Maps, steps and sums in a page file, and publishing from the Studio (23 December 2026)
+
+| Added or changed | How it was checked |
+|---|---|
+| **`fuel.log-steps`**: the Log fuel page again, as [a page file](maps-and-steps.html), on the website and the phone app | 6 browser tests in Edge: the map and its list, where the person is, steps, sums, a correction from the service, drafts shared with the native page, saving, an app too old for steps. The website's steps were looked at by an accessibility checker |
+| **`Steps`, `Step`, `Review`, `MapPicker`, `Calculated`, `PickedText`** (renderer 1.2.0) | 5 component tests in jsdom, 10 of the shared rules, 7 of the page checks |
+| **Lookups**: a page's named questions, asked while it is open | 5 server tests: only the stored query runs, and only for someone who may open the page |
+| **The phone's number box kept no decimal point** ("12.4" became 124) | Typed key by key in a browser test |
+| **The platform's own schema was refused by any stack older than the change that made `components` required.** It is optional again, and an app that sends no list gets the core components | A server test, and seen on a stack with old data: refused before, accepted after |
+| **Publishing an edit from the Studio**, with pull requests behind `STUDIO_DIRECT_PUBLISH=false` | 6 server tests, 1 API test, 2 browser tests, and the pull request test with the setting off |
+
+**Not checked:** a phone or simulator. The phone app's code bundles for iPhone and Android, with the phone's own map in it, and was run in a browser only. A Mac, and the stack without Docker. The live station search did not answer; the saved stations were used.

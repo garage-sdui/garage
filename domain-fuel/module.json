@@ -1,10 +1,11 @@
 {
   "id": "fuel",
   "owner": "team-fuel",
-  "screens": ["fuel.list", "fuel.log"],
+  "screens": ["fuel.list", "fuel.log", "fuel.log-steps", "fuel.saved"],
   "nav": [
     { "label": "Fuel", "screen": "fuel.list", "permission": "fuel:read" },
-    { "label": "Log fuel", "screen": "fuel.log", "permission": "fuel:log" }
+    { "label": "Log fuel", "screen": "fuel.log", "permission": "fuel:log" },
+    { "label": "Log fuel (SDUI)", "screen": "fuel.log-steps", "permission": "fuel:log" }
   ],
   "subgraph": "fuel",
   "repo": "garage-sdui/domain-fuel",

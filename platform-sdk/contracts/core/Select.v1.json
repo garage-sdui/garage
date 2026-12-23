@@ -38,6 +38,11 @@
         ],
         "additionalProperties": false
       },
+      "required": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
       "options": {
         "anyOf": [
           {
@@ -78,6 +83,62 @@
             "additionalProperties": false
           }
         ]
+      },
+      "look": {
+        "type": "string",
+        "enum": [
+          "menu",
+          "cards"
+        ]
+      },
+      "detail": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          },
+          "words": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "money",
+              "distance",
+              "date",
+              "dateTime",
+              "yesNo"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "words"
+        ],
+        "additionalProperties": false
+      },
+      "skip": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          },
+          "equals": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "path",
+          "equals"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [

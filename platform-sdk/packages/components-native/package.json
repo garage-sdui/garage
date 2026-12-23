@@ -1,6 +1,6 @@
 {
   "name": "@garage/components-native",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "type": "module",
   "main": "./src/index.tsx",
   "exports": {
@@ -18,17 +18,24 @@
     "@garage/design-tokens": "workspace:*",
     "@garage/renderer": "workspace:*",
     "@garage/screen-schema": "workspace:*",
-    "@garage/contracts": "workspace:*"
+    "@garage/contracts": "workspace:*",
+    "leaflet": "1.9.4"
   },
   "peerDependencies": {
     "react": "catalog:peers",
-    "react-native": "catalog:mobile"
+    "react-native": "catalog:mobile",
+    "react-native-maps": "catalog:mobile",
+    "expo-location": "catalog:mobile"
   },
   "devDependencies": {
     "typescript": "catalog:",
     "@types/react": "catalog:",
     "react": "catalog:mobile",
-    "react-native": "catalog:mobile"
+    "react-native": "catalog:mobile",
+    "react-native-maps": "catalog:mobile",
+    "expo-location": "catalog:mobile",
+    "expo": "catalog:mobile",
+    "@types/leaflet": "^1.9.23"
   },
   "publishConfig": {
     "registry": "http://localhost:4873/",

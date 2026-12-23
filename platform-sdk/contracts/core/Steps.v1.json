@@ -1,0 +1,63 @@
+{
+  "id": "core.Steps.v1",
+  "description": "A form in steps, one on screen at a time. Each child is a Step. It checks a step before going on, and its on.submit runs after the last one.",
+  "since": "1.2.0",
+  "container": true,
+  "props": {
+    "type": "object",
+    "properties": {
+      "value": {
+        "description": "Where the number of the step is kept, so a draft opens on it.",
+        "type": "object",
+        "properties": {
+          "$bindState": {
+            "type": "string",
+            "pattern": "^(\\/[A-Za-z0-9_-]+)+$"
+          }
+        },
+        "required": [
+          "$bindState"
+        ],
+        "additionalProperties": false
+      },
+      "draft": {
+        "description": "An action that keeps what was entered so far, run quietly at each step.",
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+      },
+      "later": {
+        "description": "A way to stop here: runs an action with what was entered so far.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "action": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,40}$"
+          }
+        },
+        "required": [
+          "label",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "submitLabel": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "additionalProperties": false
+  },
+  "example": {
+    "submitLabel": "Save"
+  },
+  "fallback": {
+    "type": "Form",
+    "props": {}
+  }
+}

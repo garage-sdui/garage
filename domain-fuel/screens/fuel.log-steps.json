@@ -1,0 +1,600 @@
+{
+  "id": "fuel.log-steps",
+  "title": "Log fuel",
+  "permission": "fuel:log",
+  "params": {
+    "vehicleId": {
+      "type": "id",
+      "example": "v1"
+    }
+  },
+  "query": "query { vehicles(first: 50) { rows { value: id label: name status odometer fuelSummary { lastOdometer milesPerGallon } } } fuelDraft { step vehicleId stationId stationName lat lng filledOn odometer gallons pricePerGallon grade full } }",
+  "lookups": {
+    "stations": {
+      "query": "query ($lat: Float!, $lng: Float!) { fuelStations(lat: $lat, lng: $lng, miles: 3) { recorded rows { id label: name detail: address lat lng miles } } }"
+    }
+  },
+  "actions": {
+    "log": {
+      "mutation": "mutation ($input: FuelLogInput!) { logFuel(input: $input) { log { id vehicleId } problems { field message } } }",
+      "permission": "fuel:log",
+      "pick": [
+        "vehicleId",
+        "stationId",
+        "stationName",
+        "lat",
+        "lng",
+        "filledOn",
+        "odometer",
+        "gallons",
+        "pricePerGallon",
+        "grade",
+        "full"
+      ],
+      "as": {
+        "odometer": "number",
+        "gallons": "number",
+        "pricePerGallon": "number"
+      },
+      "offline": true,
+      "check": {
+        "query": "query ($id: ID!) { vehicle(id: $id) { id } }",
+        "variables": {
+          "id": "vehicleId"
+        },
+        "message": "That vehicle is not one of your business's."
+      },
+      "then": {
+        "navigate": {
+          "screen": "fuel.saved",
+          "params": {
+            "vehicleId": {
+              "$result": "log.vehicleId"
+            }
+          }
+        },
+        "message": "Fill-up saved"
+      }
+    },
+    "keep": {
+      "mutation": "mutation ($input: FuelDraftInput!) { saveFuelDraft(input: $input) { step } }",
+      "pick": [
+        "step",
+        "vehicleId",
+        "stationId",
+        "stationName",
+        "lat",
+        "lng",
+        "filledOn",
+        "odometer",
+        "gallons",
+        "pricePerGallon",
+        "grade",
+        "full"
+      ],
+      "as": {
+        "odometer": "text",
+        "gallons": "text",
+        "pricePerGallon": "text"
+      },
+      "then": {
+        "refresh": false
+      }
+    },
+    "later": {
+      "mutation": "mutation ($input: FuelDraftInput!) { saveFuelDraft(input: $input) { step } }",
+      "pick": [
+        "step",
+        "vehicleId",
+        "stationId",
+        "stationName",
+        "lat",
+        "lng",
+        "filledOn",
+        "odometer",
+        "gallons",
+        "pricePerGallon",
+        "grade",
+        "full"
+      ],
+      "as": {
+        "odometer": "text",
+        "gallons": "text",
+        "pricePerGallon": "text"
+      },
+      "then": {
+        "navigate": {
+          "screen": "fuel.list"
+        },
+        "message": "Saved as a draft"
+      }
+    },
+    "discard": {
+      "mutation": "mutation { discardFuelDraft }",
+      "pick": [],
+      "then": {
+        "refresh": false
+      }
+    }
+  },
+  "layout": {
+    "root": "page",
+    "state": {
+      "form": {
+        "step": {
+          "$state": "/fuelDraft/step",
+          "or": 0
+        },
+        "vehicleId": {
+          "$state": "/fuelDraft/vehicleId",
+          "or": {
+            "$state": "/params/vehicleId",
+            "or": ""
+          }
+        },
+        "stationId": {
+          "$state": "/fuelDraft/stationId",
+          "or": ""
+        },
+        "stationName": {
+          "$state": "/fuelDraft/stationName",
+          "or": ""
+        },
+        "lat": {
+          "$state": "/fuelDraft/lat",
+          "or": null
+        },
+        "lng": {
+          "$state": "/fuelDraft/lng",
+          "or": null
+        },
+        "filledOn": {
+          "$state": "/fuelDraft/filledOn",
+          "or": {
+            "$state": "/now/today"
+          }
+        },
+        "odometer": {
+          "$state": "/fuelDraft/odometer",
+          "or": ""
+        },
+        "gallons": {
+          "$state": "/fuelDraft/gallons",
+          "or": ""
+        },
+        "pricePerGallon": {
+          "$state": "/fuelDraft/pricePerGallon",
+          "or": ""
+        },
+        "grade": {
+          "$state": "/fuelDraft/grade",
+          "or": "regular"
+        },
+        "full": {
+          "$state": "/fuelDraft/full",
+          "or": true
+        }
+      }
+    },
+    "elements": {
+      "page": {
+        "type": "Stack",
+        "props": {
+          "gap": "lg"
+        },
+        "children": [
+          "head",
+          "began",
+          "none",
+          "steps"
+        ]
+      },
+      "head": {
+        "type": "Heading",
+        "props": {
+          "text": "Log fuel",
+          "subtitle": "Four short steps. What you enter is kept as you go."
+        }
+      },
+      "began": {
+        "type": "Card",
+        "props": {},
+        "visible": {
+          "$state": "/fuelDraft/step",
+          "empty": false
+        },
+        "children": [
+          "beganText",
+          "beganAgain"
+        ]
+      },
+      "beganText": {
+        "type": "Text",
+        "props": {
+          "text": "You began this fill-up earlier, and it is as you left it.",
+          "tone": "muted"
+        }
+      },
+      "beganAgain": {
+        "type": "Button",
+        "props": {
+          "label": "Start again",
+          "emphasis": "secondary"
+        },
+        "on": {
+          "press": [
+            {
+              "action": "submit",
+              "params": {
+                "name": "discard"
+              }
+            },
+            {
+              "action": "reset"
+            },
+            {
+              "action": "refresh"
+            }
+          ]
+        }
+      },
+      "none": {
+        "type": "EmptyState",
+        "props": {
+          "title": "You have no vehicle to log fuel for",
+          "message": "Ask a manager to give you one."
+        },
+        "visible": {
+          "$state": "/vehicles/rows",
+          "empty": true
+        }
+      },
+      "steps": {
+        "type": "Steps",
+        "props": {
+          "value": {
+            "$bindState": "/form/step"
+          },
+          "draft": "keep",
+          "later": {
+            "label": "Finish later",
+            "action": "later"
+          },
+          "submitLabel": "Save fill-up"
+        },
+        "visible": {
+          "$state": "/vehicles/rows",
+          "empty": false
+        },
+        "children": [
+          "which",
+          "where",
+          "what",
+          "right"
+        ],
+        "on": {
+          "submit": {
+            "action": "submit",
+            "params": {
+              "name": "log"
+            }
+          }
+        }
+      },
+      "which": {
+        "type": "Step",
+        "props": {
+          "name": "Vehicle",
+          "title": "Which vehicle did you fill up?"
+        },
+        "children": [
+          "vehicle"
+        ]
+      },
+      "vehicle": {
+        "type": "Select",
+        "props": {
+          "name": "vehicleId",
+          "label": "Vehicle",
+          "look": "cards",
+          "value": {
+            "$bindState": "/form/vehicleId"
+          },
+          "options": {
+            "$state": "/vehicles/rows"
+          },
+          "skip": {
+            "path": "/status",
+            "equals": "retired"
+          },
+          "detail": {
+            "path": "/fuelSummary/milesPerGallon",
+            "words": "{value} miles per gallon so far"
+          },
+          "required": "Choose the vehicle you filled up."
+        }
+      },
+      "where": {
+        "type": "Step",
+        "props": {
+          "name": "Station",
+          "title": "Where did you fill up?"
+        },
+        "children": [
+          "map",
+          "station"
+        ]
+      },
+      "map": {
+        "type": "MapPicker",
+        "props": {
+          "label": "Fuel stations",
+          "value": {
+            "$bindState": "/form/stationId"
+          },
+          "lookup": "stations",
+          "rows": "/fuelStations/rows",
+          "start": {
+            "lat": 30.2672,
+            "lng": -97.7431
+          },
+          "fill": {
+            "label": {
+              "$bindState": "/form/stationName"
+            },
+            "lat": {
+              "$bindState": "/form/lat"
+            },
+            "lng": {
+              "$bindState": "/form/lng"
+            }
+          },
+          "notice": {
+            "path": "/fuelStations/recorded",
+            "words": "OpenStreetMap is not answering, so these are stations we saved earlier. Some places have none saved."
+          },
+          "empty": "No stations here. Move the map and search again, or type the name below."
+        }
+      },
+      "station": {
+        "type": "TextField",
+        "props": {
+          "name": "stationName",
+          "label": "Station",
+          "help": "Picked from the map, or typed if it is not there.",
+          "maxLength": 80,
+          "value": {
+            "$bindState": "/form/stationName"
+          },
+          "required": "Pick a station on the map or in the list, or type its name."
+        }
+      },
+      "what": {
+        "type": "Step",
+        "props": {
+          "name": "Fill-up",
+          "title": "What does the receipt say?"
+        },
+        "children": [
+          "boxes",
+          "cost"
+        ]
+      },
+      "boxes": {
+        "type": "Grid",
+        "props": {
+          "minWidth": "wide"
+        },
+        "children": [
+          "day",
+          "milesBox",
+          "gallons",
+          "price",
+          "grade",
+          "full"
+        ]
+      },
+      "day": {
+        "type": "DateField",
+        "props": {
+          "name": "filledOn",
+          "label": "Day",
+          "value": {
+            "$bindState": "/form/filledOn"
+          },
+          "max": {
+            "$state": "/now/today"
+          },
+          "required": "Pick the day you filled up."
+        }
+      },
+      "milesBox": {
+        "type": "Stack",
+        "props": {
+          "gap": "sm"
+        },
+        "children": [
+          "miles",
+          "lastMiles"
+        ]
+      },
+      "miles": {
+        "type": "NumberField",
+        "props": {
+          "name": "odometer",
+          "label": "Odometer",
+          "value": {
+            "$bindState": "/form/odometer"
+          },
+          "min": 1,
+          "whole": true,
+          "required": "Read the miles off the dashboard, as a whole number."
+        }
+      },
+      "lastMiles": {
+        "type": "PickedText",
+        "props": {
+          "rows": {
+            "$state": "/vehicles/rows"
+          },
+          "picked": {
+            "$state": "/form/vehicleId"
+          },
+          "say": [
+            {
+              "path": "/fuelSummary/lastOdometer",
+              "words": "Last fill-up: {value} miles.",
+              "format": "number"
+            },
+            {
+              "path": "/odometer",
+              "words": "The vehicle's record says {value} miles.",
+              "format": "number"
+            }
+          ]
+        }
+      },
+      "gallons": {
+        "type": "NumberField",
+        "props": {
+          "name": "gallons",
+          "label": "Gallons",
+          "value": {
+            "$bindState": "/form/gallons"
+          },
+          "min": 0.01,
+          "required": "Enter the gallons on the receipt."
+        }
+      },
+      "price": {
+        "type": "NumberField",
+        "props": {
+          "name": "pricePerGallon",
+          "label": "Price of one gallon",
+          "placeholder": "3.19",
+          "value": {
+            "$bindState": "/form/pricePerGallon"
+          },
+          "min": 0.01,
+          "required": "Enter the price of one gallon, such as 3.19."
+        }
+      },
+      "grade": {
+        "type": "Select",
+        "props": {
+          "name": "grade",
+          "label": "Fuel",
+          "value": {
+            "$bindState": "/form/grade"
+          },
+          "options": [
+            {
+              "value": "regular",
+              "label": "Regular"
+            },
+            {
+              "value": "midgrade",
+              "label": "Midgrade"
+            },
+            {
+              "value": "premium",
+              "label": "Premium"
+            },
+            {
+              "value": "diesel",
+              "label": "Diesel"
+            }
+          ]
+        }
+      },
+      "full": {
+        "type": "Checkbox",
+        "props": {
+          "name": "full",
+          "label": "Filled to the top",
+          "value": {
+            "$bindState": "/form/full"
+          }
+        }
+      },
+      "cost": {
+        "type": "Calculated",
+        "props": {
+          "label": "That comes to",
+          "op": "multiply",
+          "values": [
+            {
+              "$state": "/form/gallons"
+            },
+            {
+              "$state": "/form/pricePerGallon"
+            }
+          ],
+          "format": "money",
+          "empty": "The cost shows here once both numbers are in."
+        }
+      },
+      "right": {
+        "type": "Step",
+        "props": {
+          "name": "Check",
+          "title": "Is this right?"
+        },
+        "children": [
+          "review",
+          "total"
+        ]
+      },
+      "review": {
+        "type": "Review",
+        "props": {
+          "fields": [
+            {
+              "name": "vehicleId"
+            },
+            {
+              "name": "stationName"
+            },
+            {
+              "name": "filledOn"
+            },
+            {
+              "name": "odometer",
+              "format": "distance"
+            },
+            {
+              "name": "gallons",
+              "format": "number"
+            },
+            {
+              "name": "pricePerGallon",
+              "format": "money"
+            },
+            {
+              "name": "grade"
+            },
+            {
+              "name": "full"
+            }
+          ]
+        }
+      },
+      "total": {
+        "type": "Calculated",
+        "props": {
+          "label": "Total",
+          "op": "multiply",
+          "values": [
+            {
+              "$state": "/form/gallons"
+            },
+            {
+              "$state": "/form/pricePerGallon"
+            }
+          ],
+          "format": "money"
+        }
+      }
+    }
+  }
+}

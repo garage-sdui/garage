@@ -1,4 +1,4 @@
-import { isBindRef, resolveValue, writeState, type ActionList, type FinishedElement, type FinishedLayout } from '@garage/screen-schema';
+import { formatValue, isBindRef, normTypeOf, readState, resolveValue, writeState, type ActionList, type FinishedElement, type FinishedLayout, type Format, type Op } from '@garage/screen-schema';
 
 // No React in this package: the website and the phone each have their own copy of React, and a hook
 // shared between them would load the wrong one. Everything both need is plain code.
@@ -37,6 +37,8 @@ export interface Store {
   set(path: string, value: unknown): void;
   replace(next: State): void;
   subscribe(listener: () => void): () => void;
+  /** Drafts on their way. A send waits for them, so an older draft never lands after it. */
+  drafting?: Promise<unknown>;
 }
 export function createStore(initial: State): Store {
   let state = initial;
@@ -61,6 +63,13 @@ export function createStore(initial: State): Store {
 
 export const resolveProps = (props: Record<string, unknown>, state: State) => resolveValue(props, state) as Record<string, unknown>;
 export const bindPath = (value: unknown): string | undefined => (isBindRef(value) ? value.$bindState : undefined);
+
+/** Writes what was typed. A field being corrected stops being a problem. */
+export function setField(store: Store, path: string, name: string | undefined, value: unknown) {
+  store.set(path, value);
+  const errors = store.get().errors as Record<string, string> | undefined;
+  if (name && errors && name in errors) store.set('/errors', Object.fromEntries(Object.entries(errors).filter(([key]) => key !== name)));
+}
 
 export interface Safe {
   root: string | undefined;
@@ -115,6 +124,8 @@ export interface AppActions {
   setParams(params: Record<string, string>): void | Promise<void>;
   submit(name: string, input: State, key: string): Promise<SubmitResult | undefined>;
   refresh(): void | Promise<void>;
+  /** Asks one of the screen's lookups. Undefined when there was no answer. */
+  lookup?(name: string, input: State): Promise<State | undefined>;
   toast(message: string, tone?: 'info' | 'success' | 'warning' | 'danger'): void;
 }
 
@@ -147,10 +158,15 @@ export async function runActions(list: ActionList | undefined, store: Store, app
       case 'refresh':
         await app.refresh();
         break;
+      case 'reset':
+        // The view starts the form again when the next answer of this screen arrives.
+        store.set('/__reset', true);
+        break;
       case 'toast':
         app.toast(action.params.message, action.params.tone);
         break;
       case 'submit': {
+        await store.drafting;
         const key = (state.__key as string | undefined) ?? globalThis.crypto.randomUUID();
         const result = await app.submit(action.params.name, structuredClone((state.form as State | undefined) ?? {}), key);
         if (!result) {
@@ -173,10 +189,104 @@ export async function runActions(list: ActionList | undefined, store: Store, app
   }
 }
 
+/** Keeps what was entered so far, quietly: no message, and a key of its own. One at a time, in order. */
+export function keepDraft(store: Store, app: AppActions, name: string): Promise<boolean> {
+  const form = structuredClone((store.get().form as State | undefined) ?? {});
+  const job = Promise.resolve(store.drafting).then(() => app.submit(name, form, globalThis.crypto.randomUUID())).then((r) => Boolean(r?.ok), () => false);
+  store.drafting = job;
+  return job;
+}
+
 /** The key of a form that has not been submitted yet: it stays the same across double presses. */
 export function ensureKey(store: Store) {
   if (store.get().__key === undefined) store.set('/__key', globalThis.crypto.randomUUID());
 }
+
+// ---- steps ------------------------------------------------------------------------------------
+
+type Elements = Record<string, FinishedElement>;
+export interface StepField { name: string; type: string; props: Record<string, unknown>; path: string }
+export interface StepInfo { id: string; name: string; title: string; fields: StepField[] }
+
+/** The options of a Select: fixed ones, or rows, without those it says to skip. */
+export function optionsOf(props: Record<string, unknown>): (State & { value: string; label: string })[] {
+  const rows = (Array.isArray(props.options) ? props.options : []).filter((o): o is State & { value: string; label: string } => typeof o === 'object' && o !== null && 'value' in o);
+  const skip = props.skip as { path: string; equals: string } | undefined;
+  return skip ? rows.filter((o) => String(readState(o, skip.path)) !== skip.equals) : rows;
+}
+
+/** Each step with the fields inside it, however deep. */
+export function stepsOf(elements: Elements, id: string): StepInfo[] {
+  const fieldsIn = (ids: readonly string[]): StepField[] => ids.flatMap((child) => {
+    const e = elements[child];
+    if (!e) return [];
+    const path = bindPath(e.props.value);
+    return [...(path && typeof e.props.name === 'string' ? [{ name: e.props.name, type: normTypeOf(e.type), props: e.props, path }] : []), ...fieldsIn(e.children ?? [])];
+  });
+  return (elements[id]?.children ?? []).flatMap((child) => (elements[child] ? [{ id: child, name: String(elements[child].props.name), title: String(elements[child].props.title), fields: fieldsIn(elements[child].children ?? []) }] : []));
+}
+
+const numberOf = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN);
+
+/** What is wrong in these fields, in the words of the page file. Only a field that says what to say is checked. */
+export function problemsIn(fields: readonly StepField[], state: State): Record<string, string> {
+  const wrong = (f: StepField): boolean => {
+    const v = readState(state, f.path);
+    if (v === undefined || v === null || v === false || String(v).trim() === '') return true;
+    if (f.type === 'NumberField') {
+      const n = numberOf(v);
+      return !Number.isFinite(n) || (f.props.whole === true && !Number.isInteger(n)) || n < Number(f.props.min ?? -Infinity) || n > Number(f.props.max ?? Infinity);
+    }
+    if (f.type === 'Select') return !optionsOf(f.props).some((o) => o.value === v);
+    return f.type === 'DateField' && typeof f.props.max === 'string' && String(v) > f.props.max;
+  };
+  return Object.fromEntries(fields.flatMap((f) => (typeof f.props.required === 'string' && wrong(f) ? [[f.name, f.props.required]] : [])));
+}
+
+/** The first step with one of these problems in it. */
+export function firstBadStep(steps: readonly StepInfo[], errors: Record<string, unknown>): number | undefined {
+  const at = steps.findIndex((s) => s.fields.some((f) => f.name in errors));
+  return at < 0 ? undefined : at;
+}
+
+export function reviewRows(elements: Elements, fields: readonly { name: string; format?: Format }[], state: State, steps: readonly StepInfo[], locale: string, timeZone: string) {
+  return fields.flatMap(({ name, format }) => {
+    const e = Object.values(elements).find((x) => x.props.name === name && bindPath(x.props.value));
+    if (!e) return [];
+    const type = normTypeOf(e.type);
+    const raw = readState(state, bindPath(e.props.value)!);
+    const n = type === 'NumberField' ? numberOf(raw) : NaN;
+    // A day has no time zone: read as noon where nobody's day differs.
+    const value = type === 'Select' ? optionsOf(e.props).find((o) => o.value === raw)?.label
+      : type === 'Checkbox' ? formatValue(Boolean(raw), 'yesNo')
+      : type === 'DateField' && raw ? formatValue(`${String(raw)}T12:00:00Z`, 'date', locale, 'UTC')
+      : formatValue(Number.isFinite(n) ? n : raw, format, locale, timeZone);
+    const step = steps.findIndex((s) => s.fields.some((f) => f.name === name));
+    return [{ name, label: String(e.props.label), value: value || '—', step: step < 0 ? undefined : step }];
+  });
+}
+
+// ---- sums, and words from a row -----------------------------------------------------------------
+
+/** One of the fixed sums, to two decimals. Nothing until every part is a number. */
+export function calculate(op: Op, values: readonly unknown[]): number | undefined {
+  const n = values.map(numberOf);
+  if (n.length === 0 || n.some((x) => !Number.isFinite(x))) return undefined;
+  const all = n.reduce((a, b) => (op === 'add' ? a + b : op === 'subtract' ? a - b : op === 'multiply' ? a * b : a / b));
+  return Number.isFinite(all) ? Math.round((all + Number.EPSILON) * 100) / 100 : undefined;
+}
+
+export interface RowWords { path: string; words: string; format?: Format | undefined }
+/** The first text the row has a value for. */
+export function wordsFor(row: unknown, say: readonly RowWords[], locale: string, timeZone: string): string | undefined {
+  for (const s of say) {
+    const value = readState(row, s.path);
+    if (value !== undefined && value !== null && value !== '') return s.words.replace('{value}', () => formatValue(value, s.format, locale, timeZone));
+  }
+  return undefined;
+}
+export const pickedWords = (rows: unknown, picked: unknown, say: readonly RowWords[], locale: string, timeZone: string) =>
+  wordsFor(Array.isArray(rows) ? rows.find((r: State) => (r?.value ?? r?.id) === picked) : undefined, say, locale, timeZone);
 
 // ---- busy: when skeletons show ------------------------------------------------------------
 

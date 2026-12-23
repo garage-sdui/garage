@@ -1,5 +1,5 @@
 'use client';
-import { createBusy, createStore, ensureKey, initialState, isVisible, resolveProps, runActions, sanitize, bindPath, type AppActions, type ScreenAnswer, type State, type Store } from '@garage/renderer';
+import { createBusy, keepDraft, createStore, ensureKey, initialState, isVisible, resolveProps, runActions, sanitize, setField, bindPath, type AppActions, type ScreenAnswer, type State, type Store } from '@garage/renderer';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { EnvContext, type Env } from './env.js';
 import { componentFor } from './registry.js';
@@ -15,13 +15,15 @@ export interface ScreenViewProps {
   onIssue?(message: string): void;
   /** True while the app itself is loading this screen again. */
   loading?: boolean;
+  /** Where map pictures come from. OpenStreetMap's own are for light use. */
+  mapTiles?: string;
 }
 
 /**
  * Draws a screen. The server has filled in its values; the store holds only what a person types, so
  * loading the screen again never wipes a form.
  */
-export function ScreenView({ screen, app, hrefFor, locale = 'en-US', timeZone = 'UTC', onIssue, loading = false }: ScreenViewProps) {
+export function ScreenView({ screen, app, hrefFor, locale = 'en-US', timeZone = 'UTC', onIssue, loading = false, mapTiles = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' }: ScreenViewProps) {
   const safe = useMemo(() => sanitize(screen.layout, (type) => componentFor(type) !== undefined), [screen.layout]);
   const [store] = useState<Store>(() => {
     const s = createStore(initialState(screen));
@@ -37,7 +39,7 @@ export function ScreenView({ screen, app, hrefFor, locale = 'en-US', timeZone = 
     const next = initialState(screen);
     const same = shown.current.id === screen.id && shown.current.version === screen.version;
     const now = store.get();
-    store.replace(same ? { ...next, form: now.form as State, errors: now.errors as State, __key: now.__key } : { ...next, __key: crypto.randomUUID() });
+    store.replace(same && !now.__reset ? { ...next, form: now.form as State, errors: now.errors as State, __key: now.__key } : { ...next, __key: crypto.randomUUID() });
     shown.current = screen;
   }, [screen, store]);
 
@@ -52,6 +54,7 @@ export function ScreenView({ screen, app, hrefFor, locale = 'en-US', timeZone = 
     refresh: () => busy.track(Promise.resolve(latest.current.refresh())),
     submit: (n, i, k) => busy.track(latest.current.submit(n, i, k)),
     toast: (m, t) => latest.current.toast(m, t),
+    lookup: async (n, i) => latest.current.lookup?.(n, i),
   }), [busy]);
 
   useEffect(() => { for (const issue of safe.issues) onIssue?.(issue); }, [safe, onIssue]);
@@ -59,7 +62,10 @@ export function ScreenView({ screen, app, hrefFor, locale = 'en-US', timeZone = 
   const env: Env = useMemo(() => ({
     locale, timeZone, waiting: waiting || loading, pending: running || loading, params: screen.params, hrefFor,
     navigate: (s, p) => void wrapped.navigate(s, p), setParams: (p) => void wrapped.setParams(p),
-  }), [locale, timeZone, waiting, loading, running, screen.params, hrefFor, wrapped]);
+    lookup: (n, i) => wrapped.lookup!(n, i), mapTiles,
+    // Straight to the app, so a draft being kept never greys out the buttons.
+    keep: (n) => keepDraft(store, latest.current, n),
+  }), [locale, timeZone, waiting, loading, running, screen.params, hrefFor, wrapped, mapTiles, store]);
 
   const render = (id: string): ReactNode => {
     const element = safe.elements[id];
@@ -69,10 +75,11 @@ export function ScreenView({ screen, app, hrefFor, locale = 'en-US', timeZone = 
     const props = resolveProps(element.props, state);
     const path = bindPath(element.props.value);
     const key = typeof props.name === 'string' ? props.name : undefined;
-    const field = path ? { value: props.value, set: (v: unknown) => store.set(path, v), error: key ? ((state.errors as Record<string, string> | undefined)?.[key]) : undefined } : undefined;
+    const field = path ? { value: props.value, set: (v: unknown) => setField(store, path, key, v), error: key ? ((state.errors as Record<string, string> | undefined)?.[key]) : undefined } : undefined;
     return (
-      <Component key={id} props={props} unavailable={element.unavailable ?? {}} field={field}
+      <Component key={id} props={props} unavailable={element.unavailable ?? {}} self={{ id, elements: safe.elements, raw: element.props, store, state }} field={field}
         onPress={element.on?.press ? () => void runActions(element.on!.press, store, wrapped) : undefined}
+        onLater={(name) => runActions({ action: 'submit', params: { name } }, store, wrapped)}
         onSubmit={element.on?.submit ? () => void runActions(element.on!.submit, store, wrapped) : undefined}>
         {(element.children ?? []).map(render)}
       </Component>

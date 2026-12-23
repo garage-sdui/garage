@@ -1,0 +1,121 @@
+{
+  "id": "fuel.saved",
+  "title": "Fill-up saved",
+  "permission": "fuel:log",
+  "params": {
+    "vehicleId": {
+      "type": "id",
+      "required": true,
+      "example": "v1"
+    }
+  },
+  "query": "query ($vehicleId: ID!) { vehicle(id: $vehicleId) { id name fuelSummary { fills spent milesPerGallon } } }",
+  "layout": {
+    "root": "page",
+    "elements": {
+      "page": {
+        "type": "Stack",
+        "props": {
+          "gap": "lg"
+        },
+        "children": [
+          "head",
+          "sums",
+          "next"
+        ]
+      },
+      "head": {
+        "type": "Heading",
+        "props": {
+          "text": "Fill-up saved",
+          "subtitle": {
+            "$state": "/vehicle/name"
+          }
+        }
+      },
+      "sums": {
+        "type": "Grid",
+        "props": {},
+        "visible": {
+          "$state": "/vehicle/fuelSummary/fills",
+          "empty": false
+        },
+        "children": [
+          "fills",
+          "spent",
+          "mpg",
+          "mpgLater"
+        ]
+      },
+      "fills": {
+        "type": "Stat",
+        "props": {
+          "label": "Fill-ups",
+          "value": {
+            "$state": "/vehicle/fuelSummary/fills"
+          }
+        }
+      },
+      "spent": {
+        "type": "Stat",
+        "props": {
+          "label": "Spent so far",
+          "value": {
+            "$state": "/vehicle/fuelSummary/spent"
+          },
+          "format": "money"
+        }
+      },
+      "mpg": {
+        "type": "Stat",
+        "props": {
+          "label": "Miles per gallon",
+          "value": {
+            "$state": "/vehicle/fuelSummary/milesPerGallon"
+          },
+          "format": "number"
+        },
+        "visible": {
+          "$state": "/vehicle/fuelSummary/milesPerGallon",
+          "empty": false
+        }
+      },
+      "mpgLater": {
+        "type": "Stat",
+        "props": {
+          "label": "Miles per gallon",
+          "value": "After two full tanks"
+        },
+        "visible": {
+          "$state": "/vehicle/fuelSummary/milesPerGallon",
+          "empty": true
+        }
+      },
+      "next": {
+        "type": "Stack",
+        "props": {
+          "direction": "horizontal",
+          "gap": "md"
+        },
+        "children": [
+          "all",
+          "another"
+        ]
+      },
+      "all": {
+        "type": "Link",
+        "props": {
+          "label": "See all fuel",
+          "screen": "fuel.list"
+        }
+      },
+      "another": {
+        "type": "Link",
+        "props": {
+          "label": "Log another",
+          "screen": "fuel.log-steps"
+        }
+      }
+    }
+  }
+}
