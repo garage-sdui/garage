@@ -255,3 +255,16 @@ Checked on the same Windows computer, on a copy of the repository running under 
 | **Publishing an edit from the Studio**, with pull requests behind `STUDIO_DIRECT_PUBLISH=false` | 6 server tests, 1 API test, 2 browser tests, and the pull request test with the setting off |
 
 **Not checked:** a phone or simulator. The phone app's code bundles for iPhone and Android, with the phone's own map in it, and was run in a browser only. A Mac, and the stack without Docker. The live station search did not answer; the saved stations were used.
+
+# A native page that shows where page files stop: the workshop (23 December 2026)
+
+| Added or changed | How it was checked |
+|---|---|
+| **`/upkeep/schedule` on the website**: a week planned by [dragging](create-a-native-page.html) | 11 tests of its rules; 6 browser tests in Edge: dragging, pushing along, stretching, undo, a clash while dragging, the keys alone, two people saving one week, who may open it. An accessibility checker looked at it |
+| **`upkeep.schedule`**: a list and a plain form, for the phone app | 1 of those browser tests plans a job with it |
+| **Upkeep saves a week in one step**, with a version | 4 tests of the rules and 7 of the service, on DynamoDB Local and in memory. Three saves at once: one is kept, two are told |
+| **Seven more made-up requests**, so there is something to plan | Added once, also to a database that is not new |
+
+The whole browser suite then: 48 passed, 4 skipped (three need Storybook, one needs `STUDIO_DIRECT_PUBLISH=false`).
+
+**Known:** a job cannot run over a weekend into the next week. A week in the past can still be changed. **Not checked:** dragging with a finger on a real touch screen; a Mac; the stack without Docker.

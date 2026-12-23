@@ -9,6 +9,7 @@
 
 # A native page belongs to the team whose page it is.
 /app/fuel/ @garage-sdui/fuel
+/app/upkeep/ @garage-sdui/upkeep
 
 # Where the app is hosted, and what it may call.
 /vercel.json @garage-sdui/web @garage-sdui/platform

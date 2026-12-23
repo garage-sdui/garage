@@ -1,4 +1,5 @@
 import { ConditionalCheckFailedException, CreateTableCommand, DescribeTableCommand, DynamoDBClient, TransactionCanceledException, UpdateTableCommand, UpdateTimeToLiveCommand } from '@aws-sdk/client-dynamodb';
+import type { PlannedJob } from './workshop.js';
 import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, ScanCommand, TransactWriteCommand, type QueryCommandInput } from '@aws-sdk/lib-dynamodb';
 
 /**
@@ -6,6 +7,7 @@ import { DeleteCommand, DynamoDBDocumentClient, GetCommand, PutCommand, QueryCom
  *   T#<business> / R#<id>               a service request
  *   T#<business>#KEY / <key>            what a finished request answered, for idempotency (expires: ttl)
  *   T#<business>#DAY / <yyyy-mm-dd>     how many bookings that day has (n), counted with each booking
+ *   T#<business>#WEEK / <monday>        the plan of one week in the workshop: its version and its jobs
  * One index, by-vehicle: T#<business> / <vehicle>, so one vehicle's requests are read without the others.
  */
 export const MAX_PER_DAY = 3;
@@ -16,7 +18,7 @@ const raw = new DynamoDBClient({
 });
 export const db = DynamoDBDocumentClient.from(raw, { marshallOptions: { removeUndefinedValues: true } });
 
-export interface ServiceRequest { id: string; tenant: string; vehicleId: string; title: string; notes: string; status: 'requested' | 'scheduled' | 'done'; requestedOn: string; requestedBy: string; estimatedDays: number; preferredDay?: string; scheduledFor?: string }
+export interface ServiceRequest { id: string; tenant: string; vehicleId: string; title: string; notes: string; status: 'requested' | 'scheduled' | 'done'; requestedOn: string; requestedBy: string; estimatedDays: number; preferredDay?: string; scheduledFor?: string; /** The Monday of the week it is planned in. */ plannedWeek?: string }
 
 const pk = (tenant: string) => `T#${tenant}`;
 // Made of values every request already has, so the database fills it for the requests that were there before it.
@@ -28,6 +30,11 @@ export const SEED: ServiceRequest[] = [
   { id: 'r2', tenant: 'northside', vehicleId: 'v2', title: 'Brake pads', notes: 'Squeaks when stopping', status: 'scheduled', requestedOn: '2026-12-02', requestedBy: 'dana', estimatedDays: 2 },
   { id: 'r3', tenant: 'harbor', vehicleId: 'v4', title: 'Tires', notes: '', status: 'requested', requestedOn: '2026-12-10', requestedBy: 'priya', estimatedDays: 1 },
 ];
+/** More made-up work, so there is something to plan. Added once, also to a table that is not new. */
+export const WAITING: ServiceRequest[] = ([
+  ['w1', 'northside', 'v1', 'Replace the battery', 1], ['w2', 'northside', 'v3', 'Timing belt', 2], ['w3', 'northside', 'v1', 'Windshield chip', 1],
+  ['w4', 'northside', 'v2', 'Cabin filter', 1], ['w5', 'northside', 'v3', 'Wheel alignment', 1], ['w6', 'harbor', 'v5', 'Brake inspection', 1], ['w7', 'harbor', 'v4', 'Oil change', 1],
+] as const).map(([id, tenant, vehicleId, title, estimatedDays]) => ({ id, tenant, vehicleId, title, notes: '', status: 'requested', requestedOn: '2026-11-20', requestedBy: tenant === 'harbor' ? 'priya' : 'dana', estimatedDays }));
 
 /** Adds the index to a table made before it, and waits until it can be read. */
 async function indexReady(): Promise<void> {
@@ -62,9 +69,10 @@ export async function migrate(): Promise<void> {
     if (!/already enabled|TimeToLive is already/i.test((e as Error).message ?? '')) console.warn(JSON.stringify({ level: 'warn', message: 'could not turn on ttl', error: (e as Error).message }));
   });
   const any = await db.send(new ScanCommand({ TableName: TABLE, Limit: 1 }));
-  if ((any.Count ?? 0) > 0) return;
   let seq = Date.now() - SEED.length;
-  for (const r of SEED) await addRequest(r, seq++);
+  if ((any.Count ?? 0) === 0) for (const r of SEED) await addRequest(r, seq++);
+  // Requests are never deleted, so one of these that is there was added before.
+  for (const r of WAITING) await addRequest(r, 0).catch((e) => { if ((e as { name?: string }).name !== 'ConditionalCheckFailedException') throw e; });
 }
 
 const strip = (item: Record<string, unknown>): ServiceRequest => { const { pk: _pk, sk: _sk, seq: _seq, ...rest } = item; return rest as unknown as ServiceRequest; };
@@ -132,6 +140,38 @@ export async function bookedOn(tenant: string, day: string): Promise<number> {
 
 export async function statsFor(tenant: string): Promise<{ label: string; count: number }[]> {
   return countByStatus(await allOf(tenant));
+}
+
+// ---- the workshop: one item for each week, so a week is saved in one step or not at all ----
+export interface WeekPlan { version: number; jobs: PlannedJob[] }
+const weekKey = (tenant: string, week: string) => ({ pk: `${pk(tenant)}#WEEK`, sk: week });
+
+export async function weekPlan(tenant: string, week: string): Promise<WeekPlan> {
+  const r = await db.send(new GetCommand({ TableName: TABLE, Key: weekKey(tenant, week), ConsistentRead: true }));
+  return r.Item ? { version: r.Item.version as number, jobs: r.Item.jobs as PlannedJob[] } : { version: 0, jobs: [] };
+}
+/** Every request of the business that is not done. */
+export const openRequests = async (tenant: string): Promise<ServiceRequest[]> =>
+  (await allOf(tenant)).filter((r) => r.status !== 'done').sort((a, b) => String(a.requestedOn).localeCompare(String(b.requestedOn)) || (a.seq as number) - (b.seq as number)).map(strip);
+
+/**
+ * Saves a week, if nobody saved it since `version`. The requests that join or leave the plan change in the same
+ * transaction, so a request cannot be in two weeks and its status always says what the plan says.
+ */
+export async function saveWeek(tenant: string, week: string, version: number, jobs: PlannedJob[], joined: ServiceRequest[], left: ServiceRequest[]): Promise<'saved' | 'stale'> {
+  const request = (r: ServiceRequest) => ({ TableName: TABLE, Key: { pk: pk(tenant), sk: `R#${r.id}` } });
+  try {
+    await db.send(new TransactWriteCommand({ TransactItems: [
+      { Put: { TableName: TABLE, Item: { ...weekKey(tenant, week), version: version + 1, jobs }, ...(version === 0 ? { ConditionExpression: 'attribute_not_exists(pk)' } : { ConditionExpression: 'version = :v', ExpressionAttributeValues: { ':v': version } }) } },
+      ...joined.map((r) => ({ Update: { ...request(r), UpdateExpression: 'SET plannedWeek = :w, #s = :s', ConditionExpression: 'attribute_exists(pk) AND attribute_not_exists(plannedWeek)', ExpressionAttributeNames: { '#s': 'status' }, ExpressionAttributeValues: { ':w': week, ':s': 'scheduled' } } })),
+      // A booked day stays booked when its job is taken off the plan.
+      ...left.map((r) => ({ Update: { ...request(r), UpdateExpression: 'SET #s = :s REMOVE plannedWeek', ConditionExpression: 'plannedWeek = :w', ExpressionAttributeNames: { '#s': 'status' }, ExpressionAttributeValues: { ':w': week, ':s': r.scheduledFor ? 'scheduled' : 'requested' } } })),
+    ] }));
+    return 'saved';
+  } catch (error) {
+    if (error instanceof TransactionCanceledException && error.CancellationReasons?.some((c) => c.Code === 'ConditionalCheckFailed' || c.Code === 'TransactionConflict')) return 'stale';
+    throw error;
+  }
 }
 
 // Idempotency: a key is claimed BEFORE the request runs (a conditional write), so two presses at once cannot both run.

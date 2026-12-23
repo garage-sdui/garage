@@ -274,6 +274,66 @@ describe('the recalls of several cars in one call', () => {
   });
 });
 
+describe('the week in the workshop', () => {
+  const WEEK = '2027-01-04';
+  type Week = { week: string; version: number; jobs: { request: { id: string; status: string }; bay: number; start: number; length: number }[]; waiting: { id: string }[]; stale?: boolean; problems?: { field: string; message: string }[] };
+  const add = async (tenant: string, vehicleId: string, title: string) => ((await (await call('/requests', { method: 'POST', tenant, sub: 'dana', body: { vehicleId, title } })).json()) as { request: { id: string } }).request.id;
+  const read = async (tenant: string, week = WEEK) => (await (await call(`/workshop/${week}`, { tenant })).json()) as Week;
+  const save = async (tenant: string, version: number, jobs: unknown[], week = WEEK) => { const r = await call(`/workshop/${week}`, { method: 'PUT', tenant, body: { version, jobs } }); return { status: r.status, body: (await r.json()) as Week }; };
+
+  it('starts empty, with every open request waiting', async () => {
+    const id = await add('plan-a', 'v1', 'Brakes');
+    expect(await read('plan-a')).toMatchObject({ week: WEEK, version: 0, jobs: [], waiting: [{ id }] });
+  });
+  it('saves a whole week in one step, and a planned request is scheduled and no longer waits', async () => {
+    const [one, two] = [await add('plan-b', 'v1', 'Brakes'), await add('plan-b', 'v2', 'Tires')];
+    const saved = await save('plan-b', 0, [{ requestId: one, bay: 1, start: 0, length: 2 }, { requestId: two, bay: 1, start: 2, length: 4 }]);
+    expect(saved.status).toBe(200);
+    expect(saved.body).toMatchObject({ version: 1, waiting: [], jobs: [{ request: { id: one, status: 'scheduled' }, bay: 1, start: 0, length: 2 }, { request: { id: two } }] });
+    // Taken off again, it waits once more.
+    const less = await save('plan-b', 1, [{ requestId: two, bay: 3, start: 0, length: 1 }]);
+    expect(less.body).toMatchObject({ version: 2, waiting: [{ id: one, status: 'requested' }], jobs: [{ request: { id: two }, bay: 3 }] });
+  });
+  it('tells the second of two people who changed the same week, and keeps the first one\'s work', async () => {
+    const id = await add('plan-c', 'v1', 'Brakes');
+    const answers = await Promise.all([1, 2, 3].map((bay) => save('plan-c', 0, [{ requestId: id, bay, start: 0, length: 1 }])));
+    expect(answers.filter((a) => a.status === 200)).toHaveLength(1);
+    const late = answers.filter((a) => a.status === 409);
+    expect(late).toHaveLength(2);
+    expect((await read('plan-c')).version).toBe(1);
+  });
+  it('checks the rules again, whatever the page let through, and changes nothing', async () => {
+    const [one, two] = [await add('plan-d', 'v1', 'Brakes'), await add('plan-d', 'v2', 'Tires')];
+    const bad = await save('plan-d', 0, [{ requestId: one, bay: 1, start: 0, length: 3 }, { requestId: two, bay: 1, start: 1, length: 1 }]);
+    expect(bad.status).toBe(422);
+    expect(bad.body.problems).toEqual([{ field: two, message: 'Bay 1 already has a job at that time.' }]);
+    const theirs = await add('plan-other', 'v9', 'Not yours');
+    expect((await save('plan-d', 0, [{ requestId: theirs, bay: 1, start: 0, length: 1 }])).status).toBe(422);
+    expect((await read('plan-d')).version).toBe(0);
+    expect((await save('plan-d', 0, [], '2027-01-05')).status).toBe(400);
+  });
+  it('does not plan one request in two weeks', async () => {
+    const id = await add('plan-e', 'v1', 'Brakes');
+    await save('plan-e', 0, [{ requestId: id, bay: 1, start: 0, length: 1 }]);
+    expect((await save('plan-e', 0, [{ requestId: id, bay: 1, start: 0, length: 1 }], '2027-01-11')).status).toBe(422);
+  });
+  it('plans one job from a plain form, and says what is wrong field by field', async () => {
+    const id = await add('plan-f', 'v1', 'Brakes');
+    const plan = async (body: unknown) => { const r = await call('/workshop/jobs', { method: 'POST', tenant: 'plan-f', body }); return { status: r.status, body: await r.json() as { job?: unknown; problems?: { field: string }[] } }; };
+    expect((await plan({})).body.problems!.map((p) => p.field)).toEqual(['requestId', 'day', 'bay', 'length']);
+    expect(await plan({ requestId: id, day: '2027-01-05', half: 'afternoon', bay: 2, length: 3 })).toMatchObject({ status: 200, body: { job: { bay: 2, start: 3, length: 3 } } });
+    expect((await read('plan-f')).jobs).toHaveLength(1);
+    const other = await add('plan-f', 'v2', 'Tires');
+    expect((await plan({ requestId: other, day: '2027-01-05', half: 'afternoon', bay: 2, length: 1 })).body.problems).toEqual([{ field: 'bay', message: 'Bay 2 already has a job at that time.' }]);
+  });
+  it('is for whoever manages upkeep', async () => {
+    const driver = 'upkeep:read,upkeep:request';
+    expect((await call(`/workshop/${WEEK}`, { permissions: driver })).status).toBe(403);
+    expect((await call(`/workshop/${WEEK}`, { method: 'PUT', permissions: driver, body: { version: 0, jobs: [] } })).status).toBe(403);
+    expect((await call('/workshop/jobs', { method: 'POST', permissions: driver, body: {} })).status).toBe(403);
+  });
+});
+
 describe('the contract in contracts/upkeep.openapi.json', () => {
   const contract = JSON.parse(readFileSync('contracts/upkeep.openapi.json', 'utf8')) as OpenApi;
 
@@ -298,6 +358,12 @@ describe('the contract in contracts/upkeep.openapi.json', () => {
       ['POST', '/recalls/by-car', '/recalls/by-car', 200, { method: 'POST', body: { cars: [{ make: 'FORD', model: 'F-150', year: 2013 }], first: 3 } }],
       ['POST', '/recalls/by-car', '/recalls/by-car', 400, { method: 'POST', body: {} }],
       ['GET', '/requests', '/requests', 403, { tenant: 'contract-test', permissions: '' }],
+      ['GET', '/workshop/2027-01-04', '/workshop/{week}', 200, { tenant: 'contract-test' }],
+      ['GET', '/workshop/nope', '/workshop/{week}', 400, { tenant: 'contract-test' }],
+      ['PUT', '/workshop/2027-01-04', '/workshop/{week}', 200, { method: 'PUT', tenant: 'contract-test', body: { version: 0, jobs: [] } }],
+      ['PUT', '/workshop/2027-01-04', '/workshop/{week}', 409, { method: 'PUT', tenant: 'contract-test', body: { version: 0, jobs: [] } }],
+      ['PUT', '/workshop/2027-01-04', '/workshop/{week}', 422, { method: 'PUT', tenant: 'contract-test', body: { version: 1, jobs: [{ requestId: 'x', bay: 1, start: 0, length: 1 }] } }],
+      ['POST', '/workshop/jobs', '/workshop/jobs', 422, { method: 'POST', tenant: 'contract-test', body: {} }],
     ];
     const wrong: string[] = [];
     for (const [method, url, template, status, init] of cases) {

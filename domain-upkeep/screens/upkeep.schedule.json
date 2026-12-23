@@ -1,0 +1,217 @@
+{
+  "id": "upkeep.schedule",
+  "title": "Workshop",
+  "permission": "upkeep:manage",
+  "query": "query { workshopWeek { week jobs { title bayName when } waiting { value: id label: title vehicle { name } } } }",
+  "actions": {
+    "plan": {
+      "mutation": "mutation ($input: PlanJobInput!) { planJob(input: $input) { planned problems { field message } } }",
+      "permission": "upkeep:manage",
+      "pick": [
+        "requestId",
+        "day",
+        "half",
+        "bay",
+        "length"
+      ],
+      "as": {
+        "bay": "number",
+        "length": "number"
+      },
+      "then": {
+        "refresh": true,
+        "message": "Job planned"
+      }
+    }
+  },
+  "layout": {
+    "root": "page",
+    "state": {
+      "form": {
+        "requestId": "",
+        "day": {
+          "$state": "/now/today"
+        },
+        "half": "morning",
+        "bay": "1",
+        "length": 2
+      }
+    },
+    "elements": {
+      "page": {
+        "type": "Stack",
+        "props": {
+          "gap": "lg"
+        },
+        "children": [
+          "head",
+          "week",
+          "formCard"
+        ]
+      },
+      "head": {
+        "type": "Heading",
+        "props": {
+          "text": "Workshop",
+          "subtitle": "This week's jobs. On the website you can drag them."
+        }
+      },
+      "week": {
+        "type": "DataTable",
+        "props": {
+          "title": "This week",
+          "rows": {
+            "$state": "/workshopWeek/jobs"
+          },
+          "columns": [
+            {
+              "field": "title",
+              "label": "Job"
+            },
+            {
+              "field": "when",
+              "label": "When"
+            },
+            {
+              "field": "bayName",
+              "label": "Where"
+            }
+          ],
+          "empty": "Nothing is planned this week."
+        }
+      },
+      "formCard": {
+        "type": "Card",
+        "props": {
+          "title": "Plan a job"
+        },
+        "children": [
+          "none",
+          "form"
+        ]
+      },
+      "none": {
+        "type": "Text",
+        "props": {
+          "text": "Every open request is planned.",
+          "tone": "muted"
+        },
+        "visible": {
+          "$state": "/workshopWeek/waiting",
+          "empty": true
+        }
+      },
+      "form": {
+        "type": "Form",
+        "props": {
+          "submitLabel": "Plan this job"
+        },
+        "visible": {
+          "$state": "/workshopWeek/waiting",
+          "empty": false
+        },
+        "children": [
+          "job",
+          "day",
+          "half",
+          "bay",
+          "length"
+        ],
+        "on": {
+          "submit": {
+            "action": "submit",
+            "params": {
+              "name": "plan"
+            }
+          }
+        }
+      },
+      "job": {
+        "type": "Select",
+        "props": {
+          "name": "requestId",
+          "label": "Job",
+          "look": "cards",
+          "value": {
+            "$bindState": "/form/requestId"
+          },
+          "options": {
+            "$state": "/workshopWeek/waiting"
+          },
+          "detail": {
+            "path": "/vehicle/name",
+            "words": "{value}"
+          }
+        }
+      },
+      "day": {
+        "type": "DateField",
+        "props": {
+          "name": "day",
+          "label": "Day",
+          "value": {
+            "$bindState": "/form/day"
+          },
+          "help": "Monday to Friday."
+        }
+      },
+      "half": {
+        "type": "Select",
+        "props": {
+          "name": "half",
+          "label": "Starts in the",
+          "value": {
+            "$bindState": "/form/half"
+          },
+          "options": [
+            {
+              "value": "morning",
+              "label": "Morning"
+            },
+            {
+              "value": "afternoon",
+              "label": "Afternoon"
+            }
+          ]
+        }
+      },
+      "bay": {
+        "type": "Select",
+        "props": {
+          "name": "bay",
+          "label": "Bay",
+          "value": {
+            "$bindState": "/form/bay"
+          },
+          "options": [
+            {
+              "value": "1",
+              "label": "Bay 1"
+            },
+            {
+              "value": "2",
+              "label": "Bay 2"
+            },
+            {
+              "value": "3",
+              "label": "Bay 3"
+            }
+          ]
+        }
+      },
+      "length": {
+        "type": "NumberField",
+        "props": {
+          "name": "length",
+          "label": "Half days",
+          "value": {
+            "$bindState": "/form/length"
+          },
+          "min": 1,
+          "max": 10,
+          "whole": true
+        }
+      }
+    }
+  }
+}

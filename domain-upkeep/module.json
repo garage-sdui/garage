@@ -5,7 +5,8 @@
     "upkeep.list",
     "upkeep.recalls",
     "upkeep.request",
-    "upkeep.booking"
+    "upkeep.booking",
+    "upkeep.schedule"
   ],
   "nav": [
     {
@@ -22,6 +23,11 @@
       "label": "Book a day",
       "screen": "upkeep.booking",
       "permission": "upkeep:request"
+    },
+    {
+      "label": "Workshop",
+      "screen": "upkeep.schedule",
+      "permission": "upkeep:manage"
     }
   ],
   "subgraph": "upkeep",

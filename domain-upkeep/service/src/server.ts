@@ -4,7 +4,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAX_PER_DAY, type ServiceRequest } from './db.js';
-import { addRequest, bookedOn, claimKey, finishKey, listRequests, migrate, releaseKey, statsFor } from './store.js';
+import { addRequest, bookedOn, claimKey, finishKey, listRequests, migrate, openRequests, releaseKey, saveWeek, statsFor, weekPlan } from './store.js';
+import { BAYS, HALVES, mondayOf, planProblems, SLOTS, slotOf, type PlannedJob } from './workshop.js';
 
 const port = Number(process.env.PORT ?? 5610);
 // A shared secret has no default: the code is public. The local stack's deploy/compose.yml sets one.
@@ -158,6 +159,63 @@ app.post('/requests', needs('upkeep:request'), wrap(async (req, res) => {
   // Only what worked is remembered. A refusal changed nothing, so the form may be sent again, corrected, with the same key.
   if (key) await (out.status < 400 ? finishKey(tenant(req), key, hash, out.status, out.body) : releaseKey(tenant(req), key));
   res.status(out.status).json(out.body);
+}));
+
+// ---- the week in the workshop, for whoever manages upkeep ----
+const manages = needs('upkeep:manage');
+/** The most jobs one week can hold: every half day of every bay. */
+const MOST = SLOTS * BAYS.length;
+/** A week as a page shows it: its jobs with their requests, and what still waits to be planned in any week. */
+async function weekOf(tenantId: string, week: string) {
+  const [{ version, jobs }, open] = await Promise.all([weekPlan(tenantId, week), openRequests(tenantId)]);
+  const byId = new Map(open.map((r) => [r.id, r]));
+  return { week, version, bays: BAYS, jobs: jobs.flatMap(({ requestId, ...at }) => (byId.has(requestId) ? [{ request: byId.get(requestId)!, ...at }] : [])), waiting: open.filter((r) => !r.plannedWeek).slice(0, 50) };
+}
+/** Checks a plan and saves it. A request planned in another week, or not this business's, cannot be in it. */
+async function plan(tenantId: string, week: string, version: number, jobs: PlannedJob[]) {
+  const [before, open] = await Promise.all([weekPlan(tenantId, week), openRequests(tenantId)]);
+  if (before.version !== version) return { stale: true as const };
+  const may = open.filter((r) => !r.plannedWeek || r.plannedWeek === week);
+  const problems = planProblems(jobs, new Map(may.map((r) => [r.id, r.vehicleId])));
+  if (problems.length > 0) return { problems };
+  const [was, is] = [new Set(before.jobs.map((j) => j.requestId)), new Set(jobs.map((j) => j.requestId))];
+  const saved = await saveWeek(tenantId, week, version, jobs, may.filter((r) => is.has(r.id) && !was.has(r.id)), may.filter((r) => was.has(r.id) && !is.has(r.id)));
+  return saved === 'stale' ? { stale: true as const } : {};
+}
+const CHANGED = 'Someone else changed this week. Load it again.';
+
+app.post('/workshop/jobs', manages, wrap(async (req, res) => {
+  const { requestId = '', day = '', half = HALVES[0], bay = 0, length = 0 } = (req.body ?? {}) as { requestId?: string; day?: string; half?: string; bay?: number; length?: number };
+  const start = slotOf(String(day), String(half));
+  const problems = [
+    ...(requestId ? [] : [{ field: 'requestId', message: 'Choose the job to plan.' }]),
+    ...(start === undefined ? [{ field: 'day', message: 'Pick a day from Monday to Friday.' }] : []),
+    ...(BAYS.some((b) => b.id === bay) ? [] : [{ field: 'bay', message: 'Choose a bay.' }]),
+    ...(Number.isInteger(length) && length >= 1 && length <= SLOTS ? [] : [{ field: 'length', message: `Say how many half days it takes, from 1 to ${SLOTS}.` }]),
+  ];
+  if (problems.length > 0) return void res.status(422).json({ problems });
+  const week = mondayOf(String(day))!;
+  const now = await weekPlan(tenant(req), week);
+  const job: PlannedJob = { requestId: String(requestId), bay, start: start!, length };
+  const out = await plan(tenant(req), week, now.version, [...now.jobs, job]);
+  if (out.stale) return void res.status(409).json({ message: CHANGED });
+  // The form has a box for each part of the job, so a clash is said at the bay.
+  if (out.problems) return void res.status(422).json({ problems: out.problems.map((p) => ({ field: /not one of yours|twice/.test(p.message) ? 'requestId' : /fit/.test(p.message) ? 'length' : 'bay', message: p.message })) });
+  res.json({ job: { bay, start, length } });
+}));
+app.get('/workshop/:week', manages, wrap(async (req, res) => {
+  const week = String(req.params.week);
+  if (mondayOf(week) !== week) return void res.status(400).json({ message: 'A week is named by its Monday, such as 2026-12-21.' });
+  res.json(await weekOf(tenant(req), week));
+}));
+app.put('/workshop/:week', manages, wrap(async (req, res) => {
+  const week = String(req.params.week);
+  const { version, jobs } = (req.body ?? {}) as { version?: number; jobs?: PlannedJob[] };
+  if (mondayOf(week) !== week || !Number.isInteger(version) || !Array.isArray(jobs) || jobs.length > MOST) return void res.status(400).json({ message: 'Send the version the plan started from, and its jobs. A week is named by its Monday.' });
+  const out = await plan(tenant(req), week, version!, jobs.map((j) => ({ requestId: String(j?.requestId), bay: Number(j?.bay), start: Number(j?.start), length: Number(j?.length) })));
+  if (out.stale) return void res.status(409).json({ message: CHANGED });
+  if (out.problems) return void res.status(422).json({ problems: out.problems });
+  res.json(await weekOf(tenant(req), week));
 }));
 
 // A failed query answers 500 with no details; the log has them.

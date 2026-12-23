@@ -17,6 +17,8 @@ type ServiceRequest {
   status: String!
   requestedOn: String!
   vehicleId: ID!
+  "The vehicle itself, from the vehicles team."
+  vehicle: Vehicle
   estimatedDays: Int
   "The day a booking was made for, as 2026-12-21. Empty for a request that is not a booking."
   scheduledFor: String
@@ -61,12 +63,83 @@ type ServiceRequestResult {
   problems: [Problem!]!
 }
 
+type WorkshopBay {
+  id: Int!
+  name: String!
+}
+
+"A request with its place in the week. Time is counted in half days since Monday morning: 0 to 9."
+type WorkshopJob {
+  request: ServiceRequest!
+  bay: Int!
+  start: Int!
+  length: Int!
+  "For a plain list: what, where and when, in words."
+  title: String!
+  bayName: String!
+  when: String!
+}
+
+type WorkshopWeek {
+  "The Monday, as 2026-12-21."
+  week: String!
+  "Goes up with every save. A save says which one it started from."
+  version: Int!
+  bays: [WorkshopBay!]!
+  jobs: [WorkshopJob!]!
+  "Open requests that are in no week yet, oldest first."
+  waiting: [ServiceRequest!]!
+}
+
+input WorkshopJobInput {
+  requestId: ID!
+  bay: Int!
+  start: Int!
+  length: Int!
+}
+
+input WorkshopPlanInput {
+  week: String!
+  version: Int!
+  jobs: [WorkshopJobInput!]!
+}
+
+type WorkshopPlanResult {
+  "The week as it is saved. Empty when it was not saved."
+  week: WorkshopWeek
+  "True when someone else saved this week first. Nothing was changed."
+  stale: Boolean!
+  "The field is the id of the request that does not fit."
+  problems: [Problem!]!
+}
+
+"Leaving something out is answered with a problem for that field."
+input PlanJobInput {
+  requestId: ID
+  day: String
+  "morning or afternoon"
+  half: String
+  bay: Int
+  length: Int
+}
+
+type PlanJobResult {
+  planned: Boolean!
+  problems: [Problem!]!
+}
+
 type Query {
   serviceRequests(status: String, first: Int!, after: String): RequestPage!
   requestStats: [StatusCount!]!
+  "One week in the workshop, for whoever manages upkeep. This week when none is named."
+  workshopWeek(week: String): WorkshopWeek
   recallsFor(make: String, model: String, year: Int, first: Int): [Recall!]
 }
 
 type Mutation {
   requestService(input: ServiceRequestInput!): ServiceRequestResult!
+  "Saves a whole week in one step."
+  saveWorkshopPlan(input: WorkshopPlanInput!): WorkshopPlanResult!
+  "Plans one job, for a plain form."
+  planJob(input: PlanJobInput!): PlanJobResult!
 }

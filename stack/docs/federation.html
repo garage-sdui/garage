@@ -131,15 +131,15 @@ details.more>.code{margin:12px}
 <p>This is how two of them write it:</p>
 <details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/graph/schema.graphql#L1-L1">domain-vehicles/graph/schema.graphql</a><span>lines 1–1</span></figcaption><pre><span class="ln">   1</span> extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])</pre><p class="note">Vehicles&#39; schema starts by naming the federation version and the directives it uses.</p></figure>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/schema.graphql#L40-L48">domain-upkeep/graph/schema.graphql</a><span>lines 40–48</span></figcaption><pre><span class="ln">  40</span> "Another team's type: we add what we know about a vehicle."
-<span class="ln">  41</span> type Vehicle @key(fields: "id") {
-<span class="ln">  42</span>   id: ID!
-<span class="ln">  43</span>   make: String! @external
-<span class="ln">  44</span>   model: String! @external
-<span class="ln">  45</span>   year: Int! @external
-<span class="ln">  46</span>   recalls(first: Int!): [Recall!] @requires(fields: "make model year")
-<span class="ln">  47</span>   serviceRequests(first: Int!): [ServiceRequest!]
-<span class="ln">  48</span> }</pre><p class="note">Upkeep&#39;s half of the same type.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/schema.graphql#L42-L50">domain-upkeep/graph/schema.graphql</a><span>lines 42–50</span></figcaption><pre><span class="ln">  42</span> "Another team's type: we add what we know about a vehicle."
+<span class="ln">  43</span> type Vehicle @key(fields: "id") {
+<span class="ln">  44</span>   id: ID!
+<span class="ln">  45</span>   make: String! @external
+<span class="ln">  46</span>   model: String! @external
+<span class="ln">  47</span>   year: Int! @external
+<span class="ln">  48</span>   recalls(first: Int!): [Recall!] @requires(fields: "make model year")
+<span class="ln">  49</span>   serviceRequests(first: Int!): [ServiceRequest!]
+<span class="ln">  50</span> }</pre><p class="note">Upkeep&#39;s half of the same type.</p></figure>
 </details>
 <p>To an app this is one type with all the fields. Neither team imports the other&#39;s code, and neither calls the other.</p>
 </section>
@@ -251,18 +251,18 @@ details.more>.code{margin:12px}
 { "representations": [ { "__typename": "Vehicle", "id": "v1", "make": "Ford", "model": "F-150", "year": 2013 } ] }</pre></figure>
 <p><code>__resolveReference</code> turns each of those into the object your resolvers get:</p>
 <details class="more"><summary>Show the code</summary>
-<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L71-L82">domain-upkeep/graph/src/server.ts</a><span>lines 71–82</span></figcaption><pre><span class="ln">  71</span>     Vehicle: {
-<span class="ln">  72</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
-<span class="ln">  73</span>       // One call for all the vehicles in a list, not one each. The service decides whose requests this person may see.
-<span class="ln">  74</span>       recalls: (v: Car, a: { first: number }, ctx: Ctx) =&gt; {
-<span class="ln">  75</span>         requirePermission(ctx, 'upkeep:read');
-<span class="ln">  76</span>         return ctx.batches.recallsOf(v, Math.min(a.first, 50));
-<span class="ln">  77</span>       },
-<span class="ln">  78</span>       serviceRequests: (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
-<span class="ln">  79</span>         requirePermission(ctx, 'upkeep:read');
-<span class="ln">  80</span>         return ctx.batches.requestsOf(v.id, Math.min(a.first, 50));
-<span class="ln">  81</span>       },
-<span class="ln">  82</span>     },</pre><p class="note"><code>v</code> holds the key, and the fields named in <code>@requires</code>. <code>ctx.batches</code> asks the service once for the whole list.</p></figure>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L106-L117">domain-upkeep/graph/src/server.ts</a><span>lines 106–117</span></figcaption><pre><span class="ln"> 106</span>     Vehicle: {
+<span class="ln"> 107</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
+<span class="ln"> 108</span>       // One call for all the vehicles in a list, not one each. The service decides whose requests this person may see.
+<span class="ln"> 109</span>       recalls: (v: Car, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln"> 110</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln"> 111</span>         return ctx.batches.recallsOf(v, Math.min(a.first, 50));
+<span class="ln"> 112</span>       },
+<span class="ln"> 113</span>       serviceRequests: (v: { id: string }, a: { first: number }, ctx: Ctx) =&gt; {
+<span class="ln"> 114</span>         requirePermission(ctx, 'upkeep:read');
+<span class="ln"> 115</span>         return ctx.batches.requestsOf(v.id, Math.min(a.first, 50));
+<span class="ln"> 116</span>       },
+<span class="ln"> 117</span>     },</pre><p class="note"><code>v</code> holds the key, and the fields named in <code>@requires</code>. <code>ctx.batches</code> asks the service once for the whole list.</p></figure>
 </details>
 <p>In Node, <code>@garage/subgraph-kit</code> adds both fields. In Java they are written by hand, in <code>Federation.java</code>.</p>
 </section>

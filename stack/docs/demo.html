@@ -53,7 +53,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <body>
 <header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="maps-and-steps.html">Maps and steps</a><a href="create-a-native-page.html">A native page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html" aria-current="page">Demo</a></nav><h1>Show it to a team: a ten-minute demo</h1><p class="lede">What to open, click and say. Every step was run on the Docker stack before it was written down.</p></div></header>
 <main class="wrap">
-<h3>On this page</h3><ol class="toc"><li><a href="#s1">Fifteen minutes before</a></li><li><a href="#s2">Two people, one address (2 minutes)</a></li><li><a href="#s3">One page, two teams (2 minutes)</a></li><li><a href="#s4">Change a page without a release (3 minutes)</a></li><li><a href="#s5">Switch a team off (2 minutes)</a></li><li><a href="#s6">Finish (1 minute)</a></li><li><a href="#s7">Afterwards</a></li><li><a href="#s8">If something goes wrong</a></li></ol>
+<h3>On this page</h3><ol class="toc"><li><a href="#s1">Fifteen minutes before</a></li><li><a href="#s2">Two people, one address (2 minutes)</a></li><li><a href="#s3">One page, two teams (2 minutes)</a></li><li><a href="#s4">Change a page without a release (3 minutes)</a></li><li><a href="#s5">Switch a team off (2 minutes)</a></li><li><a href="#s6">Extra: where the line is (4 minutes)</a></li><li><a href="#s7">Finish (1 minute)</a></li><li><a href="#s8">Afterwards</a></li><li><a href="#s9">If something goes wrong</a></li></ol>
 <section id="s1"><h2>1. Fifteen minutes before</h2><ol>
 <li>Start the stack, from <code>garage/stack</code>, and wait until it says the containers are ready:</li>
 </ol>
@@ -152,7 +152,38 @@ npm run publish:local</pre></figure>
 <figure class="code"><figcaption><b>any terminal</b></figcaption><pre>docker start garage-upkeep-graph-1</pre></figure>
 <p>It is back within a few seconds.</p>
 </section>
-<section id="s6"><h2>6. Finish (1 minute)</h2><p>Three sentences:</p>
+<section id="s6"><h2>6. Extra: where the line is (4 minutes)</h2><p>Leave this out if you have ten minutes only. It answers &quot;can everything be a page file?&quot;.</p>
+<p><strong>Do:</strong> as Dana, open these three in turn.</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Open</th>
+<th>Do</th>
+<th>Say</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Vehicles</strong></td>
+<td>Nothing</td>
+<td>&quot;This is a file. Most of our pages look like this.&quot;</td>
+</tr>
+<tr>
+<td><strong>Log fuel (SDUI)</strong></td>
+<td>Pick a vehicle, press <strong>Next</strong>, pick a station on the map</td>
+<td>&quot;A map, steps and sums. This is a file too, and the phone app draws the same one.&quot;</td>
+</tr>
+<tr>
+<td><strong>Workshop</strong></td>
+<td>Drag <strong>Replace the battery</strong> to Monday in Bay 1. Drag <strong>Cabin filter</strong> onto it. Pull its right edge. Press <strong>Undo</strong></td>
+<td>&quot;This one is written by hand. The jobs move while I move.&quot;</td>
+</tr>
+</tbody></table></div>
+<p>Now drag <strong>Windshield chip</strong> to Bay 2, at the same time as the battery. Hold it there.</p>
+<p><strong>See:</strong> it turns red: the same vehicle is in Bay 1 then. Move it on, and it is fine again.</p>
+<p><strong>Say:</strong> &quot;A page file can hold this, but it cannot describe it. When a page asks and saves, use a file. When the behaviour is the page, write it. It still uses the same gateway, sign-in and menu.&quot;</p>
+<p>Press <strong>Undo</strong> until the week is empty, or leave the page without saving.</p>
+</section>
+<section id="s7"><h2>7. Finish (1 minute)</h2><p>Three sentences:</p>
 <ol>
 <li>A page is data, so it changes in seconds, and going back is as quick.</li>
 <li>Each team owns its data and its part of the graph, and apps still ask one question.</li>
@@ -160,10 +191,10 @@ npm run publish:local</pre></figure>
 </ol>
 <p>Then the <a href="README.md#presenting-it-to-a-team">decks</a> for detail, or <a href="questions.html">common questions</a> for what people ask.</p>
 </section>
-<section id="s7"><h2>7. Afterwards</h2><p>Put the file back, so the change is not published again the next time the stack starts:</p>
+<section id="s8"><h2>8. Afterwards</h2><p>Put the file back, so the change is not published again the next time the stack starts:</p>
 <figure class="code"><figcaption><b>in garage/domain-upkeep</b></figcaption><pre>git checkout screens/upkeep.list.json</pre></figure>
 </section>
-<section id="s8"><h2>8. If something goes wrong</h2><div class="tw"><table>
+<section id="s9"><h2>9. If something goes wrong</h2><div class="tw"><table>
 <thead>
 <tr>
 <th>What you see</th>

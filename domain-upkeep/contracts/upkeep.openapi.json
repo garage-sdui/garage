@@ -450,6 +450,225 @@
           }
         }
       }
+    },
+    "/workshop/{week}": {
+      "get": {
+        "summary": "One week in the workshop, and what still waits",
+        "parameters": [
+          {
+            "name": "week",
+            "in": "path",
+            "required": true,
+            "description": "The Monday of the week, as 2026-12-21.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/internal"
+          },
+          {
+            "$ref": "#/components/parameters/tenant"
+          },
+          {
+            "$ref": "#/components/parameters/permissions"
+          },
+          {
+            "$ref": "#/components/parameters/sub"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The week",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopWeek"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a Monday",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person does not manage upkeep",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Save a week in one step",
+        "parameters": [
+          {
+            "name": "week",
+            "in": "path",
+            "required": true,
+            "description": "The Monday of the week, as 2026-12-21.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/internal"
+          },
+          {
+            "$ref": "#/components/parameters/tenant"
+          },
+          {
+            "$ref": "#/components/parameters/permissions"
+          },
+          {
+            "$ref": "#/components/parameters/sub"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkshopPlan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The week as saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkshopWeek"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a week, or no version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person does not manage upkeep",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Someone else saved this week since that version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "What is wrong. The field is the id of the request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workshop/jobs": {
+      "post": {
+        "summary": "Plan one job, from a plain form",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/internal"
+          },
+          {
+            "$ref": "#/components/parameters/tenant"
+          },
+          {
+            "$ref": "#/components/parameters/permissions"
+          },
+          {
+            "$ref": "#/components/parameters/sub"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewJob"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Planned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobAnswer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The person does not manage upkeep",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Someone else saved this week at the same moment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "What is wrong, field by field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -590,6 +809,10 @@
           "scheduledFor": {
             "type": "string",
             "description": "The day a booking was made for."
+          },
+          "plannedWeek": {
+            "type": "string",
+            "description": "The Monday of the week it is planned in."
           }
         }
       },
@@ -809,6 +1032,170 @@
                     "$ref": "#/components/schemas/ServiceRequest"
                   }
                 }
+              }
+            }
+          }
+        }
+      },
+      "WorkshopWeek": {
+        "type": "object",
+        "required": [
+          "week",
+          "version",
+          "bays",
+          "jobs",
+          "waiting"
+        ],
+        "properties": {
+          "week": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "description": "0 until the week is first saved."
+          },
+          "bays": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "request",
+                "bay",
+                "start",
+                "length"
+              ],
+              "properties": {
+                "request": {
+                  "$ref": "#/components/schemas/ServiceRequest"
+                },
+                "bay": {
+                  "type": "integer"
+                },
+                "start": {
+                  "type": "integer",
+                  "description": "Half days since Monday morning, 0 to 9."
+                },
+                "length": {
+                  "type": "integer",
+                  "description": "In half days."
+                }
+              }
+            }
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServiceRequest"
+            }
+          }
+        }
+      },
+      "WorkshopPlan": {
+        "type": "object",
+        "required": [
+          "version",
+          "jobs"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "jobs": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "required": [
+                "requestId",
+                "bay",
+                "start",
+                "length"
+              ],
+              "properties": {
+                "requestId": {
+                  "type": "string"
+                },
+                "bay": {
+                  "type": "integer"
+                },
+                "start": {
+                  "type": "integer",
+                  "description": "Half days since Monday morning, 0 to 9."
+                },
+                "length": {
+                  "type": "integer",
+                  "description": "In half days."
+                }
+              }
+            }
+          }
+        }
+      },
+      "NewJob": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string"
+          },
+          "day": {
+            "type": "string"
+          },
+          "half": {
+            "enum": [
+              "morning",
+              "afternoon"
+            ]
+          },
+          "bay": {
+            "type": "integer"
+          },
+          "length": {
+            "type": "integer"
+          }
+        }
+      },
+      "JobAnswer": {
+        "type": "object",
+        "required": [
+          "job"
+        ],
+        "properties": {
+          "job": {
+            "type": "object",
+            "required": [
+              "bay",
+              "start",
+              "length"
+            ],
+            "properties": {
+              "bay": {
+                "type": "integer"
+              },
+              "start": {
+                "type": "integer",
+                "description": "Half days since Monday morning, 0 to 9."
+              },
+              "length": {
+                "type": "integer",
+                "description": "In half days."
               }
             }
           }
