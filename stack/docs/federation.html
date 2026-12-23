@@ -48,7 +48,38 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 .pc li{margin:0 0 .35em}
 .warn{border-left:3px solid light-dark(#b4532a,#e39a6b);padding:2px 0 2px 16px;margin:18px 0}
 .warn p:last-child{margin:0}
-@media(max-width:700px){.pc{grid-template-columns:1fr}}</style>
+@media(max-width:700px){.pc{grid-template-columns:1fr}}
+.dg{margin:18px 0 22px}
+.dg .sc{overflow-x:auto}
+.dg svg{display:block;width:100%;min-width:760px;height:auto;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.dg figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+.dg rect{fill:var(--panel);stroke:light-dark(#8a92a3,#6f7690);stroke-width:1.5}
+.dg text{fill:var(--ink);font-size:14px}
+.dg .h{font-size:16px;font-weight:650}
+.dg .m{fill:var(--mute)}
+.dg .st{fill:var(--acc);font-weight:650}
+.dg .ln{fill:none;stroke:light-dark(#5b6270,#a3a8ba);stroke-width:2}
+.dg .da{stroke-dasharray:6 5}
+.dg .hd{fill:light-dark(#5b6270,#a3a8ba)}
+.dg .frame{fill:none;stroke-dasharray:6 5}
+.dg .acc{fill:var(--accbg);stroke:var(--acc)}
+.dg .plain{fill:var(--bg)}
+.dg .no{fill:light-dark(#fdecea,#3a1a1c);stroke:light-dark(#b3261e,#f2a19b)}
+.dg .yes{fill:light-dark(#e7f5ec,#15301f);stroke:light-dark(#2f7d4f,#5fc08a)}
+.dg .platform{fill:light-dark(#eceef2,#262a3b);stroke:light-dark(#5b6270,#a3a8ba)}
+.dg .vehicles{fill:light-dark(#e3edff,#14284d);stroke:light-dark(#1d5fd8,#7fb0ff)}
+.dg .upkeep{fill:light-dark(#fdeadd,#40230f);stroke:light-dark(#b4532a,#f0a274)}
+.dg .parts{fill:light-dark(#e2f4e8,#133021);stroke:light-dark(#2f7d4f,#6fcf97)}
+.dg .fuel{fill:light-dark(#f1e6fb,#2f1a45);stroke:light-dark(#7a3fb5,#c79af0)}
+.shot{margin:18px 0 22px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.shot figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+details.more{margin:12px 0 18px;border:1px solid var(--line);border-radius:8px}
+details.more>summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--acc)}
+details.more>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+details.more[open]>summary{border-bottom:1px solid var(--line)}
+details.more>.code{margin:12px}
+</style>
 </head>
 <body>
 <header><div class="wrap"><nav aria-label="Documents"><a href="create.html">Create something new</a><a href="create-a-page.html">A page</a><a href="create-a-native-page.html">A native page</a><a href="create-a-service.html">An API or service</a><a href="create-a-module.html">A module</a><a href="create-an-app-profile.html">An app profile</a><a href="create-other-things.html">Everything else</a><a href="federation.html" aria-current="page">Federation</a><a href="decisions.html">Decisions</a><a href="large-scale.html">Large scale</a><a href="security.html">Security</a><a href="testing.html">Testing</a><a href="glossary.html">Glossary</a><a href="questions.html">Questions</a><a href="demo.html">Demo</a></nav><h1>Federation: many schemas, one graph</h1><p class="lede">Each team publishes its own GraphQL schema. Federation joins them, so an app asks one question and never learns which team answered which field.</p></div></header>
@@ -65,7 +96,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <tbody><tr>
 <td><strong>Subgraph</strong></td>
 <td>One team&#39;s schema, and the server that answers it</td>
-<td><code>platform</code>, <code>vehicles</code>, <code>upkeep</code>, <code>parts</code></td>
+<td><code>platform</code>, <code>vehicles</code>, <code>upkeep</code>, <code>parts</code>, <code>fuel</code></td>
 </tr>
 <tr>
 <td><strong>Composition</strong></td>
@@ -93,13 +124,12 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <td><code>/public.graphql</code>, and the playground</td>
 </tr>
 </tbody></table></div>
-<div class="flow">vehicles schema ─┐
-upkeep schema   ─┤
-parts schema    ─┼─► composition ─► supergraph ─► router ─► plans each query
-platform schema ─┘    (refuses a
-                       conflict)</div>
+<figure class="dg" id="d-compose"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 385" role="img" aria-label="Five subgraphs are published to the registry, which checks and composes them into one supergraph. The gateway reads it and the router uses it."><defs><marker id="ah-compose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><text x="0" y="18" class="st">1. Teams publish</text><text x="262" y="18" class="st">2. The registry composes</text><text x="538" y="18" class="st">3. One supergraph</text><text x="790" y="18" class="st">4. Requests use it</text><g class="bx"><rect x="0" y="34" width="180" height="58" rx="8" class="platform"/><text x="12" y="59" class="h">platform</text><text x="12" y="80">pages and menus</text></g><path class="ln " d="M180 63C222 63 222 165 260 165" marker-end="url(#ah-compose)"/><g class="bx"><rect x="0" y="104" width="180" height="58" rx="8" class="vehicles"/><text x="12" y="129" class="h">vehicles</text><text x="12" y="150">vehicles, drivers</text></g><path class="ln " d="M180 133C222 133 222 184 260 184" marker-end="url(#ah-compose)"/><g class="bx"><rect x="0" y="174" width="180" height="58" rx="8" class="upkeep"/><text x="12" y="199" class="h">upkeep</text><text x="12" y="220">recalls, repairs</text></g><path class="ln " d="M180 203C222 203 222 203 260 203" marker-end="url(#ah-compose)"/><g class="bx"><rect x="0" y="244" width="180" height="58" rx="8" class="parts"/><text x="12" y="269" class="h">parts</text><text x="12" y="290">the parts list</text></g><path class="ln " d="M180 273C222 273 222 222 260 222" marker-end="url(#ah-compose)"/><g class="bx"><rect x="0" y="314" width="180" height="58" rx="8" class="fuel"/><text x="12" y="339" class="h">fuel</text><text x="12" y="360">fill-ups, stations</text></g><path class="ln " d="M180 343C222 343 222 241 260 241" marker-end="url(#ah-compose)"/><g class="bx"><rect x="262" y="125" width="200" height="156" rx="8" class="acc"/><text x="274" y="150" class="h">Subgraph registry</text><text x="274" y="171">Keeps each schema</text><text x="274" y="191">Checks each publish</text><text x="274" y="211">Joins them all into one</text><text x="274" y="251">port 5405</text></g><path class="ln " d="M462 203H534" marker-end="url(#ah-compose)"/><text x="498" y="192" class="m" text-anchor="middle">builds</text><rect x="538" y="34" width="180" height="338" rx="8" class="plain"/><text x="550" y="60" class="h">Supergraph</text><text x="550" y="80">every type and field,</text><text x="550" y="98">and who answers it</text><g class="bx"><rect x="552" y="118" width="152" height="30" rx="8" class="platform"/><text x="628" y="138" text-anchor="middle">platform</text></g><g class="bx"><rect x="552" y="166" width="152" height="30" rx="8" class="vehicles"/><text x="628" y="186" text-anchor="middle">vehicles</text></g><g class="bx"><rect x="552" y="214" width="152" height="30" rx="8" class="upkeep"/><text x="628" y="234" text-anchor="middle">upkeep</text></g><g class="bx"><rect x="552" y="262" width="152" height="30" rx="8" class="parts"/><text x="628" y="282" text-anchor="middle">parts</text></g><g class="bx"><rect x="552" y="310" width="152" height="30" rx="8" class="fuel"/><text x="628" y="330" text-anchor="middle">fuel</text></g><path class="ln " d="M718 120H786" marker-end="url(#ah-compose)"/><g class="bx"><rect x="790" y="80" width="170" height="80" rx="8"/><text x="802" y="105" class="h">Gateway</text><text x="802" y="126">fetches it</text><text x="802" y="146">every 10 seconds</text></g><path class="ln " d="M875 160V236" marker-end="url(#ah-compose)"/><text x="866" y="203" class="m" text-anchor="end">saves it</text><g class="bx"><rect x="790" y="240" width="170" height="80" rx="8"/><text x="802" y="265" class="h">Router</text><text x="802" y="286">plans each query</text><text x="802" y="306">from it</text></g></svg></div><figcaption>Each colour is one team, on every drawing. A schema that does not fit is refused, and the supergraph in use stays as it was.</figcaption></figure>
 </section>
-<section id="s2"><h2>2. One type, two teams</h2><p>Vehicles owns a vehicle. Upkeep knows its recalls and its service requests. Both write <code>type Vehicle</code>, each with its own fields:</p>
+<section id="s2"><h2>2. One type, two teams</h2><p>Vehicles owns a vehicle. Upkeep knows its recalls and its service requests. Fuel knows its fill-ups. Each writes <code>type Vehicle</code>, with its own fields:</p>
+<figure class="dg" id="d-vehicle"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 462" role="img" aria-label="Three teams each describe part of Vehicle. In the supergraph it is one type, and each field keeps the colour of the team that answers it."><defs><marker id="ah-vehicle" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><text x="0" y="18" class="m">The vehicles team writes</text><g class="bx"><rect x="0" y="30" width="300" height="142" rx="8" class="vehicles"/><text x="12" y="55" class="h">type Vehicle</text><text x="12" y="76">id  (the key)</text><text x="12" y="96">name, vin, odometer</text><text x="12" y="116">make, model, year</text></g><text x="330" y="18" class="m">The upkeep team writes</text><g class="bx"><rect x="330" y="30" width="300" height="142" rx="8" class="upkeep"/><text x="342" y="55" class="h">type Vehicle</text><text x="342" y="76">id  (the key)</text><text x="342" y="96">recalls</text><text x="342" y="116">serviceRequests</text><text x="342" y="136">borrows make, model, year</text></g><text x="660" y="18" class="m">The fuel team writes</text><g class="bx"><rect x="660" y="30" width="300" height="142" rx="8" class="fuel"/><text x="672" y="55" class="h">type Vehicle</text><text x="672" y="76">id  (the key)</text><text x="672" y="96">fuelLogs</text><text x="672" y="116">fuelSummary</text></g><path class="ln " d="M150 172C150 220 330 205 330 256" marker-end="url(#ah-vehicle)"/><path class="ln " d="M480 172V256" marker-end="url(#ah-vehicle)"/><path class="ln " d="M810 172C810 220 630 205 630 256" marker-end="url(#ah-vehicle)"/><text x="492" y="222" class="st">compose</text><rect x="0" y="260" width="960" height="196" rx="8" class="plain"/><text x="16" y="288" class="h">type Vehicle, as every app sees it</text><g class="bx"><rect x="16" y="306" width="90" height="30" rx="8"/><text x="61" y="326" text-anchor="middle">id</text></g><g class="bx"><rect x="122" y="306" width="94" height="30" rx="8" class="vehicles"/><text x="169" y="326" text-anchor="middle">name</text></g><g class="bx"><rect x="228" y="306" width="94" height="30" rx="8" class="vehicles"/><text x="275" y="326" text-anchor="middle">vin</text></g><g class="bx"><rect x="334" y="306" width="94" height="30" rx="8" class="vehicles"/><text x="381" y="326" text-anchor="middle">make</text></g><g class="bx"><rect x="440" y="306" width="94" height="30" rx="8" class="vehicles"/><text x="487" y="326" text-anchor="middle">model</text></g><g class="bx"><rect x="546" y="306" width="94" height="30" rx="8" class="vehicles"/><text x="593" y="326" text-anchor="middle">year</text></g><g class="bx"><rect x="652" y="306" width="94" height="30" rx="8" class="vehicles"/><text x="699" y="326" text-anchor="middle">odometer</text></g><g class="bx"><rect x="122" y="350" width="130" height="30" rx="8" class="upkeep"/><text x="187" y="370" text-anchor="middle">recalls</text></g><g class="bx"><rect x="264" y="350" width="150" height="30" rx="8" class="upkeep"/><text x="339" y="370" text-anchor="middle">serviceRequests</text></g><g class="bx"><rect x="122" y="394" width="130" height="30" rx="8" class="fuel"/><text x="187" y="414" text-anchor="middle">fuelLogs</text></g><g class="bx"><rect x="264" y="394" width="150" height="30" rx="8" class="fuel"/><text x="339" y="414" text-anchor="middle">fuelSummary</text></g><text x="790" y="326" class="m">answered by vehicles</text><text x="430" y="370" class="m">answered by upkeep</text><text x="430" y="414" class="m">answered by fuel</text></svg></div><figcaption>The shared <code>id</code> is how the three parts are matched. No team imports another team’s code.</figcaption></figure>
+<p>This is how two of them write it:</p>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/graph/schema.graphql#L1-L1">domain-vehicles/graph/schema.graphql</a><span>lines 1–1</span></figcaption><pre><span class="ln">   1</span> extend schema @link(url: "https://specs.apollo.dev/federation/v2.5", import: ["@key", "@shareable"])</pre><p class="note">Vehicles&#39; schema starts by naming the federation version and the directives it uses.</p></figure>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/schema.graphql#L40-L48">domain-upkeep/graph/schema.graphql</a><span>lines 40–48</span></figcaption><pre><span class="ln">  40</span> "Another team's type: we add what we know about a vehicle."
 <span class="ln">  41</span> type Vehicle @key(fields: "id") {
@@ -110,6 +140,7 @@ platform schema ─┘    (refuses a
 <span class="ln">  46</span>   recalls(first: Int!): [Recall!] @requires(fields: "make model year")
 <span class="ln">  47</span>   serviceRequests(first: Int!): [ServiceRequest!]
 <span class="ln">  48</span> }</pre><p class="note">Upkeep&#39;s half of the same type.</p></figure>
+</details>
 <p>To an app this is one type with all the fields. Neither team imports the other&#39;s code, and neither calls the other.</p>
 </section>
 <section id="s3"><h2>3. The directives</h2><p>A directive is a note in the schema, starting with <code>@</code>. Composition and the router read it. Your resolvers do not.</p>
@@ -183,11 +214,12 @@ platform schema ─┘    (refuses a
   vehicle(id: $id) { name recalls(first: 1) { title } fuelLogs(first: 2) { total } }
 }</pre></figure>
 <p>This is the plan Apollo&#39;s query planner makes for it.</p>
-<div class="flow">Sequence
-  1. Fetch  vehicles   vehicle(id: $id) { __typename id name make model year }
-  2. Parallel
-       Fetch  fuel     … on Vehicle { __typename id }                  → fuelLogs(first: 2) { total }
-       Fetch  upkeep   … on Vehicle { __typename id make model year }  → recalls(first: 1) { title }</div>
+<figure class="dg" id="d-plan"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 268" role="img" aria-label="The router asks vehicles first, then asks upkeep and fuel at the same time, and joins the results into one answer."><defs><marker id="ah-plan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><g class="bx"><rect x="0" y="94" width="150" height="84" rx="8"/><text x="12" y="119" class="h">App asks for</text><text x="12" y="140">name, recalls,</text><text x="12" y="160">fuel logs</text></g><path class="ln " d="M150 136H216" marker-end="url(#ah-plan)"/><rect x="184" y="14" width="592" height="246" rx="8" class="frame"/><text x="200" y="38" class="st">The router’s plan</text><g class="bx"><rect x="220" y="84" width="220" height="104" rx="8" class="vehicles"/><text x="232" y="109" class="h">Step 1: vehicles</text><text x="232" y="130">gives name, and also</text><text x="232" y="150">make, model, year</text><text x="232" y="170">because upkeep needs them</text></g><path class="ln " d="M440 136C485 136 485 96 526 96" marker-end="url(#ah-plan)"/><path class="ln " d="M440 136C485 136 485 206 526 206" marker-end="url(#ah-plan)"/><g class="bx"><rect x="530" y="54" width="230" height="84" rx="8" class="upkeep"/><text x="542" y="79" class="h">Step 2: upkeep</text><text x="542" y="100">gets make, model, year</text><text x="542" y="120">gives recalls</text></g><g class="bx"><rect x="530" y="164" width="230" height="84" rx="8" class="fuel"/><text x="542" y="189" class="h">Step 2: fuel</text><text x="542" y="210">gets the id</text><text x="542" y="230">gives fuel logs</text></g><path class="ln " d="M760 96C790 96 780 126 806 126" marker-end="url(#ah-plan)"/><path class="ln " d="M760 206C790 206 780 146 806 146" marker-end="url(#ah-plan)"/><g class="bx"><rect x="810" y="94" width="150" height="84" rx="8" class="yes"/><text x="822" y="119" class="h">One answer</text><text x="822" y="140">with all three</text><text x="822" y="160">parts</text></g></svg></div><figcaption>The app asked for three things and never learns that three teams answered.</figcaption></figure>
+<p>In the planner&#39;s own words:</p>
+<ol>
+<li>Fetch from <strong>vehicles</strong>: <code>__typename id name make model year</code>.</li>
+<li>At the same time, fetch from <strong>fuel</strong> with <code>__typename id</code>, and from <strong>upkeep</strong> with <code>__typename id make model year</code>.</li>
+</ol>
 <ul>
 <li>The app asked for <code>name</code> only. The planner added <code>make model year</code> because of <code>@requires</code>, and <code>__typename id</code> because of <code>@key</code>.</li>
 <li>Fuel and upkeep need nothing from each other, so they are asked at the same time.</li>
@@ -218,6 +250,7 @@ platform schema ─┘    (refuses a
 
 { "representations": [ { "__typename": "Vehicle", "id": "v1", "make": "Ford", "model": "F-150", "year": 2013 } ] }</pre></figure>
 <p><code>__resolveReference</code> turns each of those into the object your resolvers get:</p>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/src/server.ts#L71-L82">domain-upkeep/graph/src/server.ts</a><span>lines 71–82</span></figcaption><pre><span class="ln">  71</span>     Vehicle: {
 <span class="ln">  72</span>       __resolveReference: (ref: { id: string }) =&gt; ref,
 <span class="ln">  73</span>       // One call for all the vehicles in a list, not one each. The service decides whose requests this person may see.
@@ -230,9 +263,11 @@ platform schema ─┘    (refuses a
 <span class="ln">  80</span>         return ctx.batches.requestsOf(v.id, Math.min(a.first, 50));
 <span class="ln">  81</span>       },
 <span class="ln">  82</span>     },</pre><p class="note"><code>v</code> holds the key, and the fields named in <code>@requires</code>. <code>ctx.batches</code> asks the service once for the whole list.</p></figure>
+</details>
 <p>In Node, <code>@garage/subgraph-kit</code> adds both fields. In Java they are written by hand, in <code>Federation.java</code>.</p>
 </section>
 <section id="s7"><h2>7. Publishing a schema safely</h2><p>A team&#39;s publish is refused unless all four are true:</p>
+<figure class="dg" id="d-gates"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 226" role="img" aria-label="A publish passes four checks before it is stored. Failing any one refuses it and stores nothing."><defs><marker id="ah-gates" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><g class="bx"><rect x="0" y="30" width="130" height="84" rx="8"/><text x="12" y="55" class="h">A team</text><text x="12" y="76">publishes</text><text x="12" y="96">its schema</text></g><path class="ln " d="M130 72H166" marker-end="url(#ah-gates)"/><g class="bx"><rect x="170" y="30" width="140" height="84" rx="8" class="acc"/><text x="182" y="55" class="h">1. Your team?</text><text x="182" y="76">You may publish</text><text x="182" y="96">this name</text></g><path class="ln " d="M310 72H330" marker-end="url(#ah-gates)"/><path class="ln " d="M240 114V164" marker-end="url(#ah-gates)"/><g class="bx"><rect x="334" y="30" width="140" height="84" rx="8" class="acc"/><text x="346" y="55" class="h">2. Does it fit?</text><text x="346" y="76">It joins the</text><text x="346" y="96">other schemas</text></g><path class="ln " d="M474 72H494" marker-end="url(#ah-gates)"/><path class="ln " d="M404 114V164" marker-end="url(#ah-gates)"/><g class="bx"><rect x="498" y="30" width="140" height="84" rx="8" class="acc"/><text x="510" y="55" class="h">3. Only adds?</text><text x="510" y="76">No field that apps</text><text x="510" y="96">use is taken away</text></g><path class="ln " d="M638 72H658" marker-end="url(#ah-gates)"/><path class="ln " d="M568 114V164" marker-end="url(#ah-gates)"/><g class="bx"><rect x="662" y="30" width="140" height="84" rx="8" class="acc"/><text x="674" y="55" class="h">4. Pages work?</text><text x="674" y="76">No page in use</text><text x="674" y="96">would break</text></g><path class="ln " d="M802 72H826" marker-end="url(#ah-gates)"/><path class="ln " d="M732 114V164" marker-end="url(#ah-gates)"/><g class="bx"><rect x="830" y="30" width="130" height="84" rx="8" class="yes"/><text x="842" y="55" class="h">Stored</text><text x="842" y="76">in the graph</text><text x="842" y="96">in seconds</text></g><rect x="170" y="168" width="632" height="46" rx="8" class="no"/><text x="486" y="197" text-anchor="middle">Any “no”: refused, with the reason. Nothing changes.</text></svg></div><figcaption>All four run before anything is stored, so a refused schema never reaches the apps.</figcaption></figure>
 <div class="tw"><table>
 <thead>
 <tr>

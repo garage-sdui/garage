@@ -38,16 +38,45 @@ th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1p
 .toc{columns:2;column-gap:32px;padding-left:22px}
 .toc li{break-inside:avoid}
 footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
-@media(max-width:700px){.toc{columns:1}}</style>
+@media(max-width:700px){.toc{columns:1}}
+.dg{margin:18px 0 22px}
+.dg .sc{overflow-x:auto}
+.dg svg{display:block;width:100%;min-width:760px;height:auto;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.dg figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+.dg rect{fill:var(--panel);stroke:light-dark(#8a92a3,#6f7690);stroke-width:1.5}
+.dg text{fill:var(--ink);font-size:14px}
+.dg .h{font-size:16px;font-weight:650}
+.dg .m{fill:var(--mute)}
+.dg .st{fill:var(--acc);font-weight:650}
+.dg .ln{fill:none;stroke:light-dark(#5b6270,#a3a8ba);stroke-width:2}
+.dg .da{stroke-dasharray:6 5}
+.dg .hd{fill:light-dark(#5b6270,#a3a8ba)}
+.dg .frame{fill:none;stroke-dasharray:6 5}
+.dg .acc{fill:var(--accbg);stroke:var(--acc)}
+.dg .plain{fill:var(--bg)}
+.dg .no{fill:light-dark(#fdecea,#3a1a1c);stroke:light-dark(#b3261e,#f2a19b)}
+.dg .yes{fill:light-dark(#e7f5ec,#15301f);stroke:light-dark(#2f7d4f,#5fc08a)}
+.dg .platform{fill:light-dark(#eceef2,#262a3b);stroke:light-dark(#5b6270,#a3a8ba)}
+.dg .vehicles{fill:light-dark(#e3edff,#14284d);stroke:light-dark(#1d5fd8,#7fb0ff)}
+.dg .upkeep{fill:light-dark(#fdeadd,#40230f);stroke:light-dark(#b4532a,#f0a274)}
+.dg .parts{fill:light-dark(#e2f4e8,#133021);stroke:light-dark(#2f7d4f,#6fcf97)}
+.dg .fuel{fill:light-dark(#f1e6fb,#2f1a45);stroke:light-dark(#7a3fb5,#c79af0)}
+.shot{margin:18px 0 22px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.shot figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+details.more{margin:12px 0 18px;border:1px solid var(--line);border-radius:8px}
+details.more>summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--acc)}
+details.more>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+details.more[open]>summary{border-bottom:1px solid var(--line)}
+details.more>.code{margin:12px}
+</style>
 </head>
 <body>
 <header><div class="wrap"><nav aria-label="Documents"><a href="how-it-works.html">How it works</a><a href="trace-a-request.html">Trace a request</a><a href="screens-write-publish.html">Write and publish a screen</a><a href="supergraph.html">The supergraph</a><a href="app-profiles.html" aria-current="page">Profiles and nav links</a></nav><h1>App profiles and nav links</h1><p class="lede">How an app’s menu is decided, and the steps for a new link, a new module and a profile.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">How an app gets its menu</a></li><li><a href="#s2">Add a link to a module that exists</a></li><li><a href="#s3">All-new links: a new module</a></li><li><a href="#s4">The profile: which links an app shows</a></li><li><a href="#s5">Which profile each app uses</a></li><li><a href="#s6">When a link does not show</a></li></ol>
-<section id="s1"><h2>1. How an app gets its menu</h2><div class="flow">app says its name ("garage-web")
-  → profile: the modules this app shows, in order, and its start page
-      → each module file: its nav entries (label, screen, permission)
-          → menu: the entries this person may see, whose screen is live</div>
+<section id="s1"><h2>1. How an app gets its menu</h2><figure class="dg" id="d-menu"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 258" role="img" aria-label="The app sends its name. Its profile lists modules, each module lists menu entries, and the person sees the entries they are allowed to open."><defs><marker id="ah-menu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><text x="0" y="18" class="st">App</text><text x="200" y="18" class="st">Profile: which modules</text><text x="450" y="18" class="st">Modules: which links</text><text x="760" y="18" class="st">Menu: what you may see</text><g class="bx"><rect x="0" y="100" width="150" height="64" rx="8"/><text x="12" y="125" class="h">Website</text><text x="12" y="146">garage-web</text></g><path class="ln " d="M150 132H196" marker-end="url(#ah-menu)"/><g class="bx"><rect x="200" y="72" width="190" height="124" rx="8" class="platform"/><text x="212" y="97" class="h">garage-web</text><text x="212" y="118">starts on vehicles.list</text><text x="212" y="138">vehicles, upkeep,</text><text x="212" y="158">fuel, and others</text></g><path class="ln " d="M390 134C420 134 420 62 446 62" marker-end="url(#ah-menu)"/><g class="bx"><rect x="450" y="34" width="250" height="58" rx="8" class="vehicles"/><text x="462" y="59" class="h">vehicles</text><text x="462" y="80">Vehicles, My vehicle, Help</text></g><path class="ln " d="M700 62C730 62 730 134 756 134" marker-end="url(#ah-menu)"/><path class="ln " d="M390 134C420 134 420 134 446 134" marker-end="url(#ah-menu)"/><g class="bx"><rect x="450" y="106" width="250" height="58" rx="8" class="upkeep"/><text x="462" y="131" class="h">upkeep</text><text x="462" y="152">Upkeep, Recalls, Book a day</text></g><path class="ln " d="M700 134C730 134 730 134 756 134" marker-end="url(#ah-menu)"/><path class="ln " d="M390 134C420 134 420 206 446 206" marker-end="url(#ah-menu)"/><g class="bx"><rect x="450" y="178" width="250" height="58" rx="8" class="fuel"/><text x="462" y="203" class="h">fuel</text><text x="462" y="224">Fuel, Log fuel</text></g><path class="ln " d="M700 206C730 206 730 134 756 134" marker-end="url(#ah-menu)"/><g class="bx"><rect x="760" y="72" width="200" height="124" rx="8" class="yes"/><text x="772" y="97" class="h">Your menu</text><text x="772" y="118">Links you have permission</text><text x="772" y="138">for, whose page is live,</text><text x="772" y="158">in the profile’s order</text></g></svg></div><figcaption>To change a menu, publish a profile or a module file. The app is not rebuilt.</figcaption></figure>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/actions.ts#L83-L101">screens/apps/screen-service/src/actions.ts</a><span>lines 83–101</span></figcaption><pre><span class="ln">  83</span> export async function navigationFor(deps: Deps, who: Who, client: ClientCtx) {
 <span class="ln">  84</span>   const profile = await profileFor(deps.registry, client.app);
 <span class="ln">  85</span>   const isOn = deps.flags.forRequest(who.principal);
@@ -67,6 +96,7 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  99</span>       const live = meta.liveVersion &gt; 0 ? await deps.registry.version(nav.screen, meta.liveVersion) : undefined;
 <span class="ln"> 100</span>       if (live?.file.flag &amp;&amp; !(await isOn(live.file.flag))) continue;
 <span class="ln"> 101</span>       items.push({ label: nav.label, screen: nav.screen });</pre></figure>
+</details>
 <div class="tw"><table><thead><tr><th>You want</th><th>Change</th><th>Rebuild?</th></tr></thead><tbody><tr><td>A new link in an app</td><td>The module file’s <code>nav</code>, then publish (section 2)</td><td>No</td></tr><tr><td>All-new links</td><td>A new module (section 3) and a profile (section 4)</td><td>No</td></tr><tr><td>A different menu for another app</td><td>A new profile (section 4), and the app sends its name (section 5)</td><td>The app, once</td></tr></tbody></table></div>
 <p>The module, publish and profile steps were run on a local stack before this page was made.</p></section>
 <section id="s2"><h2>2. Add a link to a module that exists</h2><p>Add an entry to the module file and publish. The order in the file is the order in the menu.</p>
@@ -169,8 +199,10 @@ curl -X PUT http://127.0.0.1:5410/registry/profiles/garage-shop -H "authorizatio
 <div class="tw"><table><thead><tr><th>Profile key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>app</code></td><td>The name the app sends</td></tr><tr><td><code>start</code></td><td>The page <code>/</code> goes to</td></tr><tr><td><code>modules[].id</code></td><td>A module, in menu order</td></tr><tr><td><code>modules[].enabled</code></td><td>Off hides its links and its pages</td></tr><tr><td><code>modules[].tenants</code>, <code>flag</code></td><td>Only for some businesses, or only while a flag is on</td></tr></tbody></table></div></section>
 <section id="s5"><h2>5. Which profile each app uses</h2><p>Each app sends its name with every request, and gets that profile’s menu and pages. No name is chosen by the server or the person.</p>
 <div class="tw"><table><thead><tr><th>App</th><th>Profile</th><th>Name set in</th></tr></thead><tbody><tr><td>Website</td><td><code>garage-web</code></td><td><code>web/src/gateway.ts</code> and <code>web/src/ScreenClient.tsx</code></td></tr><tr><td>Phone app</td><td><code>garage-driver</code></td><td><code>mobile/src/App.tsx</code></td></tr></tbody></table></div>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/gateway.ts#L11-L11">web/src/gateway.ts</a><span>lines 11–11</span></figcaption><pre><span class="ln">  11</span> export const APP = 'garage-web';</pre></figure>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/mobile/src/App.tsx#L17-L17">mobile/src/App.tsx</a><span>lines 17–17</span></figcaption><pre><span class="ln">  17</span> const APP = 'garage-driver';</pre></figure>
+</details>
 <p>So to change what an app shows, change its profile: nothing is rebuilt. A new profile is used once an app sends its name.</p></section>
 <section id="s6"><h2>6. When a link does not show</h2><div class="tw"><table><thead><tr><th>Check</th><th>Why</th></tr></thead><tbody><tr><td>The profile is published and lists the module with <code>enabled: true</code></td><td>No module, no links</td></tr><tr><td>The app sends that profile’s name</td><td><code>There is no app profile "…"</code> means it was never published</td></tr><tr><td>The screen has a live version</td><td>A link to an unpublished screen is left out</td></tr><tr><td>You have the entry’s <code>permission</code></td><td>Links are filtered for each person</td></tr><tr><td>A flag on the screen or module is on</td><td>Off hides it</td></tr></tbody></table></div></section>
 <footer>Snippets are cut from the source files; each file name links to the same lines on GitHub. Line numbers are as of the day this page was written.</footer>

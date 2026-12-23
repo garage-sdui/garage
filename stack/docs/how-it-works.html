@@ -100,29 +100,32 @@ button[aria-pressed=true],button.go{background:var(--acc);border-color:var(--acc
 <h1>How Garage works</h1>
 <p class="lede">Teams own their screens, their part of the graph and their backend. The platform owns how a screen is stored, checked, delivered and drawn. One gateway sits in front of everything, and a page can change without anyone releasing the website or the phone app.</p>
 <figure class="fig">
-<svg viewBox="0 0 1100 520" role="img" aria-label="Apps call the gateway. The gateway calls Apollo Router, which calls the screen service and each team's subgraph. The screen service reads the screen registry and sends the screen's own query back through the gateway. Studio opens pull requests; merges release to the screen service.">
+<svg viewBox="0 0 1100 520" role="img" aria-label="Apps call the gateway. The gateway calls Apollo Router, which calls the screen service and each team's subgraph. The screen service reads the screen registry and sends the screen's own query back through the gateway. The gateway fetches the supergraph from the subgraph registry and saves it to a file that the router watches. Studio publishes edits through the screen service.">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ac" d="M0 0L10 5L0 10z"/></marker></defs>
 <rect class="box" x="20" y="60" width="170" height="54" rx="8"/><text class="t" x="34" y="84">Website · 5200</text><text class="s" x="34" y="102">Next.js, a customer</text>
 <rect class="box" x="20" y="160" width="170" height="54" rx="8"/><text class="t" x="34" y="184">Phone app · 5250</text><text class="s" x="34" y="202">Expo (web copy)</text>
-<rect class="box" x="20" y="400" width="170" height="54" rx="8"/><text class="t" x="34" y="424">Studio · 5300</text><text class="s" x="34" y="442">a team member</text>
+<rect class="box" x="20" y="440" width="170" height="54" rx="8"/><text class="t" x="34" y="464">Studio · 5300</text><text class="s" x="34" y="482">a team member</text>
 <rect class="hot" x="300" y="100" width="190" height="96" rx="10"/><text class="t" x="316" y="128">Gateway · 5400</text><text class="s" x="316" y="148">token and limits</text><text class="s" x="316" y="164">a token per team</text><text class="s" x="316" y="180">query by its hash</text>
 <rect class="box" x="590" y="100" width="180" height="96" rx="10"/><text class="t" x="606" y="128">Apollo Router</text><text class="s" x="606" y="148">joins the teams'</text><text class="s" x="606" y="164">subgraphs</text>
 <rect class="box" x="870" y="30" width="210" height="62" rx="8"/><text class="t" x="884" y="56">Screen service · 5410</text><text class="s" x="884" y="76">platform subgraph</text>
-<rect class="box" x="870" y="140" width="210" height="62" rx="8"/><text class="t" x="884" y="166">Vehicles · 5500</text><text class="s" x="884" y="186">Spring Boot, its own database</text>
-<rect class="box" x="870" y="240" width="210" height="62" rx="8"/><text class="t" x="884" y="266">Upkeep · 5600</text><text class="s" x="884" y="286">Node subgraph and service</text>
-<rect class="box" x="870" y="340" width="210" height="62" rx="8"/><text class="t" x="884" y="366">Parts · 5700</text><text class="s" x="884" y="386">Node subgraph and service</text>
-<rect class="box" x="590" y="300" width="180" height="62" rx="8"/><text class="t" x="606" y="326">Subgraph registry</text><text class="s" x="606" y="346">checks schemas · 5405</text>
-<rect class="box" x="590" y="420" width="180" height="62" rx="8"/><text class="t" x="606" y="446">Screen registry</text><text class="s" x="606" y="466">versions per environment</text>
+<rect class="box" x="870" y="126" width="210" height="62" rx="8"/><text class="t" x="884" y="152">Vehicles · 5500</text><text class="s" x="884" y="172">Spring Boot, its own database</text>
+<rect class="box" x="870" y="212" width="210" height="62" rx="8"/><text class="t" x="884" y="238">Upkeep · 5600</text><text class="s" x="884" y="258">Node subgraph and service</text>
+<rect class="box" x="870" y="298" width="210" height="62" rx="8"/><text class="t" x="884" y="324">Parts · 5700</text><text class="s" x="884" y="344">Node subgraph and service</text>
+<rect class="box" x="870" y="384" width="210" height="62" rx="8"/><text class="t" x="884" y="410">Fuel · 5800</text><text class="s" x="884" y="430">Node subgraph and service</text>
+<rect class="box" x="300" y="316" width="190" height="62" rx="8"/><text class="t" x="316" y="342">Subgraph registry</text><text class="s" x="316" y="362">teams publish here · 5405</text>
+<rect class="box" x="590" y="262" width="180" height="62" rx="8"/><text class="t" x="606" y="288">supergraph.graphql</text><text class="s" x="606" y="308">a file they share</text>
+<rect class="box" x="590" y="440" width="180" height="62" rx="8"/><text class="t" x="606" y="466">Screen registry</text><text class="s" x="606" y="486">versions per environment</text>
 <path class="la" d="M190 87C245 87 245 125 300 130" marker-end="url(#b)"/><path class="la" d="M190 187C245 187 245 170 300 165" marker-end="url(#b)"/>
 <path class="la" d="M490 148H590" marker-end="url(#b)"/><text class="l" x="515" y="140">GraphQL</text>
 <path class="la" d="M770 120C820 90 830 62 870 60" marker-end="url(#b)"/>
-<path class="ln" d="M770 150C820 160 830 170 870 170" marker-end="url(#a)"/><path class="ln" d="M770 165C830 190 820 270 870 270" marker-end="url(#a)"/><path class="ln" d="M770 180C840 230 800 370 870 370" marker-end="url(#a)"/>
-<path class="ln dash" d="M975 30C975 4 395 4 395 100" marker-end="url(#a)"/><text class="l" x="540" y="46">the screen's own query, back through the gateway</text><path class="ln" d="M1080 61H1093V451H770" marker-end="url(#a)"/><text class="l" x="900" y="442">reads the live screens</text>
-<path class="ln" d="M395 196C395 330 500 331 590 331" marker-end="url(#a)"/><text class="l" x="410" y="262">reads the joined schema</text>
-<path class="ln" d="M190 427C380 427 420 451 590 451" marker-end="url(#a)"/><text class="l" x="220" y="418">preview and rollouts, through the screen service</text>
-<path class="ln dash" d="M105 454C105 505 400 505 590 470" marker-end="url(#a)"/><text class="l" x="130" y="516">a change is a pull request; the merge releases it</text>
+<path class="ln" d="M770 142C825 142 815 157 870 157" marker-end="url(#a)"/><path class="ln" d="M770 155C835 155 825 243 870 243" marker-end="url(#a)"/><path class="ln" d="M770 168C835 168 825 329 870 329" marker-end="url(#a)"/><path class="ln" d="M770 181C835 181 825 415 870 415" marker-end="url(#a)"/>
+<path class="ln dash" d="M975 30C975 4 395 4 395 100" marker-end="url(#a)"/><text class="l" x="540" y="46">the screen's own query, back through the gateway</text><path class="ln" d="M1080 61H1093V471H770" marker-end="url(#a)"/><text class="l" x="850" y="490">reads the live screens</text>
+<path class="ln" d="M395 316V196" marker-end="url(#a)"/><text class="l" x="386" y="252" text-anchor="end">the supergraph,</text><text class="l" x="386" y="268" text-anchor="end">every 10 seconds</text>
+<path class="ln" d="M450 196C450 290 520 293 590 293" marker-end="url(#a)"/><text class="l" x="490" y="252">saves it</text>
+<path class="ln" d="M680 262V196" marker-end="url(#a)"/><text class="l" x="690" y="234">watches</text>
+<path class="ln" d="M190 467C380 467 420 471 590 471" marker-end="url(#a)"/><text class="l" x="214" y="456">publishes edits and rollouts, through the screen service</text>
 </svg>
-<figcaption>The blue path is a page opening. The dashed line at the top is the screen's own query coming back through the gateway, so every team's answer passes the same checks.</figcaption>
+<figcaption>The blue path is a page opening. The dashed line at the top is the screen's own query coming back through the gateway, so every team's answer passes the same checks. The router never calls the subgraph registry: the gateway fetches the supergraph in the background and saves it to a file, and the router reloads when that file changes.</figcaption>
 </figure>
 </div></header>
 <nav class="scroll band wrap" aria-label="Sections"><a href="#flow">Follow a request</a><a href="#screen">A screen</a><a href="#own">Who owns what</a><a href="#ver">Picking a version</a><a href="#env">Releasing</a><a href="#make">New pages</a><a href="#safe">When things fail</a><a href="#check">Checks</a><a href="#repos">Repos</a><a href="#run">Running it</a><a href="#out">Left out</a></nav>
@@ -202,7 +205,7 @@ button[aria-pressed=true],button.go{background:var(--acc);border-color:var(--acc
 <h2>New pages: in code, or in the Studio</h2>
 <div class="grid">
 <div><h3>From code</h3><ol class="steps"><li><code>npm run page:new -- upkeep.history --kind list --field serviceRequests --columns title,status</code></li><li>Edit the layout and query in <code>screens/</code>.</li><li><code>npm run check</code> checks every prop, path, the query and the names.</li><li>Open a pull request. Merging releases it.</li></ol></div>
-<div><h3>In the Studio</h3><ol class="steps"><li>Open a screen, or start a new one.</li><li>Arrange components in the Outline, bind props from the Data tab, preview as another person.</li><li>Press <b>Open a pull request</b>. Nothing is stored in the Studio; the file goes to the team's repo.</li><li>Merge it, and it is released.</li></ol></div>
+<div><h3>In the Studio</h3><ol class="steps"><li>Open a screen, or start a new one.</li><li>Arrange components in the Outline, bind props from the Data tab, preview as another person.</li><li>Press <b>Publish as v2</b> (the next number), and it is live.</li><li>Copy the JSON into the team's repo to keep it. With <code>STUDIO_DIRECT_PUBLISH=false</code> the Studio opens a pull request instead, and the merge releases it.</li></ol></div>
 </div>
 <p><a href="new-layout-end-to-end.md">Create a new layout, end to end</a> walks through both.</p>
 </div></section>

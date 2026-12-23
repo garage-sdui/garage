@@ -38,24 +38,48 @@ th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1p
 .toc{columns:2;column-gap:32px;padding-left:22px}
 .toc li{break-inside:avoid}
 footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
-@media(max-width:700px){.toc{columns:1}}</style>
+@media(max-width:700px){.toc{columns:1}}
+.dg{margin:18px 0 22px}
+.dg .sc{overflow-x:auto}
+.dg svg{display:block;width:100%;min-width:760px;height:auto;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.dg figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+.dg rect{fill:var(--panel);stroke:light-dark(#8a92a3,#6f7690);stroke-width:1.5}
+.dg text{fill:var(--ink);font-size:14px}
+.dg .h{font-size:16px;font-weight:650}
+.dg .m{fill:var(--mute)}
+.dg .st{fill:var(--acc);font-weight:650}
+.dg .ln{fill:none;stroke:light-dark(#5b6270,#a3a8ba);stroke-width:2}
+.dg .da{stroke-dasharray:6 5}
+.dg .hd{fill:light-dark(#5b6270,#a3a8ba)}
+.dg .frame{fill:none;stroke-dasharray:6 5}
+.dg .acc{fill:var(--accbg);stroke:var(--acc)}
+.dg .plain{fill:var(--bg)}
+.dg .no{fill:light-dark(#fdecea,#3a1a1c);stroke:light-dark(#b3261e,#f2a19b)}
+.dg .yes{fill:light-dark(#e7f5ec,#15301f);stroke:light-dark(#2f7d4f,#5fc08a)}
+.dg .platform{fill:light-dark(#eceef2,#262a3b);stroke:light-dark(#5b6270,#a3a8ba)}
+.dg .vehicles{fill:light-dark(#e3edff,#14284d);stroke:light-dark(#1d5fd8,#7fb0ff)}
+.dg .upkeep{fill:light-dark(#fdeadd,#40230f);stroke:light-dark(#b4532a,#f0a274)}
+.dg .parts{fill:light-dark(#e2f4e8,#133021);stroke:light-dark(#2f7d4f,#6fcf97)}
+.dg .fuel{fill:light-dark(#f1e6fb,#2f1a45);stroke:light-dark(#7a3fb5,#c79af0)}
+.shot{margin:18px 0 22px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.shot figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+details.more{margin:12px 0 18px;border:1px solid var(--line);border-radius:8px}
+details.more>summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--acc)}
+details.more>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+details.more[open]>summary{border-bottom:1px solid var(--line)}
+details.more>.code{margin:12px}
+</style>
 </head>
 <body>
 <header><div class="wrap"><nav aria-label="Documents"><a href="how-it-works.html">How it works</a><a href="trace-a-request.html" aria-current="page">Trace a request</a><a href="screens-write-publish.html">Write and publish a screen</a><a href="supergraph.html">The supergraph</a><a href="app-profiles.html">Profiles and nav links</a></nav><h1>Trace a request</h1><p class="lede">What runs, file by file, when you open <code>/vehicles/detail?id=v1</code>.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">The whole path</a></li><li><a href="#s2">Next.js: before the page runs</a></li><li><a href="#s3">The layout asks for the menu</a></li><li><a href="#s4">The catch-all route: [...path]/page.tsx</a></li><li><a href="#s5">Calling /graphql</a></li><li><a href="#s6">The gateway: the door</a></li><li><a href="#s7">The gateway: tokens per team, then the router</a></li><li><a href="#s8">Apollo Router: which subgraph has "screen"?</a></li><li><a href="#s9">The screen service receives the query</a></li><li><a href="#s10">Choosing the screen and the version</a></li><li><a href="#s11">Where the screen is stored</a></li><li><a href="#s12">What was published: the screen file</a></li><li><a href="#s13">Running the screen’s own query</a></li><li><a href="#s14">Vehicles: the Spring Boot subgraph</a></li><li><a href="#s15">Upkeep: adding fields to another team’s type</a></li><li><a href="#s16">Putting values into the layout</a></li><li><a href="#s17">Back in Next.js: drawing it</a></li><li><a href="#s18">After the page is open</a></li><li><a href="#s19">Watch it yourself</a></li></ol>
 <section id="s1"><h2>1. The whole path</h2><p>The example is <code>/vehicles/detail?id=v1</code>, signed in as <b>Dana</b>, a manager. The browser makes one request. Everything else happens on the server.</p>
-<div class="flow">Browser  GET /vehicles/detail?id=v1
-  └ Next.js :5200     proxy.ts → layout.tsx → [...path]/page.tsx → gateway.ts
-      └ Gateway :5400  POST /graphql   screen(id: "vehicles.detail")
-          └ Router :4000 (not published)
-              └ Screen service :5410   picks the version, reads the screen file
-                  └ Gateway :5400      POST /graphql again, with the screen's own query
-                      └ Router :4000
-                          ├ Vehicles :5500 (Spring Boot)  → its DynamoDB
-                          └ Upkeep :5600 (Node)           → upkeep service :5610</div>
+<figure class="dg" id="d-path"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 420" role="img" aria-label="The browser asks the web app, which asks the screen service through the gateway and router. The screen service then asks for the data through the same gateway, and the vehicles and upkeep teams answer."><defs><marker id="ah-path" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><text x="0" y="20" class="st">First pass: which page is this?</text><g class="bx"><rect x="0" y="36" width="140" height="84" rx="8"/><text x="12" y="61" class="h">Browser</text><text x="12" y="82">opens</text><text x="12" y="102">/vehicles/detail</text></g><path class="ln " d="M140 78H186" marker-end="url(#ah-path)"/><g class="bx"><rect x="190" y="36" width="150" height="84" rx="8"/><text x="202" y="61" class="h">Web app</text><text x="202" y="82">Next.js</text><text x="202" y="102">port 5200</text></g><path class="ln " d="M340 78H386" marker-end="url(#ah-path)"/><g class="bx"><rect x="390" y="36" width="150" height="84" rx="8" class="acc"/><text x="402" y="61" class="h">Gateway</text><text x="402" y="82">checks who asks</text><text x="402" y="102">port 5400</text></g><path class="ln " d="M540 78H586" marker-end="url(#ah-path)"/><g class="bx"><rect x="590" y="36" width="140" height="84" rx="8" class="acc"/><text x="602" y="61" class="h">Router</text><text x="602" y="82">finds the</text><text x="602" y="102">right team</text></g><path class="ln " d="M730 78H776" marker-end="url(#ah-path)"/><g class="bx"><rect x="780" y="36" width="180" height="84" rx="8" class="platform"/><text x="792" y="61" class="h">Screen service</text><text x="792" y="82">picks the page and</text><text x="792" y="102">its version, port 5410</text></g><path class="ln " d="M870 120V302H784" marker-end="url(#ah-path)"/><text x="860" y="190" class="m" text-anchor="end">the page’s</text><text x="860" y="208" class="m" text-anchor="end">own query</text><text x="0" y="206" class="st">Second pass: what goes in it?</text><g class="bx"><rect x="620" y="260" width="160" height="84" rx="8" class="acc"/><text x="632" y="285" class="h">Gateway</text><text x="632" y="306">the same one</text><text x="632" y="326">again</text></g><path class="ln " d="M620 302H574" marker-end="url(#ah-path)"/><g class="bx"><rect x="430" y="260" width="140" height="84" rx="8" class="acc"/><text x="442" y="285" class="h">Router</text><text x="442" y="306">plans the</text><text x="442" y="326">two calls</text></g><path class="ln " d="M430 302C395 302 400 268 374 268" marker-end="url(#ah-path)"/><path class="ln " d="M430 302C395 302 400 368 374 368" marker-end="url(#ah-path)"/><g class="bx"><rect x="190" y="222" width="180" height="84" rx="8" class="vehicles"/><text x="202" y="247" class="h">Vehicles</text><text x="202" y="268">name, odometer</text><text x="202" y="288">port 5500, Java</text></g><g class="bx"><rect x="190" y="326" width="180" height="84" rx="8" class="upkeep"/><text x="202" y="351" class="h">Upkeep</text><text x="202" y="372">recalls, repairs</text><text x="202" y="392">port 5600, Node</text></g><path class="ln " d="M190 264H144" marker-end="url(#ah-path)"/><path class="ln " d="M190 368H144" marker-end="url(#ah-path)"/><g class="bx"><rect x="0" y="236" width="140" height="58" rx="8" class="plain"/><text x="12" y="261" class="h">Database</text><text x="12" y="282">of vehicles</text></g><g class="bx"><rect x="0" y="340" width="140" height="58" rx="8" class="plain"/><text x="12" y="365" class="h">Service</text><text x="12" y="386">and database</text></g></svg></div><figcaption>The gateway and router appear twice because the request passes them twice: once for the page, once for its data. The answers go back the same way.</figcaption></figure><figure class="shot"><img src="img/vehicle-page.jpg" alt="The finished vehicle page for a 2013 Ford F-150, with status, odometer, driver and recalls" width="1280" height="760" loading="lazy"><figcaption>What Dana sees at the end. The vehicle facts come from the vehicles team, the safety recalls from upkeep.</figcaption></figure>
 <div class="tw"><table><thead><tr><th>Step</th><th>File</th><th>What happens</th></tr></thead><tbody><tr><td>2</td><td><code>web/proxy.ts</code></td><td>Handles <code>?preview=</code> only</td></tr><tr><td>3</td><td><code>web/app/layout.tsx</code></td><td>Header and menu (its own GraphQL call)</td></tr><tr><td>4</td><td><code>web/app/[...path]/page.tsx</code></td><td>URL to screen id</td></tr><tr><td>5</td><td><code>web/src/gateway.ts</code></td><td>Calls <code>/graphql</code></td></tr><tr><td>6–8</td><td><code>graph/apps/gateway</code>, <code>graph/apps/router</code></td><td>Checks, then routes to the screen service</td></tr><tr><td>9–12</td><td><code>screens/apps/screen-service</code>, <code>platform-sdk/packages/registry</code></td><td>Which screen, which version</td></tr><tr><td>13–15</td><td><code>domain-vehicles</code>, <code>domain-upkeep</code></td><td>The data</td></tr><tr><td>16</td><td><code>platform-sdk/packages/screen-schema</code></td><td>Values put into the layout</td></tr><tr><td>17–18</td><td><code>web/src/ScreenClient.tsx</code>, <code>platform-sdk/packages/components-web</code></td><td>Drawn</td></tr></tbody></table></div></section>
 <section id="s2"><h2>2. Next.js: before the page runs</h2><p>Signing in put the token in an httpOnly cookie, so the page's JavaScript cannot read it.</p>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/api/auth/sign-in/route.ts#L5-L13">web/app/api/auth/sign-in/route.ts</a><span>lines 5–13</span></figcaption><pre><span class="ln">   5</span> export async function POST(request: Request) {
 <span class="ln">   6</span> <span class="c">  // A form from another site must not sign anyone in.</span>
 <span class="ln">   7</span>   if (!ownOrigin(request)) return new Response('Wrong origin', { status: 403 });
@@ -65,7 +89,9 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  11</span>   const { token } = (await response.json()) as { token: string };
 <span class="ln">  12</span>   (await cookies()).set(COOKIE, token, { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 3600 });
 <span class="ln">  13</span>   return new Response(null, { status: 303, headers: { location: safeNext(form.get('next'), '/') } });</pre></figure>
+</details>
 <p>On each page request, <code>proxy.ts</code> runs first. It does nothing unless the address has <code>?preview=</code>.</p>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/proxy.ts#L9-L21">web/proxy.ts</a><span>lines 9–21</span></figcaption><pre><span class="ln">   9</span> export function proxy(request: NextRequest) {
 <span class="ln">  10</span>   const asked = request.nextUrl.searchParams.get('preview');
 <span class="ln">  11</span>   if (asked === null) return NextResponse.next();
@@ -78,8 +104,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  18</span>   return response;
 <span class="ln">  19</span> }
 <span class="ln">  20</span> 
-<span class="ln">  21</span> export const config = { matcher: ['/((?!_next/|api/|favicon).*)'] };</pre></figure></section>
+<span class="ln">  21</span> export const config = { matcher: ['/((?!_next/|api/|favicon).*)'] };</pre></figure>
+</details></section>
 <section id="s3"><h2>3. The layout asks for the menu</h2><p><code>app/layout.tsx</code> wraps every page. It makes a separate GraphQL call for the menu and your name.</p>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/layout.tsx#L12-L24">web/app/layout.tsx</a><span>lines 12–24</span></figcaption><pre><span class="ln">  12</span> export default async function RootLayout({ children }: { children: React.ReactNode }) {
 <span class="ln">  13</span>   const jar = await cookies();
 <span class="ln">  14</span>   const signedIn = Boolean(jar.get(COOKIE)?.value);
@@ -92,8 +120,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  21</span>       if (!(error instanceof GatewayError)) throw error;
 <span class="ln">  22</span>     }
 <span class="ln">  23</span>   }
-<span class="ln">  24</span>   return (</pre></figure></section>
+<span class="ln">  24</span>   return (</pre></figure>
+</details></section>
 <section id="s4"><h2>4. The catch-all route: [...path]/page.tsx</h2><p>There is no <code>vehicles/detail</code> folder in the web app. One catch-all route serves every screen, so a new screen needs no web release. <code>path</code> is <code>['vehicles','detail']</code> and <code>searchParams</code> is <code>{ id: 'v1' }</code>.</p>
+<details class="more"><summary>Show the code (3 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/app/%5B...path%5D/page.tsx#L14-L22">web/app/[...path]/page.tsx</a><span>lines 14–22</span></figcaption><pre><span class="ln">  14</span> const first = (v: string | string[] | undefined) =&gt; (Array.isArray(v) ? v[0] : v);
 <span class="ln">  15</span> 
 <span class="ln">  16</span> async function load(props: Props) {
@@ -114,8 +144,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  35</span>   } catch (error) {
 <span class="ln">  36</span>     return screenProblem(error, `/${(await props.params).path.join('/')}`);
 <span class="ln">  37</span>   }
-<span class="ln">  38</span> }</pre><p class="note">One call gets the whole page. Each error code from the server has its own message, in <code>web/src/ScreenProblem.tsx</code>.</p></figure></section>
+<span class="ln">  38</span> }</pre><p class="note">One call gets the whole page. Each error code from the server has its own message, in <code>web/src/ScreenProblem.tsx</code>.</p></figure>
+</details></section>
 <section id="s5"><h2>5. Calling /graphql</h2><p>The app tells the server what it is and which components it has, so the server never sends something it cannot draw.</p>
+<details class="more"><summary>Show the code (5 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/gateway.ts#L13-L15">web/src/gateway.ts</a><span>lines 13–15</span></figcaption><pre><span class="ln">  13</span> export const SCREEN = 'query Screen($id: ID!, $params: JSON, $ctx: ClientContext!) { screen(id: $id, params: $params, ctx: $ctx) { id version variant title params layout maxAgeSec info } }';
 <span class="ln">  14</span> export const NAV = 'query Nav($ctx: ClientContext!) { navigation(ctx: $ctx) { start items { label screen } } me { sub name tenant role permissions } }';
 <span class="ln">  15</span> export const ACTION = 'mutation Run($input: RunActionInput!, $ctx: ClientContext!) { runAction(input: $input, ctx: $ctx) { ok message fieldProblems { field message } navigate { screen params } refresh } }';</pre><p class="note">The query is the same for every screen. Only the variables change.</p></figure>
@@ -149,8 +181,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  57</span> export const fetchScreen = async (id: string, params: Record&lt;string, string&gt;) =&gt;
 <span class="ln">  58</span>   (await ask&lt;{ screen: ScreenAnswer &amp; { info: Record&lt;string, unknown&gt; } }&gt;(SCREEN, { id, params, ctx: await clientContext() })).screen;
 <span class="ln">  59</span> export const fetchNav = async () =&gt; ask&lt;{ navigation: { start: string; items: { label: string; screen: string }[] }; me: Me }&gt;(NAV, { ctx: await clientContext() });</pre></figure>
+</details>
 <p><code>GATEWAY_URL</code> is <code>http://gateway:5400/graphql</code> inside Docker.</p></section>
 <section id="s6"><h2>6. The gateway: the door</h2><p>Plain Node <code>http</code> server. It checks the size of the request, that the token is genuine, and the rate.</p>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/server.ts#L70-L105">graph/apps/gateway/src/server.ts</a><span>lines 70–105</span></figcaption><pre><span class="ln">  70</span> createServer(async (req, res) =&gt; {
 <span class="ln">  71</span>   router.decorate(req, res);
 <span class="ln">  72</span>   if (req.url === '/health') {
@@ -197,8 +231,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  41</span>     if (good.size &gt; 5000) good.clear();
 <span class="ln">  42</span>     return sub || undefined;
 <span class="ln">  43</span>   } catch {
-<span class="ln">  44</span>     return undefined;</pre></figure></section>
-<section id="s7"><h2>7. The gateway: tokens per team, then the router</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/router.ts#L69-L84">graph/apps/gateway/src/router.ts</a><span>lines 69–84</span></figcaption><pre><span class="ln">  69</span> <span class="c">    // A query sent by its hash is looked up (or asked for) first; from here on it is handled like any other.</span>
+<span class="ln">  44</span>     return undefined;</pre></figure>
+</details></section>
+<section id="s7"><h2>7. The gateway: tokens per team, then the router</h2><p>The gateway makes a separate pass for each team, so a pass sent to one team is no use at another. Then it hands the query to the router.</p><details class="more"><summary>Show the code (3 pieces)</summary>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/router.ts#L69-L84">graph/apps/gateway/src/router.ts</a><span>lines 69–84</span></figcaption><pre><span class="ln">  69</span> <span class="c">    // A query sent by its hash is looked up (or asked for) first; from here on it is handled like any other.</span>
 <span class="ln">  70</span>     const persisted: Resolved = resolvePersisted(params, persistedQueries);
 <span class="ln">  71</span>     if (persisted.kind === 'reply') return send(res, persisted.status, persisted.body);
 <span class="ln">  72</span>     if (persisted.kind === 'query') params.query = persisted.query;
@@ -266,8 +302,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  32</span>     }
 <span class="ln">  33</span>   };
 <span class="ln">  34</span> }
-<span class="ln">  35</span> export type Narrow = ReturnType&lt;typeof createNarrow&gt;;</pre></figure></section>
+<span class="ln">  35</span> export type Narrow = ReturnType&lt;typeof createNarrow&gt;;</pre></figure>
+</details></section>
 <section id="s8"><h2>8. Apollo Router: which subgraph has "screen"?</h2><p>The router is Apollo's own server, with no code of ours except this configuration and script. It reads the joined schema, sees that <code>Query.screen</code> belongs to <code>PLATFORM</code>, and calls the screen service.</p>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/router/router.yaml#L12-L27">graph/apps/router/router.yaml</a><span>lines 12–27</span></figcaption><pre><span class="ln">  12</span> headers:
 <span class="ln">  13</span>   all:
 <span class="ln">  14</span>     request:
@@ -296,8 +334,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  12</span>             throw #{ status: 200, body: #{ errors: [ #{ message: "A service is not available right now. Try again in a moment.", extensions: #{ code: "UNAVAILABLE", service: subgraph } } ] } };
 <span class="ln">  13</span>         }
 <span class="ln">  14</span>     });
-<span class="ln">  15</span> }</pre></figure></section>
+<span class="ln">  15</span> }</pre></figure>
+</details></section>
 <section id="s9"><h2>9. The screen service receives the query</h2><p>Every Node subgraph starts through the same kit, which checks the token before any resolver runs.</p>
+<details class="more"><summary>Show the code (3 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/subgraph-kit/src/index.ts#L129-L140">platform-sdk/packages/subgraph-kit/src/index.ts</a><span>lines 129–140</span></figcaption><pre><span class="ln"> 129</span>       context: async ({ req }) =&gt; {
 <span class="ln"> 130</span>         const header = req.header('authorization') ?? '';
 <span class="ln"> 131</span>         const token = header.startsWith('Bearer ') ? header.slice(7) : '';
@@ -321,8 +361,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  59</span>         try {
 <span class="ln">  60</span>           const built = await buildScreen(deps, args.id, args.params, who(ctx), args.ctx);
 <span class="ln">  61</span>           ctx.log.info({ screen: args.id, version: built.version, ms: (built.info as { ms: number }).ms }, 'screen built');
-<span class="ln">  62</span>           return built;</pre><p class="note">The resolver hands over to <code>buildScreen</code>.</p></figure></section>
-<section id="s10"><h2>10. Choosing the screen and the version</h2><p><code>buildScreen</code> checks the app profile, then tries <code>vehicles.detail~manager</code> before <code>vehicles.detail</code>. Dana's role is <code>manager</code>, so she gets the manager file.</p>
+<span class="ln">  62</span>           return built;</pre><p class="note">The resolver hands over to <code>buildScreen</code>.</p></figure>
+</details></section>
+<section id="s10"><h2>10. Choosing the screen and the version</h2><p><code>buildScreen</code> checks the app profile, then tries <code>vehicles.detail~manager</code> before <code>vehicles.detail</code>. Dana's role is <code>manager</code>, so she gets the manager file.</p><figure class="dg" id="d-choose"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 226" role="img" aria-label="The screen service asks in turn: is the module on, may the person open it, is there a page for their role, is a new version rolling out to them. Otherwise the live version is used."><defs><marker id="ah-choose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><g class="bx"><rect x="0" y="24" width="170" height="84" rx="8" class="acc"/><text x="12" y="49" class="h">1. Module on?</text><text x="12" y="70">in this app,</text><text x="12" y="90">for this business</text></g><path class="ln " d="M170 66H196" marker-end="url(#ah-choose)"/><path class="ln " d="M85 108V156" marker-end="url(#ah-choose)"/><g class="bx"><rect x="200" y="24" width="170" height="84" rx="8" class="acc"/><text x="212" y="49" class="h">2. Allowed?</text><text x="212" y="70">the person has</text><text x="212" y="90">the permission</text></g><path class="ln " d="M370 66H396" marker-end="url(#ah-choose)"/><path class="ln " d="M285 108V156" marker-end="url(#ah-choose)"/><g class="bx"><rect x="400" y="24" width="170" height="84" rx="8" class="acc"/><text x="412" y="49" class="h">3. Role page?</text><text x="412" y="70">one made for</text><text x="412" y="90">their role</text></g><path class="ln " d="M570 66H596" marker-end="url(#ah-choose)"/><path class="ln " d="M485 108V156" marker-end="url(#ah-choose)"/><g class="bx"><rect x="600" y="24" width="170" height="84" rx="8" class="acc"/><text x="612" y="49" class="h">4. Rolling out?</text><text x="612" y="70">a new version, and</text><text x="612" y="90">they are in the share</text></g><path class="ln " d="M770 66H796" marker-end="url(#ah-choose)"/><path class="ln " d="M685 108V156" marker-end="url(#ah-choose)"/><g class="bx"><rect x="800" y="24" width="160" height="84" rx="8" class="yes"/><text x="812" y="49" class="h">Live version</text><text x="812" y="70">what everyone</text><text x="812" y="90">else sees</text></g><text x="94" y="138" class="m">no</text><text x="294" y="138" class="m">no</text><text x="494" y="138" class="m">yes</text><text x="694" y="138" class="m">yes</text><g class="bx"><rect x="0" y="160" width="170" height="58" rx="8" class="no"/><text x="12" y="185" class="h">Not found</text><text x="12" y="206">no such page</text></g><g class="bx"><rect x="200" y="160" width="170" height="58" rx="8" class="no"/><text x="212" y="185" class="h">Refused</text><text x="212" y="206">can’t open this</text></g><g class="bx"><rect x="400" y="160" width="170" height="58" rx="8" class="yes"/><text x="412" y="185" class="h">Use that page</text><text x="412" y="206">then go on to 4</text></g><g class="bx"><rect x="600" y="160" width="170" height="58" rx="8" class="yes"/><text x="612" y="185" class="h">New version</text><text x="612" y="206">shown to them</text></g></svg></div><figcaption>For Dana, a manager, step 3 says yes: there is a manager version of the vehicle page.</figcaption></figure>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L225-L261">screens/apps/screen-service/src/build.ts</a><span>lines 225–261</span></figcaption><pre><span class="ln"> 225</span> export async function buildScreen(deps: Deps, id: string, rawParams: Record&lt;string, unknown&gt; | null | undefined, who: Who, client: ClientCtx): Promise&lt;BuiltScreen&gt; {
 <span class="ln"> 226</span>   const isOn = deps.flags.forRequest(who.principal);
 <span class="ln"> 227</span>   const profile = await profileFor(deps.registry, client.app);
@@ -381,8 +423,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  45</span>   if (can(live)) return { version: live, viaRollout: false };
 <span class="ln">  46</span>   const older = (await registry.versions(key)).find((v) =&gt; v.version &lt; live.version &amp;&amp; v.status === 'published' &amp;&amp; can(v));
 <span class="ln">  47</span>   return older ? { version: older, viaRollout: false } : 'update_required';
-<span class="ln">  48</span> }</pre><p class="note">Live version, or a rollout share of it, and never one the app is too old to draw.</p></figure></section>
+<span class="ln">  48</span> }</pre><p class="note">Live version, or a rollout share of it, and never one the app is too old to draw.</p></figure>
+</details></section>
 <section id="s11"><h2>11. Where the screen is stored</h2><p>The screen service does <b>not</b> read your JSON file from disk. It reads the published copy from DynamoDB, on every request, so a publish is live at once.</p>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/registry.ts#L106-L118">platform-sdk/packages/registry/src/registry.ts</a><span>lines 106–118</span></figcaption><pre><span class="ln"> 106</span>   async meta(key: string): Promise&lt;ScreenMeta | undefined&gt; {
 <span class="ln"> 107</span>     const item = await this.backend.get(this.pk(key), 'META');
 <span class="ln"> 108</span>     return item as unknown as ScreenMeta | undefined;
@@ -399,8 +443,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/backend.ts#L94-L144">platform-sdk/packages/registry/src/backend.ts</a><span>lines 94–94, 143–144</span></figcaption><pre><span class="ln">  94</span> export class DynamoBackend implements Backend {
 <span class="c">     …</span>
 <span class="ln"> 143</span>     const out = await this.doc.send(new GetCommand({ TableName: this.options.table, Key: { pk, sk }, ConsistentRead: true }));
-<span class="ln"> 144</span>     return out.Item as Item | undefined;</pre></figure></section>
+<span class="ln"> 144</span>     return out.Item as Item | undefined;</pre></figure>
+</details></section>
 <section id="s12"><h2>12. What was published: the screen file</h2><p>The record holds this file as it was released. Its <code>query</code> says what data to fetch, and its <code>layout</code> says where each value goes.</p>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/screens/vehicles/vehicles.detail~manager.json#L2-L13">domain-vehicles/screens/vehicles/vehicles.detail~manager.json</a><span>lines 2–13</span></figcaption><pre><span class="ln">   2</span>   "id": "vehicles.detail",
 <span class="ln">   3</span>   "title": "Vehicle",
 <span class="ln">   4</span>   "permission": "vehicles:read",
@@ -441,8 +487,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  55</span>           }
 <span class="ln">  56</span>         }
 <span class="ln">  57</span>       },
-<span class="ln">  58</span>       "facts": {</pre><p class="note">A <code>{ "$state": "/vehicle/name" }</code> is a pointer into the query’s answer.</p></figure></section>
-<section id="s13"><h2>13. Running the screen’s own query</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L147-L162">screens/apps/screen-service/src/build.ts</a><span>lines 147–162</span></figcaption><pre><span class="ln"> 147</span> export async function fillScreen(deps: Deps, record: Pick&lt;ScreenVersion, 'file' | 'version' | 'hash' | 'minRenderer'&gt;, who: Who, client: ClientCtx, rawParams: Record&lt;string, unknown&gt; | null | undefined, isOn: (flag: string) =&gt; Promise&lt;boolean&gt;, extraInfo: Record&lt;string, unknown&gt; = {}): Promise&lt;BuiltScreen&gt; {
+<span class="ln">  58</span>       "facts": {</pre><p class="note">A <code>{ "$state": "/vehicle/name" }</code> is a pointer into the query’s answer.</p></figure>
+</details></section>
+<section id="s13"><h2>13. Running the screen’s own query</h2><p>The page file says what data it needs. The screen service sends that query through the same gateway, as the same person.</p><details class="more"><summary>Show the code (2 pieces)</summary>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L147-L162">screens/apps/screen-service/src/build.ts</a><span>lines 147–162</span></figcaption><pre><span class="ln"> 147</span> export async function fillScreen(deps: Deps, record: Pick&lt;ScreenVersion, 'file' | 'version' | 'hash' | 'minRenderer'&gt;, who: Who, client: ClientCtx, rawParams: Record&lt;string, unknown&gt; | null | undefined, isOn: (flag: string) =&gt; Promise&lt;boolean&gt;, extraInfo: Record&lt;string, unknown&gt; = {}): Promise&lt;BuiltScreen&gt; {
 <span class="ln"> 148</span>   const started = Date.now();
 <span class="ln"> 149</span>   const file = record.file;
 <span class="ln"> 150</span>   const world = await worldOf(deps.registry);
@@ -467,7 +515,9 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  83</span>       method: 'POST',
 <span class="ln">  84</span>       headers: { 'content-type': 'application/json', authorization: `Bearer ${ctx.token}`, 'x-garage-inner': 'screen-service', ...(span &amp;&amp; { traceparent: span.traceparent }), ...extraHeaders },
 <span class="ln">  85</span>       body: JSON.stringify({ query, variables }),</pre><p class="note">Same gateway, same rules, Dana’s own token. The <code>x-garage-inner</code> header stops a screen’s query from loading screens.</p></figure>
+</details>
 <p>This time the router needs two teams. It asks vehicles first, then hands the vehicle's <code>make</code>, <code>model</code> and <code>year</code> to upkeep. This is the real trace of the request, from Jaeger:</p>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><b>http://127.0.0.1:16686, trace of this request (security spans left out)</b></figcaption><pre>gateway: POST /graphql
   router: query Screen
       router: execution
@@ -493,8 +543,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
                                           upkeep-graph: POST /graphql
                                   router: subgraph
                                             upkeep-graph: POST /recalls/by-car
-                                            upkeep-graph: GET /requests/by-vehicle</pre></figure></section>
-<section id="s14"><h2>14. Vehicles: the Spring Boot subgraph</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/src/main/java/dev/garage/vehicles/SecurityConfig.java#L32-L48">domain-vehicles/src/main/java/dev/garage/vehicles/SecurityConfig.java</a><span>lines 32–48</span></figcaption><pre><span class="ln">  32</span>   SecurityFilterChain filters(HttpSecurity http) throws Exception {
+                                            upkeep-graph: GET /requests/by-vehicle</pre></figure>
+</details></section>
+<section id="s14"><h2>14. Vehicles: the Spring Boot subgraph</h2><p>Vehicles is a Java service that answers GraphQL itself. It checks the pass, finds the vehicle within this person’s business, and leaves out what the person may not see.</p><details class="more"><summary>Show the code (7 pieces)</summary>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/src/main/java/dev/garage/vehicles/SecurityConfig.java#L32-L48">domain-vehicles/src/main/java/dev/garage/vehicles/SecurityConfig.java</a><span>lines 32–48</span></figcaption><pre><span class="ln">  32</span>   SecurityFilterChain filters(HttpSecurity http) throws Exception {
 <span class="ln">  33</span>     return http
 <span class="ln">  34</span>         .csrf(AbstractHttpConfigurer::disable)
 <span class="ln">  35</span>         .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -572,8 +624,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  70</span>     return value;
 <span class="ln">  71</span>   }
 <span class="ln">  72</span> 
-<span class="ln">  73</span>   private Optional&lt;Decoded&gt; fromNhtsa(String vin) {</pre><p class="note"><code>specs</code> comes from the public NHTSA decoder, cached for a day, with a recorded answer if it cannot be reached.</p></figure></section>
+<span class="ln">  73</span>   private Optional&lt;Decoded&gt; fromNhtsa(String vin) {</pre><p class="note"><code>specs</code> comes from the public NHTSA decoder, cached for a day, with a recorded answer if it cannot be reached.</p></figure>
+</details></section>
 <section id="s15"><h2>15. Upkeep: adding fields to another team’s type</h2><p><code>recalls</code> and <code>serviceRequests</code> are fields upkeep adds to <code>Vehicle</code>. Vehicles has no code for them.</p>
+<details class="more"><summary>Show the code (6 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-upkeep/graph/schema.graphql#L40-L47">domain-upkeep/graph/schema.graphql</a><span>lines 40–47</span></figcaption><pre><span class="ln">  40</span> "Another team's type: we add what we know about a vehicle."
 <span class="ln">  41</span> type Vehicle @key(fields: "id") {
 <span class="ln">  42</span>   id: ID!
@@ -636,8 +690,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln"> 120</span>   const vehicles = ids.split(',').filter(Boolean);
 <span class="ln"> 121</span>   if (vehicles.length &gt; MANY) return void res.status(400).json({ message: `Ask for at most ${MANY} vehicles.` });
 <span class="ln"> 122</span>   res.json({ vehicles: await Promise.all(vehicles.map(async (vehicleId) =&gt; ({ vehicleId, rows: (await listRequests(tenant(req), { status: '', vehicleId, requestedBy: whose(req), first: pageSize(first), after: 0 })).rows }))) });
-<span class="ln"> 123</span> }));</pre><p class="note">The database has an index by vehicle, so only those vehicles’ requests are read.</p></figure></section>
-<section id="s16"><h2>16. Putting values into the layout</h2><p>The data goes back to the screen service. It writes each value into the layout and formats it for the person's locale. The app receives no raw data.</p>
+<span class="ln"> 123</span> }));</pre><p class="note">The database has an index by vehicle, so only those vehicles’ requests are read.</p></figure>
+</details></section>
+<section id="s16"><h2>16. Putting values into the layout</h2><p>The data goes back to the screen service. It writes each value into the layout and formats it for the person's locale. The app receives no raw data.</p><figure class="dg" id="d-fill"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 226" role="img" aria-label="The page file and the data are joined by the screen service into a finished page, which the app draws with its own components."><defs><marker id="ah-fill" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><g class="bx"><rect x="0" y="8" width="250" height="92" rx="8" class="platform"/><text x="12" y="33" class="h">Page file</text><text x="12" y="54">Stat, label “Odometer”,</text><text x="12" y="74">value: from /vehicle/odometer</text></g><g class="bx"><rect x="0" y="124" width="250" height="92" rx="8" class="vehicles"/><text x="12" y="149" class="h">Data from the graph</text><text x="12" y="170">odometer: 98210</text><text x="12" y="190">a plain number</text></g><path class="ln " d="M250 54C300 54 290 104 326 104" marker-end="url(#ah-fill)"/><path class="ln " d="M250 170C300 170 290 124 326 124" marker-end="url(#ah-fill)"/><g class="bx"><rect x="330" y="68" width="180" height="92" rx="8" class="acc"/><text x="342" y="93" class="h">Screen service</text><text x="342" y="114">puts values in,</text><text x="342" y="134">formats them</text></g><path class="ln " d="M510 114H556" marker-end="url(#ah-fill)"/><g class="bx"><rect x="560" y="68" width="180" height="92" rx="8" class="plain"/><text x="572" y="93" class="h">Finished page</text><text x="572" y="114">Odometer</text><text x="572" y="134">“98,210 mi”</text></g><path class="ln " d="M740 114H786" marker-end="url(#ah-fill)"/><g class="bx"><rect x="790" y="68" width="170" height="92" rx="8" class="yes"/><text x="802" y="93" class="h">The app draws it</text><text x="802" y="114">with its own</text><text x="802" y="134">components</text></g></svg></div><figcaption>The app receives finished text, not raw data. The same answer works for the website and the phone.</figcaption></figure>
+<details class="more"><summary>Show the code (3 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L180-L198">screens/apps/screen-service/src/build.ts</a><span>lines 180–198</span></figcaption><pre><span class="ln"> 180</span>   const { sub, name, tenant, role, permissions } = who.principal;
 <span class="ln"> 181</span>   const finished = finishLayout(layout, { data, params, me: { sub, name, tenant, role, permissions }, problems, locale: client.locale ?? 'en-US', timeZone: client.timeZone ?? 'UTC' });
 <span class="ln"> 182</span> <span class="c">  // Showing the page without an essential part could mislead someone, so it is not shown at all.</span>
@@ -679,7 +735,9 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  75</span>     if (typeof value === 'object' &amp;&amp; value !== null) return Object.fromEntries(Object.entries(value).map(([k, v]) =&gt; [k, fill(v)]));
 <span class="ln">  76</span>     return value;
 <span class="ln">  77</span>   };</pre></figure>
+</details>
 <p>The real answer, cut down to a few elements. <code>"98,210 mi"</code> was a number when it left the database.</p>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><b>what the gateway returns (shortened)</b></figcaption><pre>{
   "id": "vehicles.detail",
   "version": 1,
@@ -724,7 +782,9 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
     }
   }
 }</pre></figure>
+</details>
 <p>On the way out, the gateway rewrites any error so an app never sees which internal service failed.</p>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/graph/apps/gateway/src/errors.ts#L110-L128">graph/apps/gateway/src/errors.ts</a><span>lines 110–128</span></figcaption><pre><span class="ln"> 110</span> export function adapt(answer: Answer, ownership: Ownership | undefined, document: DocumentNode | undefined, operationName: string | undefined): Answer {
 <span class="ln"> 111</span>   const out: Answer = { ...answer };
 <span class="ln"> 112</span> <span class="c">  // The router's own notes about the answer are of no use to an app.</span>
@@ -743,8 +803,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln"> 125</span>     return paths.length &gt; 0 ? paths.map((path) =&gt; ({ ...plain, path })) : [{ ...plain, path: error.path ?? [] }];
 <span class="ln"> 126</span>   });
 <span class="ln"> 127</span>   return out;
-<span class="ln"> 128</span> }</pre></figure></section>
+<span class="ln"> 128</span> }</pre></figure>
+</details></section>
 <section id="s17"><h2>17. Back in Next.js: drawing it</h2><p><code>page.tsx</code> (step 4) passes the answer to a client component. It is rendered on the server first, then hydrated in the browser.</p>
+<details class="more"><summary>Show the code (7 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/ScreenClient.tsx#L11-L12">web/src/ScreenClient.tsx</a><span>lines 11–12</span></figcaption><pre><span class="ln">  11</span> <span class="c">// Every team component this app contains is added before any screen is drawn.</span>
 <span class="ln">  12</span> registerDomains();</pre></figure>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/ScreenClient.tsx#L85-L113">web/src/ScreenClient.tsx</a><span>lines 85–113</span></figcaption><pre><span class="ln">  85</span>   const app: AppActions = {
@@ -834,8 +896,10 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  13</span>       &lt;p className="mt-1 inline-block rounded-sm border-2 border-ink bg-blush px-md py-1 font-mono text-lg tracking-widest" aria-label={`VIN ${vin.split('').join(' ')}`}&gt;{vin}&lt;/p&gt;
 <span class="ln">  14</span>     &lt;/figure&gt;
 <span class="ln">  15</span>   );
-<span class="ln">  16</span> }</pre><p class="note">A team component, owned by the vehicles team, living in the web app.</p></figure></section>
+<span class="ln">  16</span> }</pre><p class="note">A team component, owned by the vehicles team, living in the web app.</p></figure>
+</details></section>
 <section id="s18"><h2>18. After the page is open</h2><p>Filters, forms and buttons call from the browser. The browser only talks to its own site; <code>/api/graphql</code> adds the token.</p>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/web/src/ScreenClient.tsx#L49-L60">web/src/ScreenClient.tsx</a><span>lines 49–60</span></figcaption><pre><span class="ln">  49</span>   const call = useCallback(async &lt;T,&gt;(query: string, variables: Record&lt;string, unknown&gt;, key?: string): Promise&lt;T | undefined&gt; =&gt; {
 <span class="ln">  50</span>     try {
 <span class="ln">  51</span> <span class="c">      // The query goes by its hash; the text follows only when the gateway has not seen it yet.</span>
@@ -858,7 +922,9 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  14</span>   const started = Date.now();
 <span class="ln">  15</span>   try {
 <span class="ln">  16</span>     const answer = await fetch(process.env.GATEWAY_URL ?? 'http://127.0.0.1:5400/graphql', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${token}`, ...(request.headers.get('idempotency-key') &amp;&amp; { 'idempotency-key': request.headers.get('idempotency-key')! }) }, body: text, signal: AbortSignal.timeout(12_000) });</pre></figure>
+</details>
 <p>A button runs a named action from the published screen, never a mutation the app chooses.</p>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/actions.ts#L25-L39">screens/apps/screen-service/src/actions.ts</a><span>lines 25–39</span></figcaption><pre><span class="ln">  25</span> export async function runAction(deps: Deps, input: RunActionInput, who: Who, client: ClientCtx) {
 <span class="ln">  26</span> <span class="c">  // The layout a person sees is chosen by their role, as `screen` does. A variant of another role is not theirs to run.</span>
 <span class="ln">  27</span>   if (input.screen.includes('~') || (input.variant &amp;&amp; input.variant !== who.principal.role)) throw fail('That page is out of date. Load it again.', 'NOT_FOUND');
@@ -873,7 +939,8 @@ footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;colo
 <span class="ln">  36</span>   const action = record.file.actions?.[input.action];
 <span class="ln">  37</span>   if (!action) throw fail(`There is no action "${input.action}" on this page.`, 'NOT_FOUND');
 <span class="ln">  38</span>   const needs = action.permission ?? record.file.permission;
-<span class="ln">  39</span>   if (needs &amp;&amp; !who.principal.permissions.includes(needs)) return refused("You can't do that.");</pre></figure></section>
+<span class="ln">  39</span>   if (needs &amp;&amp; !who.principal.permissions.includes(needs)) return refused("You can't do that.");</pre></figure>
+</details></section>
 <section id="s19"><h2>19. Watch it yourself</h2><figure class="code"><figcaption><b>in garage/stack</b></figcaption><pre>node scripts/stack.mjs up --debug
 node scripts/stack.mjs logs -f web       # the screen query and its answer
 node scripts/stack.mjs logs -f screens   # the screen's own data query</pre></figure>

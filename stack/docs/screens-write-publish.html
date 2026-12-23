@@ -38,20 +38,46 @@ th,td{text-align:left;vertical-align:top;padding:8px 14px 8px 0;border-bottom:1p
 .toc{columns:2;column-gap:32px;padding-left:22px}
 .toc li{break-inside:avoid}
 footer{margin-top:48px;border-top:1px solid var(--line);padding:18px 0 40px;color:var(--mute);font-size:14px}
-@media(max-width:700px){.toc{columns:1}}</style>
+@media(max-width:700px){.toc{columns:1}}
+.dg{margin:18px 0 22px}
+.dg .sc{overflow-x:auto}
+.dg svg{display:block;width:100%;min-width:760px;height:auto;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.dg figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+.dg rect{fill:var(--panel);stroke:light-dark(#8a92a3,#6f7690);stroke-width:1.5}
+.dg text{fill:var(--ink);font-size:14px}
+.dg .h{font-size:16px;font-weight:650}
+.dg .m{fill:var(--mute)}
+.dg .st{fill:var(--acc);font-weight:650}
+.dg .ln{fill:none;stroke:light-dark(#5b6270,#a3a8ba);stroke-width:2}
+.dg .da{stroke-dasharray:6 5}
+.dg .hd{fill:light-dark(#5b6270,#a3a8ba)}
+.dg .frame{fill:none;stroke-dasharray:6 5}
+.dg .acc{fill:var(--accbg);stroke:var(--acc)}
+.dg .plain{fill:var(--bg)}
+.dg .no{fill:light-dark(#fdecea,#3a1a1c);stroke:light-dark(#b3261e,#f2a19b)}
+.dg .yes{fill:light-dark(#e7f5ec,#15301f);stroke:light-dark(#2f7d4f,#5fc08a)}
+.dg .platform{fill:light-dark(#eceef2,#262a3b);stroke:light-dark(#5b6270,#a3a8ba)}
+.dg .vehicles{fill:light-dark(#e3edff,#14284d);stroke:light-dark(#1d5fd8,#7fb0ff)}
+.dg .upkeep{fill:light-dark(#fdeadd,#40230f);stroke:light-dark(#b4532a,#f0a274)}
+.dg .parts{fill:light-dark(#e2f4e8,#133021);stroke:light-dark(#2f7d4f,#6fcf97)}
+.dg .fuel{fill:light-dark(#f1e6fb,#2f1a45);stroke:light-dark(#7a3fb5,#c79af0)}
+.shot{margin:18px 0 22px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.shot figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+details.more{margin:12px 0 18px;border:1px solid var(--line);border-radius:8px}
+details.more>summary{cursor:pointer;padding:10px 14px;font-weight:600;color:var(--acc)}
+details.more>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+details.more[open]>summary{border-bottom:1px solid var(--line)}
+details.more>.code{margin:12px}
+</style>
 </head>
 <body>
 <header><div class="wrap"><nav aria-label="Documents"><a href="how-it-works.html">How it works</a><a href="trace-a-request.html">Trace a request</a><a href="screens-write-publish.html" aria-current="page">Write and publish a screen</a><a href="supergraph.html">The supergraph</a><a href="app-profiles.html">Profiles and nav links</a></nav><h1>Write and publish a screen</h1><p class="lede">How a screen is written, published and picked up, and how to add one by hand.</p></div></header>
 <main class="wrap">
 <h3>On this page</h3><ol class="toc"><li><a href="#s1">The whole life of a screen</a></li><li><a href="#s2">What is in a screen file</a></li><li><a href="#s3">Add a screen by hand</a></li><li><a href="#s4">The check on your machine</a></li><li><a href="#s5">Publishing</a></li><li><a href="#s6">Versions and storage</a></li><li><a href="#s7">How it is picked up</a></li><li><a href="#s8">How the running stack publishes on start-up</a></li><li><a href="#s9">Other ways a change gets there</a></li><li><a href="#s10">When it does not show</a></li></ol>
-<section id="s1"><h2>1. The whole life of a screen</h2><div class="flow">screen file (.json) in the team's folder
-  → garage check      shape, components, props (no platform needed)
-  → garage publish    POST /registry/releases to the screen service
-  → registry.release  checks against the live graph, hashes, numbers a version
-  → DynamoDB          SCREEN#vehicles.odometers : META, V#000001, AUDIT#…
-  → next request      pickVersion reads it; nothing is restarted or rebuilt</div>
+<section id="s1"><h2>1. The whole life of a screen</h2><figure class="dg" id="d-life"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 254" role="img" aria-label="A page file is checked and published, or edited in the Studio. The screen service checks it against the live graph and stores a new version, which the next request shows."><defs><marker id="ah-life" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><g class="bx"><rect x="0" y="24" width="170" height="84" rx="8" class="vehicles"/><text x="12" y="49" class="h">Page file</text><text x="12" y="70">JSON in the</text><text x="12" y="90">team’s folder</text></g><path class="ln " d="M170 66H206" marker-end="url(#ah-life)"/><g class="bx"><rect x="210" y="24" width="160" height="84" rx="8"/><text x="222" y="49" class="h">garage check</text><text x="222" y="70">shape and</text><text x="222" y="90">components</text></g><path class="ln " d="M370 66H406" marker-end="url(#ah-life)"/><g class="bx"><rect x="410" y="24" width="160" height="84" rx="8"/><text x="422" y="49" class="h">garage publish</text><text x="422" y="70">sends it to the</text><text x="422" y="90">platform</text></g><g class="bx"><rect x="410" y="160" width="160" height="84" rx="8"/><text x="422" y="185" class="h">Studio</text><text x="422" y="206">or edit it in</text><text x="422" y="226">the browser</text></g><path class="ln " d="M570 66C598 66 590 118 616 118" marker-end="url(#ah-life)"/><path class="ln " d="M570 202C598 202 590 142 616 142" marker-end="url(#ah-life)"/><g class="bx"><rect x="620" y="84" width="160" height="92" rx="8" class="acc"/><text x="632" y="109" class="h">Screen service</text><text x="632" y="130">checks it against</text><text x="632" y="150">the live graph</text></g><path class="ln " d="M700 176V206H786" marker-end="url(#ah-life)"/><g class="bx"><rect x="790" y="176" width="170" height="68" rx="8" class="plain"/><text x="802" y="201" class="h">Database</text><text x="802" y="222">a new version</text></g><path class="ln " d="M875 176V112" marker-end="url(#ah-life)"/><g class="bx"><rect x="790" y="24" width="170" height="84" rx="8" class="yes"/><text x="802" y="49" class="h">Next request</text><text x="802" y="70">shows it, with</text><text x="802" y="90">no app release</text></g></svg></div><figcaption>Publishing copies the file into the screen service. From then on, that copy is what people see.</figcaption></figure>
 <div class="key"><p>The file in the repo is the source. The copy in DynamoDB is what people see. Publishing moves one to the other.</p></div></section>
-<section id="s2"><h2>2. What is in a screen file</h2><div class="tw"><table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>module.name</code>. The web address is <code>/module/name</code></td></tr><tr><td><code>title</code></td><td>The page title</td></tr><tr><td><code>permission</code></td><td>Who may open it</td></tr><tr><td><code>params</code></td><td>What the address may carry, such as <code>?id=v1</code></td></tr><tr><td><code>query</code></td><td>One GraphQL query for the whole page</td></tr><tr><td><code>actions</code></td><td>Named mutations that buttons and forms run</td></tr><tr><td><code>layout.root</code></td><td>The first element to draw</td></tr><tr><td><code>layout.elements</code></td><td>A flat map: id → <code>type</code>, <code>props</code>, <code>children</code></td></tr><tr><td><code>{"$state": "/…"}</code></td><td>A value taken from the query’s answer, params or <code>me</code></td></tr></tbody></table></div>
+<section id="s2"><h2>2. What is in a screen file</h2><figure class="dg" id="d-parts5"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 296" role="img" aria-label="The parts of a page file and what each becomes: address, who may open it, the data, the look and the buttons."><defs><marker id="ah-parts5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><text x="0" y="18" class="st">In the page file</text><text x="420" y="18" class="st">What it becomes</text><g class="bx"><rect x="0" y="32" width="340" height="40" rx="8" class="platform"/><text x="12" y="58" class="h">id</text><text x="130" y="57">vehicles.odometers</text></g><path class="ln " d="M340 52H416" marker-end="url(#ah-parts5)"/><g class="bx"><rect x="420" y="32" width="540" height="40" rx="8" class="plain"/><text x="434" y="57">The address: /vehicles/odometers</text></g><g class="bx"><rect x="0" y="84" width="340" height="40" rx="8" class="platform"/><text x="12" y="110" class="h">permission</text><text x="130" y="109">vehicles:read</text></g><path class="ln " d="M340 104H416" marker-end="url(#ah-parts5)"/><g class="bx"><rect x="420" y="84" width="540" height="40" rx="8" class="plain"/><text x="434" y="109">Who may open it</text></g><g class="bx"><rect x="0" y="136" width="340" height="40" rx="8" class="platform"/><text x="12" y="162" class="h">query</text><text x="130" y="161">one GraphQL query</text></g><path class="ln " d="M340 156H416" marker-end="url(#ah-parts5)"/><g class="bx"><rect x="420" y="136" width="540" height="40" rx="8" class="plain"/><text x="434" y="161">The data, from any team’s part of the graph</text></g><g class="bx"><rect x="0" y="188" width="340" height="40" rx="8" class="platform"/><text x="12" y="214" class="h">layout</text><text x="130" y="213">components in a tree</text></g><path class="ln " d="M340 208H416" marker-end="url(#ah-parts5)"/><g class="bx"><rect x="420" y="188" width="540" height="40" rx="8" class="plain"/><text x="434" y="213">What people see, on web and phone</text></g><g class="bx"><rect x="0" y="240" width="340" height="40" rx="8" class="platform"/><text x="12" y="266" class="h">actions</text><text x="130" y="265">named changes</text></g><path class="ln " d="M340 260H416" marker-end="url(#ah-parts5)"/><g class="bx"><rect x="420" y="240" width="540" height="40" rx="8" class="plain"/><text x="434" y="265">What buttons and forms may do</text></g></svg></div><figcaption>One file holds the whole page.</figcaption></figure><div class="tw"><table><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td><code>module.name</code>. The web address is <code>/module/name</code></td></tr><tr><td><code>title</code></td><td>The page title</td></tr><tr><td><code>permission</code></td><td>Who may open it</td></tr><tr><td><code>params</code></td><td>What the address may carry, such as <code>?id=v1</code></td></tr><tr><td><code>query</code></td><td>One GraphQL query for the whole page</td></tr><tr><td><code>actions</code></td><td>Named mutations that buttons and forms run</td></tr><tr><td><code>layout.root</code></td><td>The first element to draw</td></tr><tr><td><code>layout.elements</code></td><td>A flat map: id → <code>type</code>, <code>props</code>, <code>children</code></td></tr><tr><td><code>{"$state": "/…"}</code></td><td>A value taken from the query’s answer, params or <code>me</code></td></tr></tbody></table></div>
 <p>Extra keys on an element: <code>requires</code> (a permission), <code>flag</code>, <code>visible</code>, <code>essential</code>. The components and their props are in <code>platform-sdk/contracts/</code>.</p></section>
 <section id="s3"><h2>3. Add a screen by hand</h2><p>These steps were run exactly as written before this page was made. The new page is <code>/vehicles/odometers</code>.</p>
 <h3>Step 1: once, install the team's tooling</h3>
@@ -101,7 +127,8 @@ npm run publish:local</pre></figure>
 <p>Go to <code>http://127.0.0.1:5200/vehicles/odometers</code>. A manager sees the business's vehicles; a driver sees only their own, because the vehicles subgraph decides that, not the screen.</p>
 <p>Change the file and publish again, and the version becomes 2. Or run <code>node scripts/stack.mjs dev domain-vehicles</code> and it publishes on each save.</p>
 <p>A generator writes the starting file for you: <code>npm run page:new -- vehicles.odometers --kind list --field vehicles --columns name,odometer --permission vehicles:read --nav Odometers</code>.</p></section>
-<section id="s4"><h2>4. The check on your machine</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/package.json#L8-L10">domain-vehicles/package.json</a><span>lines 8–10</span></figcaption><pre><span class="ln">   8</span>     "check": "garage lint &amp;&amp; garage check",
+<section id="s4"><h2>4. The check on your machine</h2><p><code>npm run check</code> reads your files and checks their shape, components and props. It does not need the platform to be running.</p><details class="more"><summary>Show the code (4 pieces)</summary>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/package.json#L8-L10">domain-vehicles/package.json</a><span>lines 8–10</span></figcaption><pre><span class="ln">   8</span>     "check": "garage lint &amp;&amp; garage check",
 <span class="ln">   9</span>     "check:remote": "garage check --remote",
 <span class="ln">  10</span>     "publish:local": "garage publish",</pre></figure>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/garage.config.json#L2-L13">domain-vehicles/garage.config.json</a><span>lines 2–13</span></figcaption><pre><span class="ln">   2</span>   "team": "team-vehicles",
@@ -174,8 +201,10 @@ npm run publish:local</pre></figure>
 <span class="ln">  99</span>     if (element.flag &amp;&amp; ctx.knownFlags &amp;&amp; !ctx.knownFlags.has(element.flag)) say(`layout.elements.${id}.flag`, `"${element.flag}" is not listed in any module.json`);
 <span class="ln"> 100</span>     if (element.flag &amp;&amp; ctx.module &amp;&amp; !ctx.module.flags.includes(element.flag)) say(`layout.elements.${id}.flag`, `"${element.flag}" is not listed in this module's module.json`);
 <span class="ln"> 101</span>   }
-<span class="ln"> 102</span>   const seen = new Set&lt;string&gt;();</pre><p class="note">The same function runs on your machine and again on the server.</p></figure></section>
-<section id="s5"><h2>5. Publishing</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/cli/src/cli.ts#L181-L204">platform-sdk/packages/cli/src/cli.ts</a><span>lines 181–204</span></figcaption><pre><span class="ln"> 181</span>   if (command === 'publish') {
+<span class="ln"> 102</span>   const seen = new Set&lt;string&gt;();</pre><p class="note">The same function runs on your machine and again on the server.</p></figure>
+</details></section>
+<section id="s5"><h2>5. Publishing</h2><p><code>garage publish</code> sends the team’s schema first, then its module files, then each page.</p><details class="more"><summary>Show the code (2 pieces)</summary>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/cli/src/cli.ts#L181-L204">platform-sdk/packages/cli/src/cli.ts</a><span>lines 181–204</span></figcaption><pre><span class="ln"> 181</span>   if (command === 'publish') {
 <span class="ln"> 182</span>     const problems = checkLocal();
 <span class="ln"> 183</span>     if (problems.length &gt; 0) {
 <span class="ln"> 184</span>       for (const p of problems) console.error(`✗ ${p}`);
@@ -222,15 +251,19 @@ npm run publish:local</pre></figure>
 <span class="ln">  40</span>   }
 <span class="ln">  41</span>   return { lines, errors, failed: errors.length &gt; 0 };
 <span class="ln">  42</span> }</pre><p class="note">Order: schema, then modules, then each screen on its own.</p></figure>
+</details>
 <h3>The server receives it</h3>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/registry-api.ts#L114-L116">screens/apps/screen-service/src/registry-api.ts</a><span>lines 114–116</span></figcaption><pre><span class="ln"> 114</span>   router.post('/releases', handle(async (req) =&gt; {
 <span class="ln"> 115</span>     owns(req, String(req.body?.file?.id ?? '').split('.')[0]!);
 <span class="ln"> 116</span>     return release(registry, req.body, actor(req));</pre><p class="note"><code>owns</code> stops one team publishing another team’s screen.</p></figure>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/releases.ts#L50-L53">screens/apps/screen-service/src/releases.ts</a><span>lines 50–53</span></figcaption><pre><span class="ln">  50</span> export async function release(registry: Registry, body: unknown, actor: Actor) {
 <span class="ln">  51</span>   const input = read(body);
 <span class="ln">  52</span>   const { result, version } = await registry.release(input.file, actor, { ...(input.hash &amp;&amp; { hash: input.hash }), ...(input.provenance &amp;&amp; { provenance: input.provenance }), ...(input.promotedFrom &amp;&amp; { promotedFrom: input.promotedFrom }) }, input.percent ? { percent: input.percent } : undefined);
-<span class="ln">  53</span>   return { result, key: version.key, version: version.version, hash: version.hash };</pre></figure></section>
-<section id="s6"><h2>6. Versions and storage</h2><p>The same content is never stored twice: the file is hashed. Old content made live again is a rollback to that version.</p>
+<span class="ln">  53</span>   return { result, key: version.key, version: version.version, hash: version.hash };</pre></figure>
+</details></section>
+<section id="s6"><h2>6. Versions and storage</h2><figure class="dg" id="d-versions"><div class="sc" tabindex="0" role="group" aria-label="Drawing"><svg viewBox="0 0 960 250" role="img" aria-label="Versions one to four are kept. The live marker points at version three. Rolling back moves it to version two. Version four is shown to twenty percent of people."><defs><marker id="ah-versions" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="hd" d="M0 0L10 5L0 10z"/></marker></defs><g class="bx"><rect x="0" y="100" width="210" height="64" rx="8" class="plain"/><text x="12" y="125" class="h">Version 1</text><text x="12" y="146">kept</text></g><g class="bx"><rect x="250" y="100" width="210" height="64" rx="8" class="plain"/><text x="262" y="125" class="h">Version 2</text><text x="262" y="146">kept</text></g><g class="bx"><rect x="500" y="100" width="210" height="64" rx="8" class="yes"/><text x="512" y="125" class="h">Version 3</text><text x="512" y="146">live</text></g><g class="bx"><rect x="750" y="100" width="210" height="64" rx="8" class="acc"/><text x="762" y="125" class="h">Version 4</text><text x="762" y="146">rolling out</text></g><rect x="530" y="8" width="150" height="40" rx="8" class="yes"/><text x="605" y="33" text-anchor="middle">Most people</text><path class="ln " d="M605 48V96" marker-end="url(#ah-versions)"/><rect x="780" y="8" width="150" height="40" rx="8" class="acc"/><text x="855" y="33" text-anchor="middle">20% of people</text><path class="ln " d="M855 48V96" marker-end="url(#ah-versions)"/><path class="ln da" d="M600 164C600 222 360 222 356 168" marker-end="url(#ah-versions)"/><text x="478" y="236" class="m" text-anchor="middle">roll back: move the marker</text></svg></div><figcaption>A stored version never changes. Publishing and rolling back only move the marker, so both take effect at once.</figcaption></figure><p>The same content is never stored twice: the file is hashed. Old content made live again is a rollback to that version.</p>
+<details class="more"><summary>Show the code (3 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/platform-sdk/packages/registry/src/registry.ts#L316-L353">platform-sdk/packages/registry/src/registry.ts</a><span>lines 316–353</span></figcaption><pre><span class="ln"> 316</span>   async release(file: unknown, actor: Actor, from: Origin &amp; { hash?: string | undefined } = {}, rollout?: { percent: number }): Promise&lt;{ result: 'created' | 'live' | 'same'; version: ScreenVersion }&gt; {
 <span class="ln"> 317</span>     const { file: checked } = await this.validate(file, actor);
 <span class="ln"> 318</span>     const hash = hashOf(checked);
@@ -289,9 +322,11 @@ npm run publish:local</pre></figure>
 <span class="ln"> 254</span>       { put: this.audit1(key, actor, rollback ? 'rollback' : 'publish', version, note) },
 <span class="ln"> 255</span>     ]);
 <span class="ln"> 256</span>     return next;</pre></figure>
+</details>
 <div class="tw"><table><thead><tr><th>Item (partition key / sort key)</th><th>Holds</th></tr></thead><tbody><tr><td><code>SCREEN#vehicles.odometers</code> / <code>META</code></td><td>Which version is live, and any rollout</td></tr><tr><td><code>SCREEN#vehicles.odometers</code> / <code>V#000001</code></td><td>The whole file, its hash, who and when</td></tr><tr><td><code>SCREEN#vehicles.odometers</code> / <code>AUDIT#…</code></td><td>What changed</td></tr><tr><td><code>MODULE#vehicles</code> / <code>V#…</code></td><td>The module file, with its menu entries</td></tr></tbody></table></div></section>
 <section id="s7"><h2>7. How it is picked up</h2><p>There is nothing to reload. Every request reads the registry.</p>
 <h3>The menu</h3>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/actions.ts#L83-L101">screens/apps/screen-service/src/actions.ts</a><span>lines 83–101</span></figcaption><pre><span class="ln">  83</span> export async function navigationFor(deps: Deps, who: Who, client: ClientCtx) {
 <span class="ln">  84</span>   const profile = await profileFor(deps.registry, client.app);
 <span class="ln">  85</span>   const isOn = deps.flags.forRequest(who.principal);
@@ -321,7 +356,9 @@ npm run publish:local</pre></figure>
 <span class="ln">   8</span>     { "id": "fuel", "enabled": true }
 <span class="ln">   9</span>   ]
 <span class="ln">  10</span> }</pre></figure>
+</details>
 <h3>The page</h3>
+<details class="more"><summary>Show the code (2 pieces)</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/screen-service/src/build.ts#L241-L253">screens/apps/screen-service/src/build.ts</a><span>lines 241–253</span></figcaption><pre><span class="ln"> 241</span> <span class="c">  // This person's variant first (named for their role), then the default layout.</span>
 <span class="ln"> 242</span>   let picked: { version: ScreenVersion; viaRollout: boolean } | undefined;
 <span class="ln"> 243</span>   let tooOld = false;
@@ -341,8 +378,10 @@ npm run publish:local</pre></figure>
 <span class="ln">  45</span>   if (can(live)) return { version: live, viaRollout: false };
 <span class="ln">  46</span>   const older = (await registry.versions(key)).find((v) =&gt; v.version &lt; live.version &amp;&amp; v.status === 'published' &amp;&amp; can(v));
 <span class="ln">  47</span>   return older ? { version: older, viaRollout: false } : 'update_required';</pre></figure>
+</details>
 <p>The route that draws it already exists: <code>web/app/[...path]/page.tsx</code>. See <a href="trace-a-request.html">Trace a request</a>.</p></section>
-<section id="s8"><h2>8. How the running stack publishes on start-up</h2><figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/deploy/compose.yml#L36-L43">domain-vehicles/deploy/compose.yml</a><span>lines 36–43</span></figcaption><pre><span class="ln">  36</span>   vehicles-publish:
+<section id="s8"><h2>8. How the running stack publishes on start-up</h2><p>You do not have to publish anything to get a working copy: starting the stack publishes each team’s files.</p><details class="more"><summary>Show the code (2 pieces)</summary>
+<figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/domain-vehicles/deploy/compose.yml#L36-L43">domain-vehicles/deploy/compose.yml</a><span>lines 36–43</span></figcaption><pre><span class="ln">  36</span>   vehicles-publish:
 <span class="ln">  37</span>     mem_limit: 256m
 <span class="ln">  38</span>     image: localhost:5001/garage/vehicles-publish:${IMAGE_TAG:-dev}
 <span class="ln">  39</span>     pull_policy: missing
@@ -355,12 +394,15 @@ npm run publish:local</pre></figure>
 <span class="ln"> 103</span>     restart: "no"
 <span class="ln"> 104</span>     command: node scripts/seed.mjs
 <span class="ln"> 105</span>     environment: { SCREENS_URL: "http://screens:5410", IDENTITY_URL: "http://identity:5430", TEAM_SECRET: "${TEAM_SECRET:-local-team-secret}" }
-<span class="ln"> 106</span>     depends_on: { screens: { condition: service_healthy } }</pre><p class="note">The platform’s app profiles are published the same way, once.</p></figure></section>
-<section id="s9"><h2>9. Other ways a change gets there</h2><div class="tw"><table><thead><tr><th>Way</th><th>What happens</th></tr></thead><tbody><tr><td>CI on merge</td><td><code>garage publish --env dev</code> releases the files with the repo and commit</td></tr><tr><td>Studio (:5300)</td><td>Opens a pull request on the team’s repo. It never writes a screen straight to the registry</td></tr><tr><td>Preview</td><td><code>garage preview --space my-idea</code>, then open the web app with <code>?preview=my-idea</code></td></tr><tr><td>Promote</td><td><code>garage promote --from dev --to staging</code> copies the same file, checked by hash</td></tr><tr><td>Rollout</td><td><code>garage rollout vehicles.odometers --env dev --percent 10</code></td></tr><tr><td>Rollback</td><td><code>garage rollback vehicles.odometers --env dev</code></td></tr></tbody></table></div>
+<span class="ln"> 106</span>     depends_on: { screens: { condition: service_healthy } }</pre><p class="note">The platform’s app profiles are published the same way, once.</p></figure>
+</details></section>
+<section id="s9"><h2>9. Other ways a change gets there</h2><figure class="shot"><img src="img/studio-editor.jpg" alt="The Studio editor, with the page’s outline on the left and a live preview on the right" width="1280" height="760" loading="lazy"><figcaption>The Studio on port 5300: the page’s parts on the left, and the page as Dana would see it on the right.</figcaption></figure><div class="tw"><table><thead><tr><th>Way</th><th>What happens</th></tr></thead><tbody><tr><td>CI on merge</td><td><code>garage publish --env dev</code> releases the files with the repo and commit</td></tr><tr><td>Studio (:5300)</td><td>Checks your edit and publishes it as the next version. With <code>STUDIO_DIRECT_PUBLISH=false</code> it opens a pull request on the team’s repo instead</td></tr><tr><td>Preview</td><td><code>garage preview --space my-idea</code>, then open the web app with <code>?preview=my-idea</code></td></tr><tr><td>Promote</td><td><code>garage promote --from dev --to staging</code> copies the same file, checked by hash</td></tr><tr><td>Rollout</td><td><code>garage rollout vehicles.odometers --env dev --percent 10</code></td></tr><tr><td>Rollback</td><td><code>garage rollback vehicles.odometers --env dev</code></td></tr></tbody></table></div>
+<details class="more"><summary>Show the code</summary>
 <figure class="code"><figcaption><a href="https://github.com/garage-sdui/garage/blob/main/screens/apps/studio/src/pull-request.ts#L40-L43">screens/apps/studio/src/pull-request.ts</a><span>lines 40–43</span></figcaption><pre><span class="ln">  40</span> export async function openPullRequest(input: PullRequestInput, ways: PullRequestWays, now = new Date()): Promise&lt;{ url: string; branch: string }&gt; {
 <span class="ln">  41</span>   const branch = branchFor(input.key, now);
 <span class="ln">  42</span>   if (ways.github) return github(input, branch, ways.github);
-<span class="ln">  43</span>   if (ways.local) return local(input, branch, ways.local.reposDir);</pre></figure></section>
+<span class="ln">  43</span>   if (ways.local) return local(input, branch, ways.local.reposDir);</pre></figure>
+</details></section>
 <section id="s10"><h2>10. When it does not show</h2><div class="tw"><table><thead><tr><th>What you see</th><th>Likely cause</th></tr></thead><tbody><tr><td>Page works, no menu entry</td><td>Not in <code>nav</code> of the module file, or you lack its permission</td></tr><tr><td>"Not found"</td><td>Not published, the module is off in the app profile, or a flag is off</td></tr><tr><td>"You can’t open this page"</td><td>The person lacks <code>permission</code></td></tr><tr><td>Publish says the check failed</td><td>The message names the element and prop</td></tr><tr><td>Publish says a field does not exist</td><td>The subgraph that owns it has not published its schema</td></tr></tbody></table></div></section>
 <footer>Snippets are cut from the source files; each file name links to the same lines on GitHub. Line numbers are as of the day this page was written.</footer>
 </main>
