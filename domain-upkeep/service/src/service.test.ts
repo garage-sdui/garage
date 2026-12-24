@@ -38,7 +38,17 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => { server = app.listen(0, '127.0.0.1', () => resolve()); });
   base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
 });
-afterAll(() => void server?.close());
+const ownTable = process.env.DYNAMO_TABLE;
+afterAll(async () => {
+  server?.close();
+  if (process.env.UPKEEP_STORE !== 'memory') await dropTable(ownTable);
+});
+/** The tests remove their own tables: DynamoDB Local keeps them, and allows only five indexes being built at once. */
+async function dropTable(TableName: string) {
+  const { DeleteTableCommand, DynamoDBClient } = await import('@aws-sdk/client-dynamodb');
+  const raw = new DynamoDBClient({ region: 'us-east-1', endpoint: process.env.DYNAMO_ENDPOINT!, credentials: { accessKeyId: 'local', secretAccessKey: 'local' } });
+  await raw.send(new DeleteTableCommand({ TableName }));
+}
 
 describe('who may call', () => {
   it('refuses a call that does not carry the internal secret', async () => {
@@ -178,9 +188,10 @@ describe.skipIf(process.env.UPKEEP_STORE === 'memory')('reading one vehicle from
     const page = await old.listRequests('north', { status: '', vehicleId: 'v1', first: 5, after: 0 });
     expect(page.rows.map((r) => r.title)).toEqual(['Kept']);
     expect((await raw.send(new (await import('@aws-sdk/client-dynamodb')).DescribeTableCommand({ TableName: process.env.DYNAMO_TABLE }))).Table?.GlobalSecondaryIndexes?.map((i) => i.IndexName)).toEqual(['by-vehicle']);
+    await dropTable(process.env.DYNAMO_TABLE!);
     vi.unstubAllEnvs();
     vi.resetModules();
-  });
+  }, 20_000);
 });
 
 /** A date this many days away or the first weekday after it, as 2026-12-21. */

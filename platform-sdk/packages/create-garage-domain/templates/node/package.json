@@ -17,8 +17,8 @@
     "docker:debug": "node ../stack/scripts/stack.mjs debug domain-__name__"
   },
   "dependencies": {
-    "@garage/cli": "^0.9.0",
-    "@garage/screen-schema": "^0.6.0",
+    "@garage/cli": "^0.9.1",
+    "@garage/screen-schema": "^0.6.1",
     "@garage/subgraph-kit": "^0.1.2",
     "express": "^5.1.0",
     "graphql": "^17.0.0",

@@ -8,7 +8,7 @@
 //   node scripts/stack.mjs dev [repo…]    the same, with live changes in the repos named (all, if none are)
 //   node scripts/stack.mjs debug [repo…]  dev, plus the calls between services in the logs and debugger ports
 //   node scripts/stack.mjs refresh <repo> build one repo again and replace only its containers
-//   node scripts/stack.mjs install <repo> npm install on this computer, for running that repo outside Docker (after build)
+//   node scripts/stack.mjs install <repo> install its packages on this computer, for running that repo outside Docker (after build)
 //   node scripts/stack.mjs down           stop everything (data stays)
 //   node scripts/stack.mjs reset          stop everything and delete its data
 //   node scripts/stack.mjs status         what is running
@@ -168,15 +168,18 @@ async function build(only) {
   restore();
 }
 
-/** npm install in a repo that installs the platform packages, with this computer's checksums for them. */
+/** Installs (npm or pnpm) in a repo that installs the platform packages, with this computer's checksums for them. */
 async function install(name) {
-  if (!name || !existsSync(join(workspace, name, 'package-lock.json'))) {
-    console.error(`Say which repo: ${repoNames().filter((n) => existsSync(join(workspace, n, 'package-lock.json'))).join(', ')}`);
+  // The platform's own packages are not installed from the registry, so platform-sdk needs no help with its lockfile.
+  const lockOf = (n) => n !== 'platform-sdk' && ['package-lock.json', 'pnpm-lock.yaml'].find((lock) => existsSync(join(workspace, n, lock)));
+  if (!name || !lockOf(name)) {
+    console.error(`Say which repo: ${repoNames().filter(lockOf).join(', ')}`);
     process.exit(1);
   }
   const restore = await useLocalChecksums(workspace, [name], fromRegistry('http://localhost:4873'));
   process.on('exit', restore);
-  run('npm', ['install'], { cwd: join(workspace, name) });
+  if (lockOf(name) === 'pnpm-lock.yaml') run('npx', ['-y', 'pnpm@12.26.0', 'install', '--frozen-lockfile'], { cwd: join(workspace, name) });
+  else run('npm', ['install'], { cwd: join(workspace, name) });
   restore();
 }
 
